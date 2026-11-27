@@ -133,10 +133,15 @@
 
   function seedState(room) {
     const t = now();
+    // 기본 자리는 '비어 있는 자리'로 시작합니다(ts 0). 그래야 릴레이에 남아 있는
+    // 진짜 기록(예: 데이지로 바뀐 이름)이 이 기본값을 덮어씁니다.
+    const seedChar = mkChar({ id: 'heojipsa', name: '피치대장', initial: 'ㅍ', color: 'lilac', x: 56, y: 86, status: 'idle' });
+    seedChar.ts = 0;
+    seedChar.seen = 0;
     return {
       room: room,
       chars: {
-        heojipsa: mkChar({ id: 'heojipsa', name: '피치대장', initial: 'ㅍ', color: 'lilac', x: 56, y: 86, status: 'idle' })
+        heojipsa: seedChar
       },
       chat: [
         { id: 'seed-hello', from: 'heojipsa', text: '221B 합동 비서실입니다. 사건 보드에 할 일을 꽂아 두면 각자 조사해서 돌아옵니다.', ts: t - 60000 }
