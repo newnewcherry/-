@@ -733,11 +733,9 @@
   }
 
   function suggestIdentity() {
-    const used = new Set(Object.values(S.chars).map((c) => c.name));
     const hj = S.chars['heojipsa'];
-    if (hj && !hj.owner && !used.has('허집사')) {
-      return { name: '허집사', initial: 'ㅇ', color: 'lilac', claim: 'heojipsa' };
-    }
+    if (hj && !hj.owner) return { name: '허집사', initial: 'ㅇ', color: 'lilac', claim: 'heojipsa' };
+    const used = new Set(Object.values(S.chars).map((c) => c.name));
     const freeInitials = INITIALS.filter((ch) => !Object.values(S.chars).some((c) => c.initial === ch));
     const freeColors = COLORS.filter((c) => !Object.values(S.chars).some((x) => x.color === c.id));
     let n = 2;
