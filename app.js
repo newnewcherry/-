@@ -1085,6 +1085,7 @@
     let room = (qs.get('room') || readJSON(LS.room, '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!room) room = code6();
     loadRoom(room);
+    writeJSON(LS.room, room);
 
     const profile = readJSON(LS.profile, null);
     if (profile && profile.id && S.chars[profile.id]) {

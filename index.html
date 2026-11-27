@@ -658,6 +658,16 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+  /* 진단용: 콘솔을 볼 수 없는 화면에서도 오류를 확인할 수 있게 남깁니다. */
+  window.__errs = [];
+  window.addEventListener('error', function (e) {
+    window.__errs.push((e.message || 'error') + ' @' + (e.filename || '') + ':' + (e.lineno || 0));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__errs.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+</script>
 <script src="app.js"></script>
 </body>
 </html>
