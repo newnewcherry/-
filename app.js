@@ -370,7 +370,7 @@
         setConn('on', '실시간 연결됨');
         conn.tries = 0;
         joinedAt = now();
-        setTimeout(() => commit({ t: 'hello' }), 500);
+        if (meId) setTimeout(() => commit({ t: 'hello' }), 500);
       };
       es.onmessage = (e) => {
         if (!e.data) return;

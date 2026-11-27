@@ -187,7 +187,7 @@ body{
 .char svg{display:block; width:100%; height:auto; overflow:visible}
 .char .pickle-body{transition:transform .2s}
 .char.is-me .pickle-body{filter:drop-shadow(0 0 6px var(--c))}
-.char.is-me::after{
+.view.is-active .char.is-me::after{
   content:"YOU"; position:absolute; right:-2px; top:8px;
   font-family:var(--serif); font-size:8px; letter-spacing:.16em; color:var(--brass-hi);
   background:rgba(15,9,5,.82); border:1px solid rgba(201,162,74,.5); border-radius:999px; padding:1px 5px;
