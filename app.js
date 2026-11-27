@@ -821,7 +821,12 @@
 
   function suggestIdentity() {
     const hj = S.chars['heojipsa'];
-    if (hj && !hj.owner) return { name: '피치대장', initial: 'ㅍ', color: 'lilac', claim: 'heojipsa' };
+    // 기본 자리(heojipsa)가 비어 있고 이름도 그대로일 때만 '피치대장'을 권합니다.
+    // 다른 피클이 이미 '피치대장'을 쓰고 있으면 같은 이름의 자리가 둘 생기지 않게 피클2로 넘어갑니다.
+    const taken = new Set(Object.values(S.chars).filter((c) => c.id !== 'heojipsa').map((c) => c.name));
+    if (hj && !hj.owner && hj.name === '피치대장' && !taken.has('피치대장')) {
+      return { name: '피치대장', initial: hj.initial || 'ㅍ', color: hj.color || 'lilac', claim: 'heojipsa' };
+    }
     const used = new Set(Object.values(S.chars).map((c) => c.name));
     const freeInitials = INITIALS.filter((ch) => !Object.values(S.chars).some((c) => c.initial === ch));
     const freeColors = COLORS.filter((c) => !Object.values(S.chars).some((x) => x.color === c.id));
