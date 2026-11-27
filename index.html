@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>피클 합동 비서실 · 221B</title>
+<meta name="description" content="영국 탐정 스타일의 피클 합동 비서실. 방 코드로 여러 피클이 같은 사무실에서 자리·상태·브리핑을 나눕니다." />
+<meta name="theme-color" content="#22140e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+KR:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231410'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23c9a24a' font-family='Georgia,serif'%3E%EC%B0%BE%3C/text%3E%3C/svg%3E" />
+</head>
+<body data-tab="map">
+
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🕵️</span>
+      <span class="brand-text">
+        <b>피클 합동 비서실</b>
+        <i>221B BAKER STREET · JOINT SECRETARIAT</i>
+      </span>
+    </div>
+
+    <div class="top-actions">
+      <button class="pill" id="roomPill" type="button" title="방 코드 복사 · 초대 링크">
+        <span class="pill-label">ROOM</span>
+        <b id="roomCode">——————</b>
+      </button>
+      <button class="icon-btn" id="btnDb" type="button" title="실시간 연결 설정" aria-label="실시간 연결 설정">
+        <span class="conn-dot" id="connDot" data-state="off"></span>
+        <span class="conn-text" id="connText">연결 중</span>
+      </button>
+      <button class="me-chip" id="btnMe" type="button" title="내 피클 정보">
+        <span class="me-dot" id="meDot"></span>
+        <span id="meName">허집사</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 구역">
+    <button class="tab is-active" data-go="map" role="tab" aria-selected="true"><i>①</i> 오피스 맵</button>
+    <button class="tab" data-go="brief" role="tab" aria-selected="false"><i>②</i> 브리핑 회의실</button>
+    <button class="tab" data-go="desk" role="tab" aria-selected="false"><i>③</i> 조사 데스크</button>
+  </nav>
+
+  <main>
+
+    <!-- ============ 1. OFFICE MAP ============ -->
+    <section class="view is-active" id="view-map" role="tabpanel">
+      <div class="map-layout">
+        <div class="map-card">
+          <div class="map-stage" id="mapStage">
+            <svg class="room" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="벽난로와 아치 창문이 있는 221B 탐정 사무실">
+              <defs>
+                <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3b2418"/><stop offset=".55" stop-color="#2e1b12"/><stop offset="1" stop-color="#22130d"/>
+                </linearGradient>
+                <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#4d3020"/><stop offset="1" stop-color="#2a1810"/>
+                </linearGradient>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#17242f"/><stop offset=".55" stop-color="#2a4257"/><stop offset="1" stop-color="#3d5566"/>
+                </linearGradient>
+                <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f4dfa6"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#7c5c24"/>
+                </linearGradient>
+                <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#7d4429"/><stop offset="1" stop-color="#482217"/>
+                </linearGradient>
+                <linearGradient id="drape" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#5a2222"/><stop offset=".5" stop-color="#7c3030"/><stop offset="1" stop-color="#4a1b1b"/>
+                </linearGradient>
+                <linearGradient id="shelfWood" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#3a2118"/><stop offset=".5" stop-color="#523223"/><stop offset="1" stop-color="#36201a"/>
+                </linearGradient>
+                <radialGradient id="fireGlow" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" stop-color="#ffc074" stop-opacity=".9"/><stop offset=".4" stop-color="#ff7a2a" stop-opacity=".38"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" stop-color="#ffdda4" stop-opacity=".85"/><stop offset=".45" stop-color="#ffb45c" stop-opacity=".26"/><stop offset="1" stop-color="#ffb45c" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="floorLight" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" stop-color="#ff9c4a" stop-opacity=".22"/><stop offset="1" stop-color="#ff9c4a" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="rugG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#6b3230"/><stop offset="1" stop-color="#43201f"/>
+                </linearGradient>
+                <clipPath id="winClip">
+                  <path d="M702,470 L702,252 A148,148 0 0 1 998,252 L998,470 Z"/>
+                </clipPath>
+                <filter id="blur18" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+                <filter id="blur8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+              </defs>
+
+              <!-- wall -->
+              <rect x="0" y="0" width="1200" height="562" fill="url(#wall)"/>
+              <g opacity=".5" stroke="#1b0f0a" stroke-width="2">
+                <line x1="150" y1="0" x2="150" y2="552"/><line x1="300" y1="0" x2="300" y2="552"/>
+                <line x1="450" y1="0" x2="450" y2="552"/><line x1="600" y1="0" x2="600" y2="552"/>
+                <line x1="750" y1="0" x2="750" y2="552"/><line x1="900" y1="0" x2="900" y2="552"/>
+                <line x1="1050" y1="0" x2="1050" y2="552"/>
+              </g>
+              <!-- warm wall wash -->
+              <ellipse cx="205" cy="430" rx="360" ry="300" fill="url(#fireGlow)" opacity=".28" filter="url(#blur18)"/>
+
+              <!-- wainscoting -->
+              <rect x="0" y="468" width="1200" height="94" fill="#261610"/>
+              <g fill="none" stroke="#6b4a33" stroke-width="3" opacity=".55">
+                <line x1="0" y1="470" x2="1200" y2="470"/><line x1="0" y1="552" x2="1200" y2="552"/>
+              </g>
+              <g fill="none" stroke="#472c1e" stroke-width="2" opacity=".8">
+                <rect x="24" y="486" width="120" height="52" rx="3"/><rect x="176" y="486" width="120" height="52" rx="3"/>
+                <rect x="358" y="486" width="120" height="52" rx="3"/><rect x="510" y="486" width="120" height="52" rx="3"/>
+                <rect x="688" y="486" width="120" height="52" rx="3"/><rect x="840" y="486" width="120" height="52" rx="3"/>
+                <rect x="1014" y="486" width="150" height="52" rx="3"/>
+              </g>
+
+              <!-- floor -->
+              <rect x="0" y="560" width="1200" height="240" fill="url(#floorG)"/>
+              <g stroke="#1d100a" stroke-width="2" opacity=".6">
+                <line x1="0" y1="600" x2="1200" y2="592"/><line x1="0" y1="648" x2="1200" y2="634"/>
+                <line x1="0" y1="706" x2="1200" y2="686"/><line x1="0" y1="772" x2="1200" y2="748"/>
+              </g>
+              <g stroke="#1d100a" stroke-width="1.6" opacity=".35">
+                <line x1="120" y1="562" x2="90" y2="800"/><line x1="320" y1="562" x2="300" y2="800"/>
+                <line x1="520" y1="562" x2="512" y2="800"/><line x1="720" y1="562" x2="722" y2="800"/>
+                <line x1="920" y1="562" x2="930" y2="800"/><line x1="1100" y1="562" x2="1118" y2="800"/>
+              </g>
+              <ellipse cx="210" cy="650" rx="380" ry="120" fill="url(#floorLight)"/>
+
+              <!-- fireplace -->
+              <g>
+                <rect x="52" y="296" width="316" height="264" rx="10" fill="#4a3125"/>
+                <rect x="64" y="308" width="292" height="240" rx="8" fill="#3d281f"/>
+                <g fill="#2c1b14" opacity=".8">
+                  <rect x="70" y="320" width="66" height="22" rx="3"/><rect x="150" y="320" width="60" height="22" rx="3"/>
+                  <rect x="70" y="352" width="58" height="22" rx="3"/><rect x="240" y="352" width="60" height="22" rx="3"/>
+                  <rect x="70" y="420" width="66" height="22" rx="3"/><rect x="240" y="420" width="60" height="22" rx="3"/>
+                  <rect x="70" y="470" width="66" height="22" rx="3"/><rect x="150" y="470" width="60" height="22" rx="3"/><rect x="240" y="470" width="60" height="22" rx="3"/>
+                </g>
+                <path d="M126,470 L126,392 A84,84 0 0 1 294,392 L294,470 Z" fill="#0b0604"/>
+                <path d="M132,470 L132,394 A78,78 0 0 1 288,394 L288,470 Z" fill="#160b06"/>
+                <ellipse cx="210" cy="440" rx="96" ry="70" fill="url(#fireGlow)" opacity=".85"/>
+                <g class="flames">
+                  <path class="flame f1" d="M210,470 C188,470 176,442 192,420 C196,436 202,440 206,428 C210,446 226,446 228,426 C244,446 232,470 210,470 Z" fill="#ffb347"/>
+                  <path class="flame f2" d="M210,468 C196,466 190,448 200,432 C204,444 212,446 214,436 C222,450 224,462 210,468 Z" fill="#ffd98a"/>
+                  <path class="flame f3" d="M188,466 C176,462 174,448 182,438 C184,448 190,452 194,448 C198,458 198,464 188,466 Z" fill="#ff8a3c"/>
+                  <path class="flame f4" d="M232,466 C244,462 246,448 238,438 C236,448 230,452 226,448 C222,458 222,464 232,466 Z" fill="#ff8a3c"/>
+                </g>
+                <g stroke="#3a2418" stroke-width="9" stroke-linecap="round">
+                  <line x1="160" y1="470" x2="212" y2="452"/><line x1="262" y1="470" x2="210" y2="452"/>
+                </g>
+                <rect x="40" y="286" width="340" height="20" rx="5" fill="#6b4a33"/>
+                <rect x="40" y="286" width="340" height="6" rx="3" fill="#8a6242" opacity=".7"/>
+                <!-- mantel pieces -->
+                <g>
+                  <circle cx="205" cy="262" r="21" fill="url(#brass)"/><circle cx="205" cy="262" r="15" fill="#241a12"/>
+                  <line x1="205" y1="262" x2="205" y2="253" stroke="#e8d3a0" stroke-width="2"/>
+                  <line x1="205" y1="262" x2="212" y2="266" stroke="#e8d3a0" stroke-width="2"/>
+                  <rect x="196" y="280" width="18" height="7" fill="#7c5c24"/>
+                </g>
+                <g transform="translate(286,244)">
+                  <ellipse cx="0" cy="36" rx="15" ry="4" fill="#2a1a12" opacity=".7"/>
+                  <path d="M-13,4 L0,30 L13,4 Z" fill="url(#brass)"/>
+                  <rect x="-3" y="26" width="6" height="8" fill="#7c5c24"/>
+                  <ellipse cx="0" cy="2" rx="9" ry="4" fill="#f6e2b0" opacity=".9"/>
+                  <path d="M-6,0 C-8,-10 -2,-12 0,-18 C2,-12 8,-10 6,0 Z" fill="#ffcf7a"/>
+                </g>
+                <g transform="translate(118,252)">
+                  <path d="M-18,34 C-14,10 14,10 20,30 C10,38 -8,38 -18,34 Z" fill="#5b3a25"/>
+                  <path d="M20,28 C30,24 32,18 28,12" stroke="#5b3a25" stroke-width="5" fill="none"/>
+                  <rect x="-20" y="32" width="42" height="5" rx="2" fill="#3a2418"/>
+                </g>
+                <rect x="76" y="548" width="268" height="14" rx="4" fill="#40291d"/>
+              </g>
+
+              <!-- framed portrait above fireplace -->
+              <g>
+                <rect x="132" y="118" width="150" height="146" rx="3" fill="#3f2a1e" stroke="url(#brass)" stroke-width="5"/>
+                <rect x="144" y="130" width="126" height="122" fill="#243029"/>
+                <circle cx="207" cy="176" r="26" fill="#c9b58c" opacity=".8"/>
+                <path d="M181,186 C186,168 196,164 207,164 C218,164 228,168 233,186 Z" fill="#8d7550" opacity=".8"/>
+                <path d="M172,252 L172,214 C172,200 190,194 207,194 C224,194 242,200 242,214 L242,252 Z" fill="#5c4a32" opacity=".85"/>
+                <rect x="144" y="130" width="126" height="122" fill="none" stroke="#0f0a06" stroke-width="2"/>
+              </g>
+
+              <!-- cork case board -->
+              <g id="corkBoard">
+                <rect x="420" y="176" width="270" height="196" rx="4" fill="#6b4a33" stroke="#3a2418" stroke-width="4"/>
+                <rect x="432" y="188" width="246" height="172" fill="#a8763f"/>
+                <rect x="432" y="188" width="246" height="172" fill="#000" opacity=".18"/>
+                <g fill="#1a1109" opacity=".25">
+                  <circle cx="460" cy="214" r="1.6"/><circle cx="520" cy="206" r="1.4"/><circle cx="590" cy="222" r="1.7"/>
+                  <circle cx="470" cy="300" r="1.5"/><circle cx="600" cy="290" r="1.4"/><circle cx="640" cy="330" r="1.3"/>
+                </g>
+                <g>
+                  <g transform="rotate(-4 480 240)"><rect x="446" y="206" width="66" height="62" fill="#f3e7cd"/><circle cx="479" cy="212" r="4" fill="#a52f22"/>
+                    <g fill="#7a6a52"><rect x="452" y="224" width="52" height="3"/><rect x="452" y="233" width="44" height="3"/><rect x="452" y="242" width="50" height="3"/></g>
+                  </g>
+                  <g transform="rotate(3 560 236)"><rect x="528" y="204" width="72" height="58" fill="#efe2c6"/><circle cx="564" cy="210" r="4" fill="#a52f22"/>
+                    <g fill="#7a6a52"><rect x="534" y="222" width="58" height="3"/><rect x="534" y="231" width="46" height="3"/><rect x="534" y="240" width="54" height="3"/></g>
+                  </g>
+                  <g transform="rotate(-2 618 250)"><rect x="594" y="214" width="62" height="70" fill="#f6ecd6"/><circle cx="625" cy="220" r="4" fill="#a52f22"/>
+                    <g fill="#7a6a52"><rect x="600" y="232" width="48" height="3"/><rect x="600" y="241" width="40" height="3"/><rect x="600" y="250" width="46" height="3"/><rect x="600" y="259" width="34" height="3"/></g>
+                  </g>
+                  <g transform="rotate(5 500 310)"><rect x="462" y="288" width="80" height="54" fill="#e9dcc0"/><circle cx="471" cy="292" r="4" fill="#a52f22"/>
+                    <g fill="#7a6a52"><rect x="468" y="300" width="66" height="3"/><rect x="468" y="309" width="52" height="3"/><rect x="468" y="318" width="60" height="3"/></g>
+                  </g>
+                  <g><rect x="560" y="296" width="70" height="46" fill="#f1e5cc" transform="rotate(-6 595 319)"/><circle cx="574" cy="300" r="4" fill="#a52f22"/>
+                    <circle cx="592" cy="318" r="10" fill="none" stroke="#8a6a48" stroke-width="2"/>
+                  </g>
+                  <g stroke="#8a6a48" stroke-width="2" fill="none" opacity=".9">
+                    <path d="M512,246 C540,262 556,286 566,304"/>
+                    <path d="M625,214 C624,246 612,268 596,290"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- arched window -->
+              <g>
+                <path d="M686,486 L686,252 A164,164 0 0 1 1014,252 L1014,486 Z" fill="#241510"/>
+                <path d="M702,470 L702,252 A148,148 0 0 1 998,252 L998,470 Z" fill="url(#sky)"/>
+                <g clip-path="url(#winClip)">
+                  <circle cx="918" cy="184" r="26" fill="#dfe8f2" opacity=".33"/>
+                  <circle cx="918" cy="184" r="80" fill="#dfe8f2" opacity=".07" filter="url(#blur18)"/>
+                  <g fill="#0d1720" opacity=".95">
+                    <rect x="700" y="392" width="46" height="80"/><rect x="746" y="410" width="30" height="62"/>
+                    <rect x="776" y="376" width="26" height="96"/>
+                    <path d="M812,472 L812,340 L822,340 L822,312 L830,312 L830,340 L840,340 L840,472 Z"/>
+                    <rect x="850" y="402" width="40" height="70"/><rect x="890" y="386" width="34" height="86"/>
+                    <rect x="924" y="414" width="42" height="58"/><rect x="966" y="396" width="34" height="76"/>
+                    <path d="M806,318 L831,300 L856,318 Z"/>
+                  </g>
+                  <circle cx="830" cy="352" r="5" fill="#ffd98a" opacity=".85"/>
+                  <g fill="#ffcf8a" opacity=".55">
+                    <rect x="704" y="440" width="4" height="3"/><rect x="728" y="428" width="3" height="3"/>
+                    <rect x="758" y="446" width="4" height="3"/><rect x="868" y="436" width="4" height="3"/>
+                    <rect x="906" y="424" width="3" height="3"/><rect x="950" y="446" width="4" height="3"/>
+                    <rect x="978" y="418" width="3" height="3"/><rect x="790" y="452" width="3" height="3"/>
+                  </g>
+                  <g class="rain" stroke="#cddff2" stroke-width="2" stroke-linecap="round" opacity=".45">
+                    <line x1="712" y1="-60" x2="706" y2="-20" class="r1"/><line x1="736" y1="-60" x2="730" y2="-20" class="r2"/>
+                    <line x1="764" y1="-60" x2="758" y2="-20" class="r3"/><line x1="792" y1="-60" x2="786" y2="-20" class="r4"/>
+                    <line x1="820" y1="-60" x2="814" y2="-20" class="r5"/><line x1="848" y1="-60" x2="842" y2="-20" class="r6"/>
+                    <line x1="876" y1="-60" x2="870" y2="-20" class="r7"/><line x1="904" y1="-60" x2="898" y2="-20" class="r8"/>
+                    <line x1="932" y1="-60" x2="926" y2="-20" class="r9"/><line x1="960" y1="-60" x2="954" y2="-20" class="r10"/>
+                    <line x1="988" y1="-60" x2="982" y2="-20" class="r11"/>
+                  </g>
+                  <g stroke="#cfdcea" stroke-width="1.5" opacity=".5">
+                    <line x1="724" y1="130" x2="718" y2="150"/><line x1="776" y1="108" x2="770" y2="128"/>
+                    <line x1="880" y1="120" x2="874" y2="140"/><line x1="940" y1="150" x2="934" y2="170"/>
+                    <line x1="816" y1="96" x2="810" y2="116"/><line x1="966" y1="200" x2="960" y2="220"/>
+                  </g>
+                  <polygon points="760,470 880,470 700,240 700,300" fill="#cfe0ee" opacity=".05"/>
+                </g>
+                <g fill="none" stroke="#2a1a12" stroke-width="7">
+                  <path d="M850,470 L850,232"/>
+                  <line x1="702" y1="330" x2="998" y2="330"/><line x1="702" y1="404" x2="998" y2="404"/>
+                </g>
+                <path d="M702,470 L702,252 A148,148 0 0 1 998,252 L998,470" fill="none" stroke="#5a3b28" stroke-width="12"/>
+                <rect x="676" y="470" width="356" height="18" rx="4" fill="#5a3b28"/>
+                <path d="M676,486 L676,470 L1032,470 L1032,486 Z" fill="#3a2418"/>
+                <!-- drapes -->
+                <path d="M662,238 C650,320 652,420 668,500 L700,500 C690,420 690,320 700,238 Z" fill="url(#drape)"/>
+                <path d="M1038,238 C1050,320 1048,420 1032,500 L1000,500 C1010,420 1010,320 1000,238 Z" fill="url(#drape)"/>
+                <rect x="650" y="228" width="400" height="12" rx="5" fill="#6b4a33"/>
+                <circle cx="650" cy="234" r="9" fill="url(#brass)"/><circle cx="1050" cy="234" r="9" fill="url(#brass)"/>
+              </g>
+
+              <!-- bookshelf -->
+              <g>
+                <rect x="1006" y="120" width="184" height="440" rx="4" fill="url(#shelfWood)" stroke="#2a1810" stroke-width="4"/>
+                <g>
+                  <rect x="1016" y="132" width="164" height="12" fill="#6b4a33"/>
+                  <rect x="1016" y="238" width="164" height="12" fill="#6b4a33"/>
+                  <rect x="1016" y="344" width="164" height="12" fill="#6b4a33"/>
+                  <rect x="1016" y="440" width="164" height="12" fill="#6b4a33"/>
+                </g>
+                <!-- books row 1 -->
+                <g>
+                  <rect x="1022" y="164" width="14" height="72" fill="#7a3b2c"/><rect x="1038" y="170" width="11" height="66" fill="#3f5a45"/>
+                  <rect x="1051" y="160" width="16" height="76" fill="#8a6b2f"/><rect x="1069" y="174" width="10" height="62" fill="#4a3a5a"/>
+                  <rect x="1081" y="166" width="15" height="70" fill="#6b3030"/><rect x="1098" y="172" width="12" height="64" fill="#354f52"/>
+                  <rect x="1112" y="162" width="14" height="74" fill="#7a5a2a"/>
+                  <g transform="rotate(12 1140 236)"><rect x="1130" y="176" width="13" height="66" fill="#5d3a52"/></g>
+                  <rect x="1146" y="168" width="12" height="68" fill="#8a4a30"/><rect x="1160" y="174" width="14" height="62" fill="#33413a"/>
+                </g>
+                <!-- books row 2 -->
+                <g>
+                  <rect x="1022" y="272" width="15" height="70" fill="#33413a"/><rect x="1039" y="278" width="12" height="64" fill="#8a6b2f"/>
+                  <rect x="1053" y="268" width="14" height="74" fill="#6b3030"/><rect x="1069" y="280" width="11" height="62" fill="#3f5a45"/>
+                  <rect x="1082" y="270" width="16" height="72" fill="#5d3a52"/><rect x="1100" y="276" width="12" height="66" fill="#7a3b2c"/>
+                  <rect x="1114" y="266" width="13" height="76" fill="#354f52"/><rect x="1129" y="274" width="15" height="68" fill="#8a4a30"/>
+                  <rect x="1146" y="282" width="12" height="60" fill="#4a3a5a"/><rect x="1160" y="272" width="14" height="70" fill="#7a5a2a"/>
+                </g>
+                <!-- books row 3 with globe & skull -->
+                <g>
+                  <rect x="1022" y="378" width="13" height="60" fill="#7a5a2a"/><rect x="1037" y="384" width="12" height="54" fill="#6b3030"/>
+                  <rect x="1051" y="376" width="15" height="62" fill="#3f5a45"/>
+                  <circle cx="1096" cy="412" r="26" fill="url(#brass)"/>
+                  <g fill="none" stroke="#6b4a33" stroke-width="1.4" opacity=".9">
+                    <ellipse cx="1096" cy="412" rx="26" ry="10"/><ellipse cx="1096" cy="412" rx="10" ry="26"/><line x1="1070" y1="412" x2="1122" y2="412"/>
+                  </g>
+                  <rect x="1086" y="436" width="20" height="6" rx="2" fill="#7c5c24"/>
+                  <rect x="1136" y="392" width="14" height="46" fill="#8a4a30"/><rect x="1152" y="386" width="12" height="52" fill="#354f52"/>
+                </g>
+                <!-- cabinet doors -->
+                <g>
+                  <rect x="1022" y="464" width="72" height="84" rx="3" fill="#3f281e" stroke="#5a3b28" stroke-width="2"/>
+                  <rect x="1102" y="464" width="72" height="84" rx="3" fill="#3f281e" stroke="#5a3b28" stroke-width="2"/>
+                  <circle cx="1084" cy="506" r="5" fill="url(#brass)"/><circle cx="1112" cy="506" r="5" fill="url(#brass)"/>
+                </g>
+              </g>
+
+              <!-- rug -->
+              <ellipse cx="640" cy="712" rx="322" ry="76" fill="url(#rugG)"/>
+              <ellipse cx="640" cy="712" rx="322" ry="76" fill="none" stroke="#a06a48" stroke-width="4" opacity=".55"/>
+              <ellipse cx="640" cy="712" rx="284" ry="62" fill="none" stroke="#c08a5e" stroke-width="2" opacity=".35"/>
+              <ellipse cx="640" cy="712" rx="240" ry="48" fill="none" stroke="#c08a5e" stroke-width="2" opacity=".22"/>
+
+              <!-- armchair -->
+              <g>
+                <ellipse cx="352" cy="700" rx="96" ry="18" fill="#120a06" opacity=".55"/>
+                <path d="M286,672 C286,600 296,566 352,562 C408,566 418,600 418,672 Z" fill="url(#leather)"/>
+                <path d="M300,660 C302,606 312,580 352,578 C392,580 402,606 404,660 Z" fill="#8a4c2e" opacity=".45"/>
+                <path d="M276,650 C270,614 286,596 306,600 L306,676 L276,676 Z" fill="#5e2f1f"/>
+                <path d="M428,650 C434,614 418,596 398,600 L398,676 L428,676 Z" fill="#5e2f1f"/>
+                <rect x="300" y="662" width="104" height="30" rx="12" fill="#6a3722"/>
+                <rect x="306" y="690" width="10" height="22" fill="#3a1e14"/><rect x="388" y="690" width="10" height="22" fill="#3a1e14"/>
+                <g fill="#c9a24a" opacity=".5"><circle cx="306" cy="676" r="3"/><circle cx="398" cy="676" r="3"/></g>
+              </g>
+
+              <!-- tea table -->
+              <g>
+                <ellipse cx="540" cy="742" rx="90" ry="16" fill="#120a06" opacity=".5"/>
+                <ellipse cx="540" cy="676" rx="86" ry="26" fill="#5a3a26"/>
+                <ellipse cx="540" cy="672" rx="86" ry="26" fill="#6b4630"/>
+                <path d="M470,676 L462,730 M610,676 L618,730" stroke="#42291c" stroke-width="8" stroke-linecap="round"/>
+                <g transform="translate(524,650)">
+                  <ellipse cx="0" cy="20" rx="22" ry="7" fill="#2a1a12" opacity=".5"/>
+                  <path d="M-18,18 C-22,2 22,2 18,18 Z" fill="#efe6d2"/>
+                  <path d="M18,10 C28,10 28,-2 18,-2" stroke="#efe6d2" stroke-width="5" fill="none"/>
+                  <circle cx="0" cy="-2" r="4" fill="#efe6d2"/>
+                  <rect x="-6" y="-16" width="12" height="4" rx="2" fill="#c9a24a"/>
+                </g>
+                <g transform="translate(578,664)">
+                  <ellipse cx="0" cy="10" rx="13" ry="5" fill="#2a1a12" opacity=".5"/>
+                  <path d="M-10,10 C-13,-1 13,-1 10,10 Z" fill="#f3ecdc"/>
+                  <path d="M10,4 C16,4 16,-4 10,-2" stroke="#f3ecdc" stroke-width="3" fill="none"/>
+                </g>
+                <path d="M494,656 C494,646 500,642 506,644" stroke="#e8dcc2" stroke-width="1.4" fill="none" opacity=".5"/>
+                <path d="M508,650 C510,640 516,636 522,638" stroke="#e8dcc2" stroke-width="1.4" fill="none" opacity=".4"/>
+              </g>
+
+              <!-- writing desk -->
+              <g>
+                <ellipse cx="880" cy="756" rx="150" ry="20" fill="#120a06" opacity=".5"/>
+                <rect x="760" y="628" width="252" height="20" rx="5" fill="#6b4630"/>
+                <rect x="760" y="648" width="252" height="12" fill="#4a2c1d"/>
+                <rect x="772" y="660" width="14" height="88" fill="#3f2618"/><rect x="986" y="660" width="14" height="88" fill="#3f2618"/>
+                <rect x="772" y="700" width="228" height="30" rx="3" fill="#3f2618"/>
+                <circle cx="886" cy="715" r="4" fill="url(#brass)"/>
+                <!-- papers -->
+                <g>
+                  <rect x="790" y="606" width="70" height="26" rx="2" fill="#efe4cc" transform="rotate(-4 825 619)"/>
+                  <g fill="#a89877" transform="rotate(-4 825 619)"><rect x="797" y="612" width="52" height="2"/><rect x="797" y="618" width="44" height="2"/><rect x="797" y="624" width="48" height="2"/></g>
+                  <rect x="864" y="608" width="64" height="22" rx="2" fill="#f3ead6" transform="rotate(3 896 619)"/>
+                  <g stroke="#b7a583" stroke-width="2" transform="rotate(3 896 619)"><line x1="871" y1="616" x2="921" y2="616"/><line x1="871" y1="621" x2="913" y2="621"/></g>
+                </g>
+                <!-- inkpot & pen -->
+                <g transform="translate(960,616)">
+                  <rect x="-11" y="-14" width="22" height="16" rx="3" fill="#241a14"/>
+                  <rect x="-9" y="-11" width="18" height="3" fill="#4a3a2a"/>
+                  <line x1="8" y1="-14" x2="24" y2="-34" stroke="#c9a24a" stroke-width="2.4"/>
+                  <path d="M24,-34 L30,-44 L26,-40 Z" fill="#e8d3a0"/>
+                </g>
+                <!-- desk lamp -->
+                <g transform="translate(806,606)">
+                  <path d="M0,0 L0,-42" stroke="#8a6b2f" stroke-width="4"/>
+                  <path d="M-26,-42 L26,-42 L16,-64 L-16,-64 Z" fill="#b98c3a"/>
+                  <path d="M-26,-42 L26,-42 L22,-50 L-22,-50 Z" fill="#8a6b2f"/>
+                  <ellipse cx="0" cy="6" rx="16" ry="4" fill="#7c5c24"/>
+                  <ellipse cx="0" cy="-30" rx="60" ry="52" fill="url(#lampGlow)" opacity=".8" filter="url(#blur18)"/>
+                </g>
+                <!-- chair -->
+                <g>
+                  <rect x="900" y="676" width="64" height="10" rx="4" fill="#5a3524"/>
+                  <path d="M908,676 L908,616 C908,604 956,604 956,616 L956,676" fill="#6a3f29"/>
+                  <rect x="910" y="684" width="8" height="34" fill="#3a2418"/><rect x="946" y="684" width="8" height="34" fill="#3a2418"/>
+                </g>
+              </g>
+
+              <!-- brass floor lamp -->
+              <g>
+                <ellipse cx="1150" cy="750" rx="52" ry="12" fill="#120a06" opacity=".5"/>
+                <ellipse cx="1150" cy="742" rx="34" ry="9" fill="#7c5c24"/>
+                <line x1="1150" y1="742" x2="1150" y2="560" stroke="#a2802f" stroke-width="7"/>
+                <path d="M1116,560 L1184,560 L1170,516 L1130,516 Z" fill="#c9a24a"/>
+                <path d="M1116,560 L1184,560 L1180,548 L1120,548 Z" fill="#8a6b2f"/>
+                <ellipse cx="1150" cy="556" rx="90" ry="80" fill="url(#lampGlow)" opacity=".85" filter="url(#blur18)"/>
+              </g>
+
+              <!-- foreground vignette -->
+              <rect x="0" y="0" width="1200" height="800" fill="url(#fireGlow)" opacity="0"/>
+            </svg>
+
+            <div class="char-layer" id="charLayer" aria-live="polite"></div>
+            <div class="map-vignette" aria-hidden="true"></div>
+
+            <button class="hotspot hs-brief" id="hsBrief" type="button" title="사건 보드 · 브리핑 회의실 열기">사건 보드</button>
+            <button class="hotspot hs-desk" id="hsDesk" type="button" title="조사 데스크 열기">조사 데스크</button>
+
+            <div class="map-hint" id="mapHint">바닥을 누르면 내 피클이 걸어갑니다 · 피클을 누르면 상태를 바꿉니다</div>
+          </div>
+
+          <div class="map-toolbar">
+            <div class="status-quick" role="group" aria-label="내 상태 바꾸기">
+              <span class="sq-label">내 상태</span>
+              <div class="sq-btns" id="statusBtns"></div>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn ghost" id="btnInvite" type="button">초대 링크 복사</button>
+              <button class="btn ghost" id="btnWalk" type="button">무작위 자리</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="panel">
+            <h3 class="panel-title">피클 명부 <span class="count" id="charCount">1</span></h3>
+            <ul class="roster" id="roster"></ul>
+          </div>
+
+          <div class="panel" id="charDetail">
+            <h3 class="panel-title">선택한 피클</h3>
+            <p class="empty" id="charDetailEmpty">명부에서 피클을 눌러 보세요.</p>
+            <div id="charDetailBody" hidden></div>
+          </div>
+
+          <div class="panel room-panel">
+            <h3 class="panel-title">방 정보</h3>
+            <div class="kv"><span>방 코드</span><b id="roomCode2">——————</b></div>
+            <div class="kv"><span>접속</span><b id="connText2">연결 중</b></div>
+            <div class="kv"><span>참가 피클</span><b id="peopleCount">1</b></div>
+            <p class="hint">같은 방 코드를 쓰는 피클은 자리·상태·브리핑을 함께 봅니다. 코드를 바꾸면 새 사무실이 열립니다.</p>
+            <button class="btn ghost wide" id="btnDb2" type="button">실시간 연결 설정</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 2. BRIEFING ROOM ============ -->
+    <section class="view" id="view-brief" role="tabpanel">
+      <div class="brief-layout">
+        <div class="col">
+          <div class="panel board-panel">
+            <div class="panel-head">
+              <h3 class="panel-title">사건 보드 <span class="count" id="caseCount">0</span></h3>
+              <button class="btn brass sm" id="btnAddCase" type="button">+ 사건 접수</button>
+            </div>
+            <ul class="case-list" id="caseList"></ul>
+          </div>
+
+          <div class="panel memo-panel">
+            <div class="panel-head">
+              <h3 class="panel-title">한 줄 브리핑</h3>
+            </div>
+            <div class="note-list" id="noteList"></div>
+            <form class="note-form" id="noteForm">
+              <input type="text" id="noteInput" maxlength="120" placeholder="오늘의 브리핑을 한 줄로 남기기" autocomplete="off" />
+              <button class="btn brass" type="submit">남기기</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="panel chat-panel">
+            <div class="panel-head">
+              <h3 class="panel-title">비서실 대화</h3>
+              <span class="live-tag" id="liveTag"><span class="dot"></span> 실시간</span>
+            </div>
+            <div class="chat-log" id="chatLog"></div>
+            <form class="chat-form" id="chatForm">
+              <div class="chat-me" id="chatMeChip">ㅇ</div>
+              <input type="text" id="chatInput" maxlength="300" placeholder="피클들과 나누는 대화" autocomplete="off" />
+              <button class="btn brass" type="submit" aria-label="보내기">보내기</button>
+            </form>
+          </div>
+          <p class="aside-note">보낸 말은 내 피클의 말풍선에도 잠깐 뜹니다. 사건 보드와 메모는 모든 피클이 함께 고칩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. INVESTIGATION DESK ============ -->
+    <section class="view" id="view-desk" role="tabpanel">
+      <div class="desk-head">
+        <div>
+          <h2 class="view-title">조사 데스크</h2>
+          <p class="view-sub">각 피클이 맡은 업무와 체크리스트를 함께 봅니다. 누구나 항목을 체크할 수 있습니다.</p>
+        </div>
+        <button class="btn brass" id="btnAddTask" type="button">+ 업무 카드</button>
+      </div>
+      <div class="task-grid" id="taskGrid"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>221B BAKER STREET · 합동 비서실</span>
+    <span class="foot-dots">·</span>
+    <span id="footStat">피클 1명 접속</span>
+    <span class="foot-dots">·</span>
+    <span>실시간 연결: <b id="connText3">연결 중</b></span>
+  </footer>
+</div>
+
+<!-- ============ JOIN DIALOG ============ -->
+<dialog class="dlg" id="joinDlg">
+  <form method="dialog" class="dlg-inner" id="joinForm">
+    <p class="dlg-eyebrow">221B BAKER STREET</p>
+    <h2 class="dlg-title">어느 피클로 들어오시겠습니까?</h2>
+    <p class="dlg-sub">이름·자음·색을 정하면 사무실에 내 자리가 생깁니다. 허집사 자리를 그대로 쓰셔도 됩니다.</p>
+
+    <label class="field">
+      <span>이름</span>
+      <input type="text" id="joinName" maxlength="12" autocomplete="off" placeholder="허집사" required />
+    </label>
+
+    <div class="field">
+      <span>자음</span>
+      <div class="chip-row" id="initialRow"></div>
+    </div>
+
+    <div class="field">
+      <span>색</span>
+      <div class="swatch-row" id="colorRow"></div>
+    </div>
+
+    <div class="dlg-preview">
+      <div class="preview-char" id="joinPreview"></div>
+      <p id="joinPreviewText">허집사 · ㅇ · 라일락</p>
+    </div>
+
+    <div class="dlg-actions">
+      <button class="btn ghost" value="quick" type="submit" id="joinCancel">허집사로 바로 입장</button>
+      <button class="btn brass" value="join" type="submit">입장하기</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ DB / CONNECTION DIALOG ============ -->
+<dialog class="dlg" id="dbDlg">
+  <form method="dialog" class="dlg-inner">
+    <p class="dlg-eyebrow">실시간 연결</p>
+    <h2 class="dlg-title">같은 사무실을 함께 쓰는 방법</h2>
+    <p class="dlg-sub">페이지는 연결 없이도 바로 동작합니다. 다른 피클과 자리·상태·대화를 나누려면 아래 연결을 쓰세요.</p>
+
+    <div class="mode-list">
+      <label class="mode">
+        <input type="radio" name="mode" value="relay" checked />
+        <span class="mode-body">
+          <b>공용 릴레이 (기본) <em class="tag-free">가입 없음</em></b>
+          <small>ntfy.sh 공개 릴레이에 방 코드로 연결합니다. 같은 코드를 가진 피클끼리 실시간 공유, 로그인 불필요.</small>
+        </span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="local" />
+        <span class="mode-body">
+          <b>이 브라우저 안에서만</b>
+          <small>탭과 창끼리만 동기화합니다. 밖으로 나가는 데이터가 없습니다.</small>
+        </span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="custom" />
+        <span class="mode-body">
+          <b>내 DB 주소 연결 <em class="tag-adv">고급</em></b>
+          <small>JSON을 주고받는 HTTP 주소(예: 직접 만든 웹앱)를 넣으면 그쪽으로 상태를 보냅니다.</small>
+        </span>
+      </label>
+    </div>
+
+    <div class="custom-box" id="customBox" hidden>
+      <label class="field">
+        <span>엔드포인트 주소</span>
+        <input type="url" id="customUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </label>
+      <div class="custom-row">
+        <button class="btn ghost sm" id="btnTestCustom" type="button">연결 테스트</button>
+        <span class="test-out" id="customTestOut"></span>
+      </div>
+      <p class="hint">POST로 이벤트 JSON을 보내고, GET으로 최근 상태를 받는 주소여야 합니다. 응답이 막히면(권한·CORS) 화면에 그대로 표시됩니다.</p>
+    </div>
+
+    <div class="field">
+      <span>방 코드</span>
+      <div class="room-row">
+        <input type="text" id="roomInput" maxlength="12" inputmode="latin" autocomplete="off" />
+        <button class="btn ghost sm" id="btnCopyInvite" type="button">초대 링크</button>
+      </div>
+      <p class="hint">영문·숫자 4~12자. 다른 피클에게 이 코드나 초대 링크를 보내면 같은 사무실로 들어옵니다.</p>
+    </div>
+
+    <div class="dlg-actions">
+      <button class="btn ghost" value="close" type="submit">닫기</button>
+      <button class="btn brass" value="apply" type="submit" id="dbApply">적용</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ MY PROFILE DIALOG ============ -->
+<dialog class="dlg" id="meDlg">
+  <form method="dialog" class="dlg-inner">
+    <p class="dlg-eyebrow">내 피클</p>
+    <h2 class="dlg-title">내 자리 손보기</h2>
+    <label class="field"><span>이름</span><input type="text" id="meNameInput" maxlength="12" autocomplete="off" /></label>
+    <div class="field"><span>자음</span><div class="chip-row" id="meInitialRow"></div></div>
+    <div class="field"><span>색</span><div class="swatch-row" id="meColorRow"></div></div>
+    <div class="dlg-actions">
+      <button class="btn ghost" value="close" type="submit">닫기</button>
+      <button class="btn brass" value="save" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="caseDlg">
+  <form method="dialog" class="dlg-inner">
+    <p class="dlg-eyebrow">사건 접수</p>
+    <h2 class="dlg-title">새 사건 카드</h2>
+    <label class="field"><span>사건 이름</span><input type="text" id="caseTitle" maxlength="60" placeholder="예: 연말 가족여행 항공권 비교" required /></label>
+    <label class="field"><span>담당 피클</span><select id="caseOwner"></select></label>
+    <label class="field"><span>메모</span><textarea id="caseNote" rows="3" maxlength="300" placeholder="무엇을 확인해야 하는지 적어 두세요"></textarea></label>
+    <div class="dlg-actions">
+      <button class="btn ghost" value="cancel" type="submit">취소</button>
+      <button class="btn brass" value="add" type="submit">보드에 꽂기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="taskDlg">
+  <form method="dialog" class="dlg-inner">
+    <p class="dlg-eyebrow">업무 카드</p>
+    <h2 class="dlg-title">새 조사 카드</h2>
+    <label class="field"><span>업무</span><input type="text" id="taskTitle" maxlength="60" placeholder="예: 항공권 최저가 3곳 비교" required /></label>
+    <label class="field"><span>담당 피클</span><select id="taskOwner"></select></label>
+    <label class="field"><span>체크리스트 (한 줄에 하나)</span><textarea id="taskItems" rows="4" placeholder="가격 확인&#10;일정 확인&#10;결제 수단 확인"></textarea></label>
+    <div class="dlg-actions">
+      <button class="btn ghost" value="cancel" type="submit">취소</button>
+      <button class="btn brass" value="add" type="submit">카드 만들기</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
