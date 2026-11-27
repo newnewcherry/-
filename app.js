@@ -1114,8 +1114,8 @@
       commit({ t: 'char', char: c });
     }, 30000);
 
-    // repaint presence freshness
-    setInterval(render, 20000);
+    // repaint presence freshness (입력 중인 칸을 지우지 않도록 피클 표시만 갱신)
+    setInterval(() => { renderChars(); renderRoster(); }, 20000);
 
     // 오래된 자리(3시간 이상 신호 없음) 정리
     setInterval(() => {
@@ -1124,7 +1124,7 @@
         const c = S.chars[id];
         if (id !== meId && c.seen && now() - c.seen > 3 * 3600 * 1000) { delete S.chars[id]; changed = true; }
       });
-      if (changed) { saveSoon(); render(); }
+      if (changed) { saveSoon(); renderChars(); renderRoster(); }
     }, 60000);
 
     // flush flash bubbles
