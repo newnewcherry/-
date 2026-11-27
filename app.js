@@ -654,7 +654,7 @@
   function moveMe(x, y) {
     const me = meId ? S.chars[meId] : null;
     if (!me) { toast('먼저 입장하면 내 피클을 옮길 수 있어요.'); return; }
-    const c = Object.assign({}, me, { x: clamp(x, 8, 92), y: clamp(y, 72, 93), ts: now(), seen: now() });
+    const c = Object.assign({}, me, { x: clamp(x, 8, 92), y: clamp(y, 72, 90), ts: now(), seen: now() });
     const el = charEl(meId);
     if (el) {
       el.classList.add('walking');

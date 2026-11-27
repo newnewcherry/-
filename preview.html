@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>미리보기 · 피클 합동 비서실</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0f0906; color:#e9dcc4; font-family: -apple-system, system-ui, sans-serif; }
+  .bar { padding:10px 14px; font-size:12px; letter-spacing:.04em; color:#c9a24a; border-bottom:1px solid rgba(201,162,74,.25); }
+  .bar code { color:#e9dcc4; font-size:11px; }
+  .grid { display:flex; gap:16px; align-items:flex-start; padding:16px; }
+  .frame { background:#000; border:1px solid rgba(201,162,74,.3); border-radius:10px; overflow:hidden; flex:none; }
+  .frame iframe { display:block; border:0; background:#160d08; }
+  .single { display:flex; justify-content:center; padding:16px; }
+  .label { font-size:10px; padding:5px 8px; color:#c9a24a; background:#1a0f0a; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar">미리보기</div>
+<div id="root" class="single"></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var base = q.get('u') || 'index.html?room=PREVIEW';
+  var w = q.get('w'), h = q.get('h') || '1500';
+  var root = document.getElementById('root');
+  function frame(width, height, title) {
+    var d = document.createElement('div');
+    d.className = 'frame';
+    d.style.width = width + 'px';
+    d.innerHTML = '<div class="label">' + title + ' · ' + width + 'px</div>' +
+      '<iframe src="' + base + '" width="' + width + '" height="' + height + '" loading="eager" title="' + title + '"></iframe>';
+    return d;
+  }
+  if (w) {
+    root.appendChild(frame(parseInt(w, 10), parseInt(h, 10), 'viewport'));
+    document.getElementById('bar').innerHTML = '단일 뷰포트 <code>' + w + '×' + h + '</code> · <code>' + base + '</code>';
+  } else {
+    root.className = 'grid';
+    root.appendChild(frame(390, 1500, 'mobile'));
+    root.appendChild(frame(820, 1400, 'tablet'));
+    document.getElementById('bar').innerHTML = '반응형 미리보기 · <code>' + base + '</code>';
+  }
+</script>
+</body>
+</html>

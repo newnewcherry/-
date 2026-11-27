@@ -188,9 +188,9 @@ body{
 .char .pickle-body{transition:transform .2s}
 .char.is-me .pickle-body{filter:drop-shadow(0 0 6px var(--c))}
 .char.is-me::after{
-  content:"YOU"; position:absolute; left:50%; bottom:-2px; transform:translateX(-50%);
-  font-family:var(--serif); font-size:8px; letter-spacing:.18em; color:var(--brass-hi);
-  background:rgba(15,9,5,.8); border:1px solid rgba(201,162,74,.45); border-radius:999px; padding:1px 5px;
+  content:"YOU"; position:absolute; right:-2px; top:8px;
+  font-family:var(--serif); font-size:8px; letter-spacing:.16em; color:var(--brass-hi);
+  background:rgba(15,9,5,.82); border:1px solid rgba(201,162,74,.5); border-radius:999px; padding:1px 5px;
 }
 .char.walking svg{animation:walk .38s ease-in-out infinite}
 @keyframes walk{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
