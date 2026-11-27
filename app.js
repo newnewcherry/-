@@ -115,7 +115,7 @@
     return {
       room: room,
       chars: {
-        heojipsa: mkChar({ id: 'heojipsa', name: '허집사', initial: 'ㅇ', color: 'lilac', x: 56, y: 86, status: 'idle' })
+        heojipsa: mkChar({ id: 'heojipsa', name: '피치대장', initial: 'ㅍ', color: 'lilac', x: 56, y: 86, status: 'idle' })
       },
       chat: [
         { id: 'seed-hello', from: 'heojipsa', text: '221B 합동 비서실입니다. 사건 보드에 할 일을 꽂아 두면 각자 조사해서 돌아옵니다.', ts: t - 60000 }
@@ -727,14 +727,14 @@
   }
 
   function updateJoinPreview() {
-    const name = ($('#joinName').value || '허집사').trim() || '허집사';
+    const name = ($('#joinName').value || '피치대장').trim() || '피치대장';
     $('#joinPreview').innerHTML = charSVG({ initial: joinSel.initial, color: joinSel.color, name: name });
     $('#joinPreviewText').textContent = name + ' · ' + joinSel.initial + ' · ' + colorOf(joinSel.color).name;
   }
 
   function suggestIdentity() {
     const hj = S.chars['heojipsa'];
-    if (hj && !hj.owner) return { name: '허집사', initial: 'ㅇ', color: 'lilac', claim: 'heojipsa' };
+    if (hj && !hj.owner) return { name: '피치대장', initial: 'ㅍ', color: 'lilac', claim: 'heojipsa' };
     const used = new Set(Object.values(S.chars).map((c) => c.name));
     const freeInitials = INITIALS.filter((ch) => !Object.values(S.chars).some((c) => c.initial === ch));
     const freeColors = COLORS.filter((c) => !Object.values(S.chars).some((x) => x.color === c.id));
@@ -762,7 +762,7 @@
   }
 
   function doJoin() {
-    const name = ($('#joinName').value || '').trim() || '허집사';
+    const name = ($('#joinName').value || '').trim() || '피치대장';
     const profile = { id: uid(), name: name, initial: joinSel.initial, color: joinSel.color };
     const existing = Object.values(S.chars).find((c) => c.name === name && (!c.owner || c.owner === ''));
     const me = existing

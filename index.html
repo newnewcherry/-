@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+KR:wght@400;600;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=221b9" />
+<link rel="stylesheet" href="styles.css?v=221b10" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231410'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23c9a24a' font-family='Georgia,serif'%3E%EC%B0%BE%3C/text%3E%3C/svg%3E" />
 </head>
 <body data-tab="map">
@@ -38,7 +38,7 @@
       </button>
       <button class="me-chip" id="btnMe" type="button" title="내 피클 정보">
         <span class="me-dot" id="meDot"></span>
-        <span id="meName">허집사</span>
+        <span id="meName">피치대장</span>
       </button>
     </div>
   </header>
@@ -550,11 +550,11 @@
   <form method="dialog" class="dlg-inner" id="joinForm">
     <p class="dlg-eyebrow">221B BAKER STREET</p>
     <h2 class="dlg-title">어느 피클로 들어오시겠습니까?</h2>
-    <p class="dlg-sub">이름·자음·색을 정하면 사무실에 내 자리가 생깁니다. 허집사 자리를 그대로 쓰셔도 됩니다.</p>
+    <p class="dlg-sub">이름·자음·색을 정하면 사무실에 내 자리가 생깁니다. 피치대장 자리를 그대로 쓰셔도 됩니다.</p>
 
     <label class="field">
       <span>이름</span>
-      <input type="text" id="joinName" maxlength="12" autocomplete="off" placeholder="허집사" required />
+      <input type="text" id="joinName" maxlength="12" autocomplete="off" placeholder="피치대장" required />
     </label>
 
     <div class="field">
@@ -569,11 +569,11 @@
 
     <div class="dlg-preview">
       <div class="preview-char" id="joinPreview"></div>
-      <p id="joinPreviewText">허집사 · ㅇ · 라일락</p>
+      <p id="joinPreviewText">피치대장 · ㅍ · 라일락</p>
     </div>
 
     <div class="dlg-actions">
-      <button class="btn ghost" value="quick" type="submit" id="joinCancel">허집사로 바로 입장</button>
+      <button class="btn ghost" value="quick" type="submit" id="joinCancel">피치대장으로 바로 입장</button>
       <button class="btn brass" value="join" type="submit">입장하기</button>
     </div>
   </form>
@@ -693,6 +693,6 @@
     window.__errs.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 </script>
-<script src="app.js?v=221b9"></script>
+<script src="app.js?v=221b10"></script>
 </body>
 </html>
