@@ -102,12 +102,21 @@
   };
 
   /* ---------------- seed ---------------- */
+  // 예전 기본 이름('허집사')으로 저장된 방·피클도 새 기본 이름으로 보이게 맞춥니다.
+  function fixLegacyChar(c) {
+    if (c && c.name === '허집사') {
+      c.name = '피치대장';
+      if (c.initial === 'ㅇ') c.initial = 'ㅍ';
+    }
+    return c;
+  }
+
   function mkChar(o) {
-    return {
+    return fixLegacyChar({
       id: o.id, name: o.name, initial: o.initial, color: o.color,
       x: o.x, y: o.y, status: o.status || 'idle',
       owner: o.owner || '', ts: o.ts || now(), seen: now()
-    };
+    });
   }
 
   function seedState(room) {
@@ -158,9 +167,11 @@
     S.cases = Array.isArray(next.cases) ? next.cases : [];
     S.notes = Array.isArray(next.notes) ? next.notes : [];
     S.tasks = Array.isArray(next.tasks) ? next.tasks : [];
-    // 오래된 유령 캐릭터 정리(로컬)
+    // 오래된 유령 캐릭터 정리(로컬)와 예전 기본 이름 맞추기
     Object.keys(S.chars).forEach((id) => {
       const c = S.chars[id];
+      if (!c) return;
+      fixLegacyChar(c);
       if (id !== meId && c.seen && now() - c.seen > 2 * 3600 * 1000) delete S.chars[id];
     });
   }
@@ -209,12 +220,13 @@
   }
 
   function mergeChar(c) {
-    const cur = S.chars[c.id];
-    if (!cur) { S.chars[c.id] = Object.assign({}, c); return; }
-    if ((c.ts || 0) >= (cur.ts || 0)) {
-      S.chars[c.id] = Object.assign({}, cur, c, { seen: Math.max(cur.seen || 0, c.seen || 0) });
+    const inc = fixLegacyChar(Object.assign({}, c));
+    const cur = S.chars[inc.id];
+    if (!cur) { S.chars[inc.id] = inc; return; }
+    if ((inc.ts || 0) >= (cur.ts || 0)) {
+      S.chars[inc.id] = Object.assign({}, cur, inc, { seen: Math.max(cur.seen || 0, inc.seen || 0) });
     } else {
-      cur.seen = Math.max(cur.seen || 0, c.seen || 0);
+      cur.seen = Math.max(cur.seen || 0, inc.seen || 0);
     }
   }
 
