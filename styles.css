@@ -363,6 +363,7 @@ select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,v
 .dlg-title{margin:0 0 8px; font-family:var(--serif); font-size:20px; letter-spacing:.01em; color:var(--brass-hi); line-height:1.35}
 .dlg-sub{margin:0 0 18px; font-size:12px; line-height:1.65; color:rgba(240,229,207,.5)}
 .dlg-actions{display:flex; gap:9px; justify-content:flex-end; margin-top:18px}
+.dlg-actions .btn.danger{margin-right:auto}
 .field{display:block; margin-bottom:14px}
 .field > span{display:block; font-size:10.5px; letter-spacing:.1em; color:rgba(240,229,207,.5); margin-bottom:6px}
 .chip-row{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}

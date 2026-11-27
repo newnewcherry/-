@@ -49,6 +49,18 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const colorOf = (id) => (COLORS.find((c) => c.id === id) || COLORS[0]);
   const statusOf = (id) => (STATUSES.find((s) => s.id === id) || STATUSES[3]);
+  const AWAY_MS = 90000;   // 이 시간 넘게 신호가 없으면 '자리 비움'으로 보여 줍니다(자리는 그대로 유지).
+  const isAway = (c) => !!c && c.id !== meId && c.seen && now() - c.seen > AWAY_MS;
+  function seenLabel(ts) {
+    if (!ts) return '접속 기록 없음';
+    const d = now() - ts;
+    if (d < AWAY_MS) return '지금 접속 중';
+    const m = Math.floor(d / 60000);
+    if (m < 60) return m + '분 전 마지막 신호';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + '시간 전 마지막 신호';
+    return Math.floor(h / 24) + '일 전 마지막 신호';
+  }
 
   function shade(hex, amt) {
     const n = parseInt(hex.slice(1), 16);
@@ -82,7 +94,7 @@
   }
 
   /* ---------------- state ---------------- */
-  const S = { room: '', chars: {}, chat: [], cases: [], notes: [], tasks: [] };
+  const S = { room: '', chars: {}, gone: {}, chat: [], cases: [], notes: [], tasks: [] };
   const seen = new Set();
   const flashes = new Map();     // charId -> {text, until}
   let meId = null;
@@ -163,17 +175,14 @@
     const next = saved && saved.chars ? saved : seedState(room);
     S.room = room;
     S.chars = next.chars || {};
+    S.gone = next.gone && typeof next.gone === 'object' ? next.gone : {};
     S.chat = Array.isArray(next.chat) ? next.chat : [];
     S.cases = Array.isArray(next.cases) ? next.cases : [];
     S.notes = Array.isArray(next.notes) ? next.notes : [];
     S.tasks = Array.isArray(next.tasks) ? next.tasks : [];
-    // 오래된 유령 캐릭터 정리(로컬)와 예전 기본 이름 맞추기
-    Object.keys(S.chars).forEach((id) => {
-      const c = S.chars[id];
-      if (!c) return;
-      fixLegacyChar(c);
-      if (id !== meId && c.seen && now() - c.seen > 2 * 3600 * 1000) delete S.chars[id];
-    });
+    // 한 번 들어온 피클은 신호가 끊겨도 지우지 않고 자리를 지킵니다.
+    // (명부에서 내리는 것은 퇴장 버튼을 눌렀을 때만 — 'bye' 이벤트)
+    Object.keys(S.chars).forEach((id) => { const c = S.chars[id]; if (c) fixLegacyChar(c); });
   }
 
   function saveSoon() {
@@ -219,8 +228,19 @@
     render();
   }
 
+  function tomb(id, ts) {
+    if (!S.gone) S.gone = {};
+    S.gone[id] = Math.max(S.gone[id] || 0, ts || now());
+  }
+
   function mergeChar(c) {
     const inc = fixLegacyChar(Object.assign({}, c));
+    if (!inc.id) return;
+    if (inc.deleted) { tomb(inc.id, inc.ts); delete S.chars[inc.id]; return; }
+    // 한 번 내린 자리는 그 뒤에 새 신호가 와야 다시 생깁니다(지난 기록 재생으로 되살아나지 않게).
+    const gone = (S.gone || {})[inc.id];
+    if (gone && (inc.ts || 0) <= gone) return;
+    if (gone) delete S.gone[inc.id];
     const cur = S.chars[inc.id];
     if (!cur) { S.chars[inc.id] = inc; return; }
     if ((inc.ts || 0) >= (cur.ts || 0)) {
@@ -246,7 +266,7 @@
         if (ev.char && ev.char.id) mergeChar(ev.char);
         break;
       case 'bye':
-        if (ev.ref && S.chars[ev.ref]) delete S.chars[ev.ref];
+        if (ev.ref) { delete S.chars[ev.ref]; tomb(ev.ref, ev.ts); }
         break;
       case 'chat': {
         const m = ev.msg;
@@ -290,7 +310,8 @@
         break;
       case 'hello':
         // 새로 들어온 피클에게만, 이미 자리 잡은 피클이 현재 상태를 보내 줍니다.
-        if (!fromSelf && now() - joinedAt > 2000 && now() - lastHelloReply > 8000) {
+        // (지난 기록을 다시 불러올 때 묵은 hello에 답하지 않도록 최근 것만 받습니다)
+        if (!fromSelf && ev.ts && now() - ev.ts < 120000 && now() - joinedAt > 2000 && now() - lastHelloReply > 8000) {
           lastHelloReply = now();
           setTimeout(publishSnapshot, 300 + Math.random() * 700);
         }
@@ -374,7 +395,8 @@
 
     // relay
     setConn('connecting', '연결 중');
-    const url = RELAY + topicFor(S.room) + '/sse?since=2h';
+    // since=all: ntfy.sh에 남아 있는 최근 기록(약 12시간)을 모두 불러와, 창을 닫았던 피클의 자리도 그대로 보이게 합니다.
+    const url = RELAY + topicFor(S.room) + '/sse?since=all';
     try {
       const es = new EventSource(url);
       conn.es = es;
@@ -487,7 +509,8 @@
       el.style.zIndex = String(10 + i);
       el.style.setProperty('--c', colorOf(c.color).hex);
       el.classList.toggle('is-me', c.id === meId);
-      el.classList.toggle('offline', c.id !== meId && c.seen && now() - c.seen > 90000);
+      const away = isAway(c);
+      el.classList.toggle('offline', away);
       el.classList.toggle('picked', c.id === selectedId);
 
       const nameEl = el.querySelector('.char-name');
@@ -498,12 +521,13 @@
       let text = '';
       let flash = false;
       if (f && f.until > now()) { text = f.text; flash = true; }
-      else if (c.id === meId || c.id === selectedId) { text = statusOf(c.status).label; }
+      else if (c.id === meId) { text = statusOf(c.status).label; }
+      else if (c.id === selectedId) { text = away ? statusOf('idle').label : statusOf(c.status).label; }
       bubble.textContent = text;
       bubble.classList.toggle('flash', flash);
       bubble.classList.toggle('show', !!text);
-      el.setAttribute('aria-label', c.name + ' · ' + statusOf(c.status).label + (c.id === meId ? ' (내 피클)' : ''));
-      el.title = c.name + ' — ' + statusOf(c.status).label;
+      el.setAttribute('aria-label', c.name + ' · ' + (away ? statusOf('idle').label + ' (자리 비움)' : statusOf(c.status).label) + (c.id === meId ? ' (내 피클)' : ''));
+      el.title = c.name + ' — ' + (away ? statusOf('idle').label + ' · ' + seenLabel(c.seen) : statusOf(c.status).label);
     });
   }
 
@@ -516,16 +540,16 @@
       return (a.name || '').localeCompare(b.name || '');
     });
     ul.innerHTML = chars.map((c) => {
-      const st = statusOf(c.status);
-      const off = c.id !== meId && c.seen && now() - c.seen > 90000;
+      const away = isAway(c);
+      const st = statusOf(away ? 'idle' : c.status);
       return '<li data-id="' + esc(c.id) + '" class="' + (c.id === selectedId ? 'is-sel' : '') + '">' +
         '<span class="r-dot" style="background:' + colorOf(c.color).hex + '">' + esc(c.initial) + '</span>' +
         '<span class="r-main"><span class="r-name">' + esc(c.name) + (c.id === meId ? '<em>나</em>' : '') + '</span>' +
-        '<span class="r-status ' + (off ? 'off' : '') + '">' + st.icon + ' ' + st.label + (off ? ' · 자리 비움' : '') + '</span></span>' +
+        '<span class="r-status ' + (away ? 'off' : '') + '">' + st.icon + ' ' + st.label + (away ? ' · 자리 비움' : '') + '</span></span>' +
         '</li>';
     }).join('');
     $('#charCount').textContent = String(chars.length);
-    $('#peopleCount').textContent = String(chars.filter((c) => c.id === meId || !c.seen || now() - c.seen < 90000).length);
+    $('#peopleCount').textContent = String(chars.filter((c) => c.id === meId || !c.seen || now() - c.seen < AWAY_MS).length);
     $('#footStat').textContent = '피클 ' + chars.length + '명 등록';
   }
 
@@ -537,18 +561,21 @@
     empty.hidden = true;
     body.hidden = false;
     const isMe = c.id === meId;
-    const st = statusOf(c.status);
+    const away = isAway(c);
+    const st = statusOf(away ? 'idle' : c.status);
     body.innerHTML =
       '<div class="detail-top">' +
         '<div class="detail-art">' + charSVG(c) + '</div>' +
         '<div><p class="detail-name">' + esc(c.name) + (isMe ? ' <span style="font-size:10px;color:#c9a24a">나</span>' : '') + '</p>' +
-        '<p class="detail-sub">' + st.icon + ' ' + st.label + ' · ' + colorOf(c.color).name + ' · ' + esc(c.initial) + '</p></div>' +
+        '<p class="detail-sub">' + st.icon + ' ' + st.label + (away ? ' · 자리 비움' : '') + ' · ' + colorOf(c.color).name + ' · ' + esc(c.initial) + '</p>' +
+        '<p class="detail-sub">' + seenLabel(c.seen) + '</p></div>' +
       '</div>' +
       (isMe
         ? '<div class="detail-status-row">' + STATUSES.map((s) =>
             '<button class="sq-btn ' + (s.id === c.status ? 'is-on' : '') + '" data-set-status="' + s.id + '">' + s.icon + ' ' + s.label + '</button>').join('') + '</div>' +
           '<button class="btn ghost wide" data-me-edit="1">내 피클 꾸미기</button>'
-        : '<button class="btn ghost wide" data-come-to="' + esc(c.id) + '">내 피클을 이 자리로</button>' +
+        : (meId ? '<button class="btn ghost wide" data-come-to="' + esc(c.id) + '">내 피클을 이 자리로</button>' : '') +
+          (away ? '<button class="btn danger wide" data-remove-char="' + esc(c.id) + '">자리 비운 피클 명부에서 내리기</button>' : '') +
           '<p class="hint">다른 피클의 자리와 상태는 그 피클이 직접 바꿉니다.</p>');
   }
 
@@ -716,6 +743,49 @@
     if (!t) return;
     const items = t.items.map((i) => (i.id === itemId ? Object.assign({}, i, { done: !i.done }) : i));
     commit({ t: 'task', item: Object.assign({}, t, { items: items, updatedAt: now() }) });
+  }
+
+  /* ---------------- 명부 정리 (명시적인 퇴장·초기화) ---------------- */
+  // 한 번 들어온 자리는 그대로 두고, 아래 버튼을 누를 때만 명부에서 내립니다.
+  function leaveRoom() {
+    const me = meId ? S.chars[meId] : null;
+    if (!me) { toast('이 방에 내 피클이 없습니다.'); return; }
+    if (!window.confirm(me.name + ' 님의 자리를 명부에서 내릴까요?\n나중에 다시 들어오면 새 자리가 생깁니다.')) return;
+    const id = me.id;
+    commit({ t: 'bye', ref: id });
+    delete S.chars[id];
+    tomb(id, now());
+    meId = null;
+    if (selectedId === id) selectedId = null;
+    try { localStorage.removeItem(LS.profile); } catch (e) { /* private mode */ }
+    saveSoon();
+    render();
+    toast('방에서 나왔습니다. 다시 들어오려면 오른쪽 위 내 이름을 누르세요.');
+  }
+
+  function removeChar(id) {
+    const c = S.chars[id];
+    if (!c) return;
+    if (!window.confirm(c.name + ' 님의 자리를 명부에서 내릴까요?\n명부는 모든 피클에게 함께 적용됩니다.')) return;
+    commit({ t: 'bye', ref: id });
+    delete S.chars[id];
+    tomb(id, now());
+    if (selectedId === id) selectedId = null;
+    saveSoon();
+    render();
+    toast(c.name + ' 님의 자리를 내렸습니다.');
+  }
+
+  // 하루 넘게 신호가 없는 자리만 골라서 내립니다(실수로 지우지 않도록 하루를 넘깁니다).
+  function sweepAway() {
+    const old = Object.values(S.chars).filter((c) => c.id !== meId && c.seen && now() - c.seen > 24 * 3600 * 1000);
+    if (!old.length) { toast('하루 넘게 신호가 없는 자리가 없습니다.'); return; }
+    const names = old.map((c) => c.name).join(', ');
+    if (!window.confirm('하루 넘게 신호가 없는 자리 ' + old.length + '개(' + names + ')를 명부에서 내릴까요?')) return;
+    old.forEach((c) => { commit({ t: 'bye', ref: c.id }); delete S.chars[c.id]; tomb(c.id, now()); });
+    saveSoon();
+    render();
+    toast(old.length + '자리를 정리했습니다.');
   }
 
   /* ---------------- dialogs: join ---------------- */
@@ -943,8 +1013,6 @@
       const el = e.target.closest('.char');
       if (!el) return;
       selectedId = el.dataset.id;
-      const c = S.chars[selectedId];
-      if (c && c.seen) c.seen = Math.max(c.seen, now());
       render();
     });
 
@@ -958,6 +1026,15 @@
         return;
       }
       if (e.target.closest('[data-me-edit]')) { openMe(); return; }
+      if (e.target.closest('[data-me-leave]')) {
+        const dlg = $('#meDlg');
+        if (dlg.open) dlg.close('close');
+        leaveRoom();
+        return;
+      }
+      const rm = e.target.closest('[data-remove-char]');
+      if (rm) { removeChar(rm.dataset.removeChar); return; }
+      if (e.target.closest('[data-sweep]')) { sweepAway(); return; }
       const cyc = e.target.closest('[data-cycle-case]');
       if (cyc) { cycleCase(cyc.dataset.cycleCase); return; }
       const dc = e.target.closest('[data-del-case]');
@@ -1030,7 +1107,10 @@
     // dialogs — 어느 버튼으로 닫혀도 입장으로 처리
     $('#joinDlg').addEventListener('close', () => {
       if (meId) return;
-      if ($('#joinDlg').returnValue === 'quick') {
+      const v = $('#joinDlg').returnValue;
+      // 그냥 닫았거나 Esc로 닫았을 때는 자리를 만들지 않습니다(둘러보기만 하는 경우).
+      if (v !== 'quick' && v !== 'join') return;
+      if (v === 'quick') {
         const s = suggestIdentity();
         $('#joinName').value = s.name;
         joinSel = { initial: s.initial, color: s.color };
@@ -1128,16 +1208,6 @@
 
     // repaint presence freshness (입력 중인 칸을 지우지 않도록 피클 표시만 갱신)
     setInterval(() => { renderChars(); renderRoster(); }, 20000);
-
-    // 오래된 자리(3시간 이상 신호 없음) 정리
-    setInterval(() => {
-      let changed = false;
-      Object.keys(S.chars).forEach((id) => {
-        const c = S.chars[id];
-        if (id !== meId && c.seen && now() - c.seen > 3 * 3600 * 1000) { delete S.chars[id]; changed = true; }
-      });
-      if (changed) { saveSoon(); renderChars(); renderRoster(); }
-    }, 60000);
 
     // flush flash bubbles
     setInterval(() => {

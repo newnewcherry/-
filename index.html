@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+KR:wght@400;600;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=221b11" />
+<link rel="stylesheet" href="styles.css?v=221b12" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231410'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23c9a24a' font-family='Georgia,serif'%3E%EC%B0%BE%3C/text%3E%3C/svg%3E" />
 </head>
 <body data-tab="map">
@@ -471,10 +471,11 @@
           <div class="panel room-panel">
             <h3 class="panel-title">방 정보</h3>
             <div class="kv"><span>방 코드</span><b id="roomCode2">——————</b></div>
-            <div class="kv"><span>접속</span><b id="connText2">연결 중</b></div>
-            <div class="kv"><span>참가 피클</span><b id="peopleCount">1</b></div>
-            <p class="hint">같은 방 코드를 쓰는 피클은 자리·상태·브리핑을 함께 봅니다. 코드를 바꾸면 새 사무실이 열립니다.</p>
+            <div class="kv"><span>지금 접속</span><b id="connText2">연결 중</b></div>
+            <div class="kv"><span>지금 함께 있는 피클</span><b id="peopleCount">1</b></div>
+            <p class="hint">한 번 들어온 피클은 창을 닫아도 자리를 지킵니다. 같은 방 코드를 쓰는 피클은 자리·상태·브리핑을 함께 봅니다.</p>
             <button class="btn ghost wide" id="btnDb2" type="button">실시간 연결 설정</button>
+            <button class="btn ghost wide" id="btnSweep" type="button" data-sweep="1">오래된 자리 정리</button>
           </div>
         </aside>
       </div>
@@ -647,6 +648,7 @@
     <div class="field"><span>자음</span><div class="chip-row" id="meInitialRow"></div></div>
     <div class="field"><span>색</span><div class="swatch-row" id="meColorRow"></div></div>
     <div class="dlg-actions">
+      <button class="btn danger" value="leave" type="button" data-me-leave="1">이 방에서 퇴장</button>
       <button class="btn ghost" value="close" type="submit">닫기</button>
       <button class="btn brass" value="save" type="submit">저장</button>
     </div>
@@ -693,6 +695,6 @@
     window.__errs.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 </script>
-<script src="app.js?v=221b11"></script>
+<script src="app.js?v=221b12"></script>
 </body>
 </html>
