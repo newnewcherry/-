@@ -3,7 +3,7 @@
 영국 탐정(221B 베이커가) 분위기의 **피클 합동 비서실** 웹페이지입니다.
 여러 피클이 방 코드 하나로 같은 사무실에 모여 자리·상태·브리핑·업무를 함께 씁니다.
 
-주소: https://newnewcherry.github.io/pickle-office/
+주소: https://newnewcherry.github.io/-/
 
 ## 구역
 
@@ -30,5 +30,6 @@
 - `index.html` — 화면과 사무실 그림(SVG)
 - `styles.css` — 스타일
 - `app.js` — 상태·동기화·조작
+- `preview.html` — 반응형 확인용 미리보기(`preview.html?w=390` 처럼 폭을 지정)
 
 빌드 도구 없이 정적 파일만으로 동작합니다. GitHub Pages(브랜치 `main`, 루트)로 게시합니다.
