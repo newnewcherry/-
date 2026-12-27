@@ -1,0 +1,19 @@
+{
+  "name": "우진 숙제 체크표",
+  "short_name": "우진 숙제",
+  "description": "우진 숙제 체크표",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4faf7",
+  "theme_color": "#2f9e78",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

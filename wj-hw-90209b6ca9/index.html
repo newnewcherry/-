@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="우진 숙제" />
+  <meta name="theme-color" content="#2f9e78" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>우진 숙제 체크표</title>
+  <style>
+    :root {
+      --bg: #f4faf7;
+      --surface: #ffffff;
+      --surface-soft: #eaf5ef;
+      --border: #d5eadf;
+      --text: #1f2d27;
+      --text-sub: #5f756b;
+      --accent: #2f9e78;
+      --accent-soft: #e3f6ee;
+      --warn: #e06b50;
+      --warn-soft: #fdeee9;
+      --mon: #4f86c6;
+      --mon-bg: #eef5fc;
+      --mon-line: #cadeef;
+      --wed: #7e6bc4;
+      --wed-bg: #f3f0fc;
+      --fri: #d98a16;
+      --fri-bg: #fef6e6;
+      --soc: #845ef7;
+      --soc-bg: #f3f0ff;
+      --gold: #b8791a;
+      --gold-ink: #8a5a0f;
+      --gold-soft: #fdf4e0;
+      --gold-line: #f0dcb0;
+      --shadow: 0 6px 20px rgba(31, 68, 52, 0.07);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121a16;
+        --surface: #1b2621;
+        --surface-soft: #22312a;
+        --border: #2f443b;
+        --text: #eaf3ee;
+        --text-sub: #9ab3a7;
+        --accent: #52c79d;
+        --accent-soft: #1b382d;
+        --warn: #ff8e75;
+        --warn-soft: #3d221c;
+        --mon: #7cb0eb;
+        --mon-bg: #1f2d3d;
+        --mon-line: #33506e;
+        --wed: #a695e6;
+        --wed-bg: #29243b;
+        --fri: #f5b349;
+        --fri-bg: #382b18;
+        --soc: #b197fc;
+        --soc-bg: #2c2345;
+        --gold: #e9b355;
+        --gold-ink: #f5cf8a;
+        --gold-soft: #2e2617;
+        --gold-line: #4a3a1f;
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+
+    /* 과목 탭 */
+    .tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      margin: 0 -16px 10px;
+      padding: 10px 16px 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      border-bottom: 1px solid transparent;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-appearance: none;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .mascot {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--mon-bg));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .title-area { min-width: 0; }
+    .title-area h1 {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 400;
+    }
+    .sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--text-sub); }
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .progress-box {
+      margin-top: 14px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .bar-bg { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #64b5f6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* 과목 머리 */
+    .subject { margin-bottom: 4px; }
+    .subject[hidden] { display: none; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 20px 2px 10px;
+      min-width: 0;
+    }
+    .sec-ic {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+    .subject[data-subject="en"] .sec-ic { background: var(--accent-soft); }
+    .subject[data-subject="ko"] .sec-ic { background: var(--wed-bg); border-color: var(--wed-bg); }
+    .subject[data-subject="math"] .sec-ic { background: var(--mon-bg); border-color: var(--mon-line); }
+    .sec-text { min-width: 0; }
+    .sec-text h2 {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+    }
+    .sec-meta {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .sec-count {
+      flex-shrink: 0;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .subject[data-subject="ko"] .sec-count { background: var(--wed-bg); color: var(--wed); }
+    .subject[data-subject="math"] .sec-count { background: var(--mon-bg); color: var(--mon); }
+
+    .notice-bar {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    /* ── 🎄 무소와 문장 연말연시 수업 안내 ── */
+    .holiday-bar {
+      margin: 0 0 14px;
+      padding: 12px 13px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--wed);
+      background: var(--wed-bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .hb-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 9px;
+      padding: 0 2px;
+    }
+    .hb-ic { flex-shrink: 0; font-size: 1rem; }
+    .hb-title {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 400;
+      word-break: keep-all;
+    }
+    .hb-day {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .hb-day + .hb-day { margin-top: 6px; }
+    .hb-day.closed { border: 1.5px dashed var(--warn); background: var(--warn-soft); }
+    .hb-date {
+      flex-shrink: 0;
+      min-width: 78px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hb-day.closed .hb-date { color: var(--warn); }
+    .hb-what { flex: 1; min-width: 0; }
+    .hb-what b { display: block; font-size: 0.84rem; font-weight: 800; word-break: keep-all; }
+    .hb-what small {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .hb-badge {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .hb-badge.on { background: var(--accent-soft); color: var(--accent); }
+    .hb-badge.closed { background: var(--surface); color: var(--warn); border: 1px solid var(--warn); }
+    .hb-note {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .hb-note b { font-weight: 800; }
+
+    .section-title {
+      margin: 0 0 10px 4px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+    }
+    .check-item input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item .txt { font-size: 0.9rem; word-break: keep-all; }
+    .due-tag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .due-mon { background: var(--mon-bg); color: var(--mon); }
+    .due-wed { background: var(--wed-bg); color: var(--wed); }
+    .due-fri { background: var(--fri-bg); color: var(--fri); }
+    .due-soc { background: var(--soc-bg); color: var(--soc); }
+    .due-all { background: var(--accent-soft); color: var(--accent); }
+    .check-item.done { opacity: 0.55; }
+    .check-item.done .txt { text-decoration: line-through; }
+
+    details.past-week { margin: 10px 0 4px; }
+    details.past-week + details.past-week { margin-top: 8px; }
+    details.past-week > summary {
+      display: block;
+      position: relative;
+      list-style: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 12px 32px 12px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-sub);
+      -webkit-tap-highlight-color: transparent;
+    }
+    details.past-week > summary:active { background: var(--accent-soft); }
+    details.past-week > summary::-webkit-details-marker { display: none; }
+    details.past-week > summary::after {
+      content: '▸';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+    details.past-week[open] > summary::after { content: '▾'; }
+    details.past-week[open] > summary { margin-bottom: 8px; color: var(--text); }
+    details.past-week > summary .pw-count { color: var(--accent); font-weight: 800; white-space: nowrap; }
+
+    .scrap-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--soc-bg), var(--surface-soft));
+      border: 1px solid var(--border);
+    }
+    .scrap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .scrap-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .scrap-sub { font-size: 0.76rem; color: var(--text-sub); margin-top: 2px; }
+    .scrap-ctrl { display: flex; align-items: center; gap: 8px; }
+    .scrap-num {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.45rem;
+      color: var(--soc);
+      min-width: 54px;
+      text-align: center;
+    }
+    .scrap-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .scrap-btn.plus {
+      background: var(--soc);
+      border-color: var(--soc);
+      color: #fff;
+    }
+    .scrap-stamps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .scrap-stamp {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+    .scrap-stamp.filled {
+      border-style: solid;
+      border-color: var(--soc);
+      background: var(--soc-bg);
+      color: var(--soc);
+      font-weight: 800;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .books-grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .quiz-badge {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--wed-bg);
+      color: var(--wed);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .quiz-badge.fail {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+    .quiz-badge .quiz-note {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+    .book-line { font-size: 0.85rem; color: var(--text-sub); margin: 4px 0; }
+
+    /* AR 포인트 */
+    .ar-hero {
+      background: linear-gradient(160deg, var(--gold-soft), var(--surface) 72%);
+      border-color: var(--gold-line);
+    }
+    .ar-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .ar-label { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); }
+    .ar-big {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 2.7rem;
+      line-height: 1.05;
+      color: var(--gold-ink);
+      margin: 2px 0 0;
+    }
+    .ar-big span { font-size: 1rem; margin-left: 3px; color: var(--text-sub); }
+    .ar-hero-sub { font-size: 0.85rem; color: var(--text-sub); margin-top: 3px; }
+    .ar-pct {
+      flex-shrink: 0;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 14px;
+      padding: 7px 12px;
+    }
+    .ar-pct strong { display: block; font-size: 1.05rem; color: var(--gold-ink); }
+    .ar-pct span { font-size: 0.68rem; color: var(--text-sub); }
+    .ar-goal { margin-top: 14px; }
+    .ar-goal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .ar-bar-bg { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .ar-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f6cf7a, #e08a2b);
+      border-radius: 999px;
+    }
+    .ar-days { display: flex; gap: 5px; margin-top: 12px; }
+    .ar-day {
+      flex: 1;
+      text-align: center;
+      border-radius: 10px;
+      padding: 6px 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.68rem;
+      color: var(--text-sub);
+    }
+    .ar-day b { display: block; font-size: 0.86rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .ar-day.zero b { color: var(--text-sub); }
+    .ar-day.top { background: var(--gold-soft); border-color: var(--gold-line); }
+    .ar-day.top b { color: var(--gold-ink); }
+    .ar-stats { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .ar-stats { grid-template-columns: repeat(3, 1fr); } }
+    .ar-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .ar-stat .l { display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-sub); }
+    .ar-stat strong {
+      display: block;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin: 3px 0 2px;
+    }
+    .ar-stat .s { font-size: 0.73rem; color: var(--text-sub); }
+    .trend { display: flex; flex-direction: column; gap: 9px; }
+    .trend-row { display: grid; grid-template-columns: 72px 1fr 44px; align-items: start; gap: 8px; }
+    .trend-week { font-size: 0.73rem; font-weight: 600; color: var(--text-sub); padding-top: 1px; }
+    .trend-track {
+      position: relative;
+      height: 11px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .trend-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #9adcc1, #2f9e78); border-radius: 999px; }
+    .trend-goal-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text-sub); opacity: 0.3; }
+    .trend-meta { font-size: 0.68rem; color: var(--text-sub); margin-top: 3px; }
+    .trend-val { font-size: 0.8rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .trend-row.now .trend-fill { background: linear-gradient(90deg, #f6cf7a, #e08a2b); }
+    .trend-row.now .trend-week, .trend-row.now .trend-val { color: var(--gold-ink); font-weight: 800; }
+    .trend-row.best .trend-fill { background: linear-gradient(90deg, #f2a0a0, #d95f5f); }
+    .trend-legend { display: flex; justify-content: space-between; gap: 8px; font-size: 0.68rem; color: var(--text-sub); margin-top: 8px; }
+    .ar-note { font-size: 0.71rem; color: var(--text-sub); line-height: 1.55; margin-top: 10px; }
+
+    /* 수학 · 유투엠 진행 과정 */
+    .sum-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-line);
+      font-size: 0.8rem;
+      color: var(--gold-ink);
+      font-weight: 600;
+    }
+    .sum-bar .bean { font-size: 1rem; }
+    .course-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .course-grid { grid-template-columns: 1fr 1fr; } }
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .course-card.near {
+      background: linear-gradient(150deg, var(--accent-soft), var(--surface) 70%);
+    }
+    .course-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .course-step {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--mon);
+      background: var(--mon-bg);
+      border-radius: 6px;
+      padding: 1px 7px;
+    }
+    .course-prog {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.02rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .course-prog small { font-size: 0.76rem; color: var(--text-sub); }
+    .course-name {
+      margin: 0 0 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .course-bar {
+      height: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .course-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mon), #7fc7b0);
+    }
+    .course-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+    .course-foot b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .footer-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 380px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .updated {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.55;
+    }
+    /* 원서 읽기 요일별 권수 체크 */
+    .read-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .read-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .read-day {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .read-day-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .read-day-label small {
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-left: 3px;
+    }
+    .read-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .check-item.pill-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-item.pill-check input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+    .check-item.pill-check.done {
+      opacity: 1;
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .check-item.pill-check.done .txt { text-decoration: line-through; }
+    .read-week-note {
+      margin: 0 0 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .read-week-note.full { color: var(--gold-ink); }
+    .read-rule-note {
+      margin: 8px 0 0;
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    /* 틀린 단어 메모 입력란 */
+    .quiz-wrong-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(82, 199, 157, 0.08);
+      border: 1px dashed rgba(82, 199, 157, 0.45);
+    }
+    .quiz-wrong-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .quiz-wrong-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .quiz-wrong-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quiz-wrong-row {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+    .quiz-wrong-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+    }
+    .quiz-wrong-input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+      background: var(--card, #fff);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .quiz-wrong-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Grammar 채점 · 오답노트 */
+    .gnote { padding: 15px 16px 16px; }
+    .gnote-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .gnote-head-text { min-width: 0; }
+    .gnote-label { display: block; font-size: 0.86rem; font-weight: 700; word-break: keep-all; }
+    .gnote-sub { display: block; margin-top: 3px; font-size: 0.71rem; color: var(--text-sub); }
+    .gnote-total {
+      flex-shrink: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.85rem;
+      line-height: 1;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .gnote-total span { font-size: 0.85rem; color: var(--text-sub); }
+    .gnote-scores {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+    @media (max-width: 390px) {
+      .gnote-scores { grid-template-columns: 1fr; }
+    }
+    .gnote-score { background: var(--surface-soft); border-radius: 12px; padding: 10px 11px; }
+    .gnote-score-top { display: flex; align-items: baseline; gap: 6px; }
+    .gnote-page { font-size: 0.86rem; font-weight: 800; }
+    .gnote-lesson { font-size: 0.7rem; color: var(--text-sub); }
+    .gnote-score-top b {
+      margin-left: auto;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 400;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .gnote-score-top b small { font-size: 0.7rem; color: var(--text-sub); }
+    .gnote-dots { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; margin: 8px 0 6px; }
+    .gdot { display: block; height: 6px; border-radius: 3px; background: var(--accent); opacity: 0.8; }
+    .gdot.no { background: var(--warn); opacity: 1; }
+    .gnote-score-line { margin: 0; font-size: 0.71rem; color: var(--text-sub); word-break: keep-all; }
+    .gnote-score-line em { font-style: normal; font-weight: 800; color: var(--warn); }
+    .gnote-score-line em.fix { color: var(--text-sub); }
+    .gnote-block-head { margin: 14px 4px 7px; font-size: 0.8rem; font-weight: 800; }
+    .gnote-rules {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(47, 158, 120, 0.45);
+      background: rgba(47, 158, 120, 0.07);
+    }
+    .gnote-rules ul { margin: 0; padding-left: 17px; }
+    .gnote-rules li { font-size: 0.79rem; margin: 5px 0; word-break: keep-all; }
+    .gnote-where { display: block; margin-top: 2px; font-size: 0.7rem; color: var(--text-sub); font-weight: 700; }
+    .gnote code {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 0.92em;
+      padding: 0 4px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+    }
+    .gnote-items { display: flex; flex-direction: column; gap: 8px; }
+    .gnote-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .gnote-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gnote-q { font-size: 0.75rem; font-weight: 800; color: var(--text-sub); }
+    .gnote-ans { font-size: 0.84rem; font-weight: 700; word-break: keep-all; }
+    .gnote-ans s { color: var(--warn); }
+    .gnote-ans b { color: var(--accent); }
+    .gnote-why { margin: 6px 0 0; font-size: 0.78rem; color: var(--text-sub); word-break: keep-all; }
+    .gnote-why b { color: var(--text); }
+    .gnote-eg {
+      margin: 6px 0 0;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      font-size: 0.78rem;
+      font-style: italic;
+    }
+    .gnote-eg b { color: var(--accent); font-style: normal; }
+
+    .hist-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hist-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .hist-stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .hist-stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .hist-stat-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hist-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hist-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .hist-group-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .hist-group-count {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .hist-row.done {
+      color: var(--muted);
+    }
+    .hist-row-icon {
+      flex: 0 0 auto;
+      font-size: 13px;
+    }
+
+    /* ── 유투엠 2027년 1월 학사일정 ── */
+    .u2m-cal {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .u2m-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .u2m-row.closed {
+      border: 1.5px dashed var(--warn);
+      background: var(--warn-soft);
+    }
+    .u2m-row.enroll {
+      border: 1.5px dashed var(--gold-line);
+      background: var(--gold-soft);
+    }
+    .u2m-row .ud {
+      flex-shrink: 0;
+      min-width: 56px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--mon);
+      line-height: 1.25;
+    }
+    .u2m-row .ud span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .u2m-row .ubody { flex: 1; min-width: 0; }
+    .u2m-row .ubody b { display: block; font-size: 0.84rem; }
+    .u2m-row .ubody span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .u2m-badge {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .u2m-badge.on { background: var(--accent-soft); color: var(--accent); }
+    .u2m-badge.closed { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+    .u2m-badge.enroll { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid var(--gold-line); }
+    .u2m-note {
+      margin-top: 9px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      word-break: keep-all;
+    }
+
+    /* ── ✏️ ACE 우진 · 생각하는 황소 대비 ── */
+    #hwangsoSection[hidden] { display: none; }
+    .hs-ic { background: var(--gold-soft); border-color: var(--gold-line); }
+    .hs-hero {
+      border: 1.5px solid var(--gold-line);
+      background: linear-gradient(160deg, var(--gold-soft), var(--surface) 72%);
+    }
+    .hs-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .hs-label { font-size: 0.76rem; font-weight: 700; color: var(--gold-ink); }
+    .hs-title {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.32rem;
+      line-height: 1.25;
+      margin-top: 2px;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .hs-dday {
+      flex-shrink: 0;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 14px;
+      padding: 7px 12px;
+      min-width: 84px;
+    }
+    .hs-dday strong {
+      display: block;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-weight: 400;
+      font-size: 1.45rem;
+      line-height: 1.1;
+      color: var(--gold-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .hs-dday strong.exam-day { color: var(--warn); }
+    .hs-dday span { display: block; font-size: 0.64rem; font-weight: 600; color: var(--text-sub); margin-top: 2px; }
+    .hs-info { margin: 14px 0 0; display: flex; flex-direction: column; gap: 8px; }
+    .hs-info > div { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+    .hs-info dt {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--gold-ink);
+      background: var(--surface);
+      border: 1px solid var(--gold-line);
+      border-radius: 6px;
+      padding: 1px 0;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .hs-info dd { margin: 0; font-size: 0.82rem; line-height: 1.5; word-break: keep-all; }
+    .hs-info dd b { font-weight: 800; }
+    .hs-prog-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+    .hs-prog-head span:last-child { color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+    .hs-bar-fill { background: linear-gradient(90deg, #f0c36a, #c98a1e); }
+    .hs-prog-sub { margin: 8px 0 0; font-size: 0.72rem; color: var(--text-sub); }
+    .hs-rule {
+      margin: 0 2px 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border: 1px dashed var(--gold-line);
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--gold-ink);
+      word-break: keep-all;
+    }
+    .hs-unit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .hs-unit-title {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+      font-size: 0.98rem;
+    }
+    .hs-unit-no {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--gold-ink);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-line);
+      border-radius: 6px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .hs-unit-title b { font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; font-size: 1.08rem; }
+    .hs-pages { font-size: 0.74rem; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+    .hs-unit-count {
+      flex-shrink: 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold-ink);
+      border: 1px solid var(--gold-line);
+      font-size: 0.74rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .hs-unit-count.full { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .hs-days { display: flex; flex-direction: column; gap: 7px; }
+    .hs-day {
+      display: grid;
+      grid-template-columns: 18px 74px minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .hs-day input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .hs-date {
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hs-date small { font-size: 0.72rem; font-weight: 700; color: var(--text-sub); margin-left: 2px; }
+    .hs-task { font-size: 0.85rem; line-height: 1.4; word-break: keep-all; }
+    .hs-task em { font-style: normal; font-weight: 700; }
+    .hs-day.done { opacity: 0.55; }
+    .hs-day.done .hs-task { text-decoration: line-through; }
+    .hs-day.today { border-color: var(--gold); background: var(--gold-soft); }
+    .hs-day.today .hs-date { color: var(--gold-ink); }
+    .hs-today-badge {
+      display: none;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--gold-ink);
+      color: var(--surface);
+      font-size: 0.66rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .hs-day.today .hs-today-badge { display: inline-block; }
+    .hs-note-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--gold-line);
+      background: var(--gold-soft);
+    }
+    .hs-note-box label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--gold-ink);
+    }
+    .hs-note-input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-line);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .hs-note-input:focus { border-color: var(--gold); }
+    .hs-note-input::placeholder { color: var(--text-sub); opacity: 0.8; }
+    .hs-review {
+      border: 1.5px solid var(--accent);
+      background: linear-gradient(150deg, var(--accent-soft), var(--surface) 70%);
+    }
+    .hs-review .hs-unit-no { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+    .hs-review .hs-unit-count { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+    .hs-review .hs-note-box { border-color: var(--accent); background: var(--accent-soft); }
+    .hs-review .hs-note-box label { color: var(--accent); }
+    .hs-review .hs-note-input { border-color: var(--accent); }
+
+    /* ── 📮 2026-12-24 편지 · 3분기 진단평가 접이식 카드 ── */
+    .report-chip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      width: 100%;
+      min-height: 44px;
+      margin: 0 0 14px;
+      padding: 9px 12px;
+      border: 1px dashed var(--soc);
+      border-radius: 12px;
+      background: var(--soc-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      word-break: keep-all;
+    }
+    .report-chip:active { filter: brightness(0.97); }
+    .report-chip b { color: var(--text); font-weight: 800; }
+    .report-chip .rc-arrow { margin-left: auto; flex-shrink: 0; color: var(--text); font-weight: 800; white-space: nowrap; }
+    details.fold-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin: 0 0 14px;
+    }
+    details.fold-card > summary {
+      position: relative;
+      list-style: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 13px 34px 12px 14px;
+      border-radius: 16px;
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+    }
+    details.fold-card > summary:active { background: var(--surface-soft); }
+    details.fold-card > summary::-webkit-details-marker { display: none; }
+    details.fold-card > summary::after {
+      content: '▸';
+      position: absolute;
+      right: 13px;
+      top: 14px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+    details.fold-card[open] > summary::after { content: '▾'; }
+    details.fold-card[open] > summary { border-radius: 16px 16px 0 0; border-bottom: 1px dashed var(--border); }
+    .fc-title { font-size: 0.9rem; font-weight: 800; line-height: 1.4; }
+    .fc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .fc-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .fc-chip.gold { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid var(--gold-line); }
+    .fc-chip.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+    .fc-chip.soc { background: var(--soc-bg); color: var(--text); border: 1px solid var(--soc); }
+    .fc-chip.accent { background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent); }
+
+    /* 담임 선생님 편지 본문 */
+    .lc-body { padding: 14px; }
+    .lc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .lc-from { min-width: 0; }
+    .lc-from strong { display: block; font-size: 0.86rem; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+    .lc-from span { display: block; margin-top: 2px; font-size: 0.72rem; color: var(--text-sub); line-height: 1.4; word-break: keep-all; }
+    .lc-memo {
+      flex-shrink: 0;
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1px dashed var(--gold-line);
+      background: var(--gold-soft);
+      color: var(--gold-ink);
+      font-family: 'Gaegu', 'Pretendard', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .lc-memo small {
+      display: block;
+      margin-top: 1px;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+    .lc-order {
+      margin: 0 0 12px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-line);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .lc-order b { color: var(--gold-ink); font-weight: 800; }
+    .lc-notice {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      color: var(--text);
+      font-size: 0.79rem;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+    .lc-notice b { font-weight: 800; }
+    .lc-prog { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 12px; }
+    .lc-prog > div { padding: 8px 10px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); }
+    .lc-prog span { display: block; font-size: 0.65rem; font-weight: 700; color: var(--text-sub); }
+    .lc-prog b { display: block; font-size: 0.8rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+    .lc-sec { margin-top: 12px; }
+    .lc-sec-title { margin: 0 0 5px; font-size: 0.84rem; font-weight: 800; line-height: 1.4; color: var(--text); word-break: keep-all; }
+    .lc-sec p { margin: 0; font-size: 0.79rem; line-height: 1.6; color: var(--text); word-break: keep-all; }
+    .lc-sec p + p { margin-top: 5px; }
+    .lc-sec p b { font-weight: 800; }
+    .lc-habits { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .lc-habits li { padding: 8px 10px; border-radius: 10px; background: var(--surface-soft); font-size: 0.78rem; line-height: 1.5; word-break: keep-all; }
+    .lc-habits li b { display: block; margin-bottom: 1px; font-size: 0.8rem; font-weight: 800; color: var(--text); }
+    .lc-ask {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-soft), var(--surface));
+      border: 1px dashed var(--gold-line);
+      font-size: 0.79rem;
+      line-height: 1.55;
+      color: var(--text);
+      word-break: keep-all;
+    }
+    .lc-ask b { font-weight: 800; }
+    .lc-ask .lc-ask-k { color: var(--gold-ink); }
+    .lc-sign { margin: 10px 0 0; text-align: right; font-size: 0.78rem; font-weight: 800; color: var(--text); }
+
+    /* 무소와 문장 3분기 진단평가 */
+    .report-wrap { padding: 14px; }
+    .rc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .rc-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 1.05rem; line-height: 1.3; color: var(--text); word-break: keep-all; }
+    .rc-org { font-size: 0.68rem; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+    .rc-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .rc-meta-item { padding: 7px 9px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); }
+    .rc-meta-item span { display: block; font-size: 0.63rem; font-weight: 700; color: var(--text-sub); }
+    .rc-meta-item b { display: block; font-size: 0.77rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+    .rc-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+    .rc-score { padding: 9px 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); text-align: center; }
+    .rc-score span { display: block; font-size: 0.63rem; font-weight: 700; color: var(--text-sub); }
+    .rc-score b { display: block; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 1.14rem; font-weight: 400; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rc-score small { display: block; margin-top: 2px; font-size: 0.59rem; color: var(--text-sub); line-height: 1.35; word-break: keep-all; }
+    .rc-score.main { border-color: var(--soc); background: var(--soc-bg); }
+    .rc-bench { margin: 0 0 4px; font-size: 0.66rem; line-height: 1.45; color: var(--text-sub); word-break: keep-all; }
+    .rc-table { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .rc-tr { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr) minmax(0, 0.75fr) minmax(0, 0.8fr) minmax(0, 0.85fr); align-items: center; gap: 3px; padding: 6px 7px; border-radius: 8px; font-size: 0.66rem; line-height: 1.35; }
+    .rc-tr.th { background: var(--soc-bg); color: var(--text); font-weight: 800; font-size: 0.6rem; }
+    .rc-tr.td { background: var(--surface-soft); }
+    .rc-tr.td b { font-weight: 800; }
+    .rc-tr .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rc-tag { display: inline-block; padding: 1px 4px; border-radius: 6px; font-style: normal; font-size: 0.61rem; font-weight: 800; white-space: nowrap; }
+    .rc-tag.top { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid var(--gold-line); }
+    .rc-tag.good { background: var(--accent-soft); color: var(--text); }
+    .rc-tag.mid { background: var(--surface); color: var(--text-sub); border: 1px solid var(--border); }
+    .rc-notes { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .rc-note { padding: 9px 11px; border-radius: 11px; font-size: 0.77rem; line-height: 1.5; word-break: keep-all; }
+    .rc-note b { display: block; margin-bottom: 2px; font-size: 0.78rem; font-weight: 800; color: var(--text); }
+    .rc-note.good { background: var(--accent-soft); color: var(--text); }
+    .rc-note.todo { background: var(--warn-soft); color: var(--text); }
+    .rc-comment { margin-top: 10px; padding: 11px 12px; border-radius: 12px; border: 1px dashed var(--soc); background: var(--surface-soft); font-size: 0.78rem; line-height: 1.6; word-break: keep-all; }
+    .rc-comment-title { margin-bottom: 4px; font-size: 0.8rem; font-weight: 800; color: var(--text); }
+    .rc-comment p { margin: 0; }
+    .rc-comment p + p { margin-top: 5px; }
+    .rc-footnote { margin: 8px 0 0; font-size: 0.67rem; color: var(--text-sub); text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="tabs" role="tablist" aria-label="과목 선택">
+      <button type="button" class="tab" role="tab" aria-selected="false" data-filter="hwangso">✏️ ACE 우진</button>
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-filter="all">전체</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-filter="en">📘 영어 · 폴리</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-filter="ko">📚 국어 · 아리스토텔레스</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-filter="math">📐 수학 · 유투엠</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-filter="history">📊 누적 기록</button>
+    </nav>
+
+    <header>
+      <div class="top-row">
+        <div class="hero">
+          <div class="mascot" aria-hidden="true">
+            <svg width="52" height="52" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M33 57c0 8 3.5 13 7 17 3.5-4 7-9 7-17z" fill="#F6B93B"/>
+              <path d="M36.5 57c0 5 1.7 8.5 3.5 11 1.8-2.5 3.5-6 3.5-11z" fill="#FFD66B"/>
+              <path d="M28 44c-6 2.5-10 8-11 15 6 0 9.5-1 12.5-3.5z" fill="#52C79D"/>
+              <path d="M52 44c6 2.5 10 8 11 15-6 0-9.5-1-12.5-3.5z" fill="#52C79D"/>
+              <path d="M40 7c8.5 6.5 13 17 13 28v22H27V35C27 24 31.5 13.5 40 7z" fill="#FFFFFF" stroke="#2F9E78" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M40 9.5c3.6 2.9 6.4 6.6 8.4 11.5H31.6C33.6 16.1 36.4 12.4 40 9.5z" fill="#52C79D"/>
+              <circle cx="40" cy="35" r="8.5" fill="#9EE0C4"/>
+              <circle cx="40" cy="35" r="4.2" fill="#2F9E78"/>
+              <circle cx="37.6" cy="32.6" r="1.7" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="title-area">
+            <h1>🚀 우진 숙제</h1>
+            <p class="sub">폴리어학원 · 아리스토텔레스 · 유투엠 수학</p>
+          </div>
+        </div>
+        <span class="badge">이번 주 · 12/21 ~ 12/27</span>
+      </div>
+      <div class="progress-box">
+        <div class="progress-head">
+          <span id="progressLabel">전체 숙제 진행률</span>
+          <span id="progressCount">0 / 0</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+      </div>
+    </header>
+
+    <!-- 📘 영어 · 폴리 -->
+    <section class="subject" data-subject="en">
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📘</div>
+        <div class="sec-text">
+          <h2>영어 · 폴리어학원</h2>
+          <p class="sec-meta">S3-L · 월·수 16:15 (2교시 17:06) · 금 16:15 (1교시) · Monica 선생님</p>
+        </div>
+        <span class="sec-count">0 / 0</span>
+      </div>
+
+      <div class="notice-bar">⚠️ 숙제 미완 시 당일 수업 끝나고 남아 나머지 공부 후 개별 하원 · 일주일 AR 3포인트 미만 시 나머지 독서</div>
+
+      <h3 class="section-title">📅 이번 주 (12/21~12/25) 숙제 &amp; 준비물</h3>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_1221_hw_1"><span class="txt"><span class="due-tag due-mon">월요일 확인</span><strong>Textbook</strong> 한 번씩 꼼꼼히 읽기 (주말 동안 · 수요일 Monthly Test 대비)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1221_hw_2"><span class="txt"><span class="due-tag due-mon">월요일 오전 확인</span><strong>밀린 e-Poly</strong> 다 학습하기 (미학습 있으면 월요일 수업 끝나고 나머지 학습 후 개별 하원)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1221_hw_3"><span class="txt"><span class="due-tag due-all">숙제</span><strong>Vocabulary Companion</strong>: p26-27</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1221_hw_4"><span class="txt"><span class="due-tag due-all">AR 독서</span><strong>주간 AR 3포인트</strong> 미만인 친구는 나머지 독서</span></label>
+        </div>
+      </div>
+      <div class="books-grid" style="margin-top:10px">
+        <div class="day-card">
+          <div class="day-head"><span>월요일 (12/21) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
+          <p class="book-line">• Power to Debate (SB / WB)</p>
+          <div class="quiz-badge">★ Weekly Quiz (S3-L · Ch.15) · 12/21 결과 17/20 통과 ✅<span class="quiz-note">20문제 중 17문제 맞힘 · S3-L반 친구들 모두 통과</span></div>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>수요일 (12/23) · 16:15 / 17:06</span><span class="due-tag due-wed">12월 MT</span></div>
+          <p class="book-line">• 12월 Monthly Test (MT) — English · Speech Building · English Foundations</p>
+          <p class="book-line">• <strong>범위: e-POLY Week 14~17 전 범위 학습 (단, Grammar는 Week 14~15까지만)</strong></p>
+          <p class="book-line">• 준비물·상세 범위는 아래 「S3 12월 Monthly Test」 카드 참고</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>금요일 (12/25) · 성탄절 휴원</span><span class="due-tag due-fri">등원 안 함</span></div>
+          <p class="book-line">• Merry Christmas! 🎄 성탄절로 등원하지 않습니다</p>
+        </div>
+      </div>
+
+      <h3 class="section-title" style="margin-top:16px">📝 S3 12월 Monthly Test (12/23 수 · 태블릿)</h3>
+      <div class="card">
+        <p style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:0.82rem;font-weight:700;line-height:1.55">📌 MT 범위: e-POLY <strong>Week 14~17</strong> 빠진 곳 없이 모두 학습 <strong>(단, Grammar는 Week 14~15까지만)</strong> — 수요일 시험 전까지 꼭 확인해 주세요!</p>
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_mt_2612_1"><span class="txt"><span class="due-tag due-wed">12/23 시험</span><strong>English</strong>: Lesson 4 (Animal Adaptations / Extreme Animals · e-POLY week 14-17 · 지문 없음, 교과서 숙지)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_mt_2612_2"><span class="txt"><span class="due-tag due-wed">12/23 시험</span><strong>Speech Building</strong>: Chapter 13-15 (e-POLY week 14-17 · Further Practice 활용)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_mt_2612_3"><span class="txt"><span class="due-tag due-wed">12/23 시험</span><strong>English Foundations</strong>: Lesson 40-43 (e-POLY week 14-17 · Further Practice 활용)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_mt_2612_4"><span class="txt"><span class="due-tag due-all">필수 복습</span><strong>e-POLY Review (60% 출제)</strong> · 우측 상단 N → 전체 학습 완료/미완료 → +View Incorrect Questions &amp; 항목별 Review</span></label>
+        </div>
+        <p class="note-line" style="margin-top:8px;font-size:12px;color:#64748b">• Language Composition(Writing test)은 별도 범위 없음 · 1교시/2교시 진행 (결시 시 12/23까지 Make up test 예약)</p>
+      </div>
+
+      <!-- 📅 다음 주 (12/28~1/1) 숙제·일정 안내 · 2026-12-23(수) Monica 문자 반영 -->
+      <h3 class="section-title" style="margin-top:16px">📅 다음 주 (12/28~1/1) 숙제 &amp; 준비물</h3>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_1228_hw_1"><span class="txt"><span class="due-tag due-mon">12/28 월요일 확인</span><strong>Debate WB (p19-20)</strong>: Pro Arguments and Opener</span></label>
+        </div>
+        <p class="note-line" style="margin-top:8px;font-size:12px;color:#64748b">📌 12/23(수) 아이들 편에 <strong>1월 스케줄표</strong> 전달됨</p>
+      </div>
+      <div class="books-grid" style="margin-top:10px">
+        <div class="day-card">
+          <div class="day-head"><span>월요일 (12/28) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
+          <p class="book-line">• Power to Debate (SB / WB)</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>수요일 (12/30) · 16:15 / 17:06</span><span class="due-tag due-wed">총 2권</span></div>
+          <p class="book-line">• Grammar Points</p>
+          <p class="book-line">• Pathfinders Mariner Vocabulary Companion (VC) U2</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>금요일 (1/1) · 폴리 방학</span><span class="due-tag due-fri">등원 안 함</span></div>
+          <p class="book-line">• Happy new year! 🎉 폴리 방학으로 등원하지 않습니다</p>
+        </div>
+      </div>
+
+      <details class="past-week">
+        <summary>📅 지난 주 (12/14~12/18) 숙제 &amp; 준비물 <span class="pw-count">· 완료 6/6</span></summary>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_1214_hw_1"><span class="txt"><span class="due-tag due-mon">월요일 제출</span><strong>Book Report 1 (Fiction)</strong></span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1214_hw_2"><span class="txt"><span class="due-tag due-mon">월요일 확인</span><strong>Pathfinders</strong>: Vocabulary Turn and Talks (p38-41)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1214_hw_3"><span class="txt"><span class="due-tag due-wed">수요일 확인</span><strong>Grammar</strong>: p98, p103</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1214_hw_4"><span class="txt"><span class="due-tag due-wed">수요일 확인</span><strong>Vocabulary Companion</strong>: p18-19</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1216_quiz_hw"><span class="txt"><span class="due-tag due-fri">12/18 (금) 제출</span><strong>📝 Weekly Quiz (Ch.14) 틀린 문제</strong>: 영어노트에 답 5번씩 + 뜻 함께 적기 (Monica 쌤 제출 · 미제출 시 수업 끝나고 남아 끝낸 뒤 개별 하원)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1214_hw_5"><span class="txt"><span class="due-tag due-all">AR 독서</span><strong>주간 AR 3포인트</strong> 채우기 (미달 시 나머지 독서)</span></label>
+        </div>
+      </div>
+      <div class="books-grid" style="margin-top:10px">
+        <div class="day-card">
+          <div class="day-head"><span>월요일 (12/14) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
+          <p class="book-line">• Power to Debate (SB / WB)</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>수요일 (12/16) · 16:15 / 17:06</span><span class="due-tag due-wed">총 2권</span></div>
+          <p class="book-line">• Grammar Points</p>
+          <p class="book-line">• Pathfinders Mariner Vocabulary Companion (VC) U2</p>
+          <div class="quiz-badge fail">★ Vocabulary Quiz (Chapter 14) · 12/16 결과 11/20 (fail)<span class="quiz-note">반에서 3명 제외 전원 fail · 틀린 문제 오답 숙제 있음 (12/18 금 제출)</span></div>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>금요일 (12/18) · 16:15</span><span class="due-tag due-fri">총 2권</span></div>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB) U2</p>
+          <p class="book-line">• Essay Engineers</p>
+        </div>
+      </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📖 지난 주 원서 읽기 (12/14~12/19) <span class="pw-count" data-unit="권">· 완료 15/15권</span></summary>
+      <div class="card">
+        <p class="read-week-note full" id="readWeekNote">지난 주 15 / 15권 체크</p>
+        <div class="read-grid">
+          <div class="read-day">
+            <span class="read-day-label">12/14 (월)<small>3권</small></span>
+            <div class="read-pills">
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261214_1"><span class="txt">1권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261214_2"><span class="txt">2권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261214_3"><span class="txt">3권</span></label>
+            </div>
+          </div>
+          <div class="read-day">
+            <span class="read-day-label">12/15 (화)<small>2권</small></span>
+            <div class="read-pills">
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261215_1"><span class="txt">1권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261215_2"><span class="txt">2권</span></label>
+            </div>
+          </div>
+          <div class="read-day">
+            <span class="read-day-label">12/16 (수)<small>3권</small></span>
+            <div class="read-pills">
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261216_1"><span class="txt">1권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261216_2"><span class="txt">2권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261216_3"><span class="txt">3권</span></label>
+            </div>
+          </div>
+          <div class="read-day">
+            <span class="read-day-label">12/17 (목)<small>2권</small></span>
+            <div class="read-pills">
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261217_1"><span class="txt">1권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261217_2"><span class="txt">2권</span></label>
+            </div>
+          </div>
+          <div class="read-day">
+            <span class="read-day-label">12/18 (금)<small>2권</small></span>
+            <div class="read-pills">
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261218_1"><span class="txt">1권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261218_2"><span class="txt">2권</span></label>
+            </div>
+          </div>
+          <div class="read-day">
+            <span class="read-day-label">12/19 (토)<small>3권</small></span>
+            <div class="read-pills">
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261219_1"><span class="txt">1권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261219_2"><span class="txt">2권</span></label>
+              <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261219_3"><span class="txt">3권</span></label>
+            </div>
+          </div>
+        </div>
+        <p class="read-rule-note">주 15권 목표 · 월 3 · 화 2 · 수 3 · 목 2 · 금 2 · 토 3</p>
+      </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📖 지난 주 원서 읽기 (12/7~12/12) <span class="pw-count" data-unit="권">· 완료 15/15권</span></summary>
+        <div class="card">
+          <div class="read-grid">
+            <div class="read-day">
+              <span class="read-day-label">12/7 (월)<small>3권</small></span>
+              <div class="read-pills">
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261207_1"><span class="txt">1권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261207_2"><span class="txt">2권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261207_3"><span class="txt">3권</span></label>
+              </div>
+            </div>
+            <div class="read-day">
+              <span class="read-day-label">12/8 (화)<small>2권</small></span>
+              <div class="read-pills">
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261208_1"><span class="txt">1권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261208_2"><span class="txt">2권</span></label>
+              </div>
+            </div>
+            <div class="read-day">
+              <span class="read-day-label">12/9 (수)<small>3권</small></span>
+              <div class="read-pills">
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261209_1"><span class="txt">1권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261209_2"><span class="txt">2권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261209_3"><span class="txt">3권</span></label>
+              </div>
+            </div>
+            <div class="read-day">
+              <span class="read-day-label">12/10 (목)<small>2권</small></span>
+              <div class="read-pills">
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261210_1"><span class="txt">1권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261210_2"><span class="txt">2권</span></label>
+              </div>
+            </div>
+            <div class="read-day">
+              <span class="read-day-label">12/11 (금)<small>2권</small></span>
+              <div class="read-pills">
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261211_1"><span class="txt">1권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261211_2"><span class="txt">2권</span></label>
+              </div>
+            </div>
+            <div class="read-day">
+              <span class="read-day-label">12/12 (토)<small>3권</small></span>
+              <div class="read-pills">
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261212_1"><span class="txt">1권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261212_2"><span class="txt">2권</span></label>
+                <label class="check-item pill-check"><input type="checkbox" data-key="poly_read_261212_3"><span class="txt">3권</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 주 숙제 (12/7~12/13) <span class="pw-count">· 완료 6/6</span></summary>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_1207_hw_1"><span class="txt"><span class="due-tag due-mon">월요일 수업</span><strong>Debate</strong>: Prepare for Debate (월요일 수업 중 바로 진행)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1207_hw_2"><span class="txt"><span class="due-tag due-all">독서</span><strong>Pathfinders</strong>: Read (p26-30)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1207_hw_3"><span class="txt"><span class="due-tag due-wed">수요일 확인</span><strong>Grammar</strong>: p85, p94</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1207_hw_4"><span class="txt"><span class="due-tag due-wed">수요일 확인</span><strong>Vocabulary Companion</strong>: p10-11</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1207_hw_5"><span class="txt"><span class="due-tag due-fri">금요일 확인</span><strong>Essay Engineers WB</strong>: p78-79</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_1207_hw_6"><span class="txt"><span class="due-tag due-all">AR 독서</span><strong>주간 AR 3포인트</strong> 채우기 (미달 시 나머지 독서)</span></label>
+        </div>
+      </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 Grammar 채점 &amp; 오답노트 (p.98 · p.103) · 12/16 완료 · 25/30점</summary>
+      <div class="card gnote">
+        <div class="gnote-head">
+          <div class="gnote-head-text">
+            <span class="gnote-label">Grammar Points · 12/16(수) 확인 숙제</span>
+            <span class="gnote-sub">사루비아 비서 채점 · 12/15 밤 · 30문제 중 25문제 정답</span>
+          </div>
+          <div class="gnote-total">25<span> / 30</span></div>
+        </div>
+
+        <div class="gnote-scores">
+          <div class="gnote-score">
+            <div class="gnote-score-top">
+              <span class="gnote-page">p.98</span>
+              <span class="gnote-lesson">Lesson 42</span>
+              <b>13<small> / 15</small></b>
+            </div>
+            <div class="gnote-dots" aria-hidden="true">
+              <i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot no"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot no"></i>
+            </div>
+            <p class="gnote-score-line"><em>오답</em> 5번(yours 누락)·15번</p>
+          </div>
+          <div class="gnote-score">
+            <div class="gnote-score-top">
+              <span class="gnote-page">p.103</span>
+              <span class="gnote-lesson">Lesson 43</span>
+              <b>12<small> / 15</small></b>
+            </div>
+            <div class="gnote-dots" aria-hidden="true">
+              <i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot no"></i><i class="gdot no"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot"></i><i class="gdot no"></i><i class="gdot"></i>
+            </div>
+            <p class="gnote-score-line"><em>오답</em> 9·10·14번</p>
+          </div>
+        </div>
+
+        <div class="gnote-block-head">💡 헷갈린 규칙</div>
+        <div class="gnote-rules">
+          <ul>
+            <li><code>'is'</code>는 빼고 <code>'~의 것'</code>(mine, yours, his, hers, ours, theirs)만 표시하기<span class="gnote-where">p.98 1·5번, p.103 1번</span></li>
+            <li>p.98 5번처럼 한 문장에 소유대명사가 2개 나올 수 있음</li>
+          </ul>
+        </div>
+
+        <div class="gnote-block-head">✍️ 틀린 문항 4개</div>
+        <div class="gnote-items">
+          <div class="gnote-item">
+            <div class="gnote-item-top">
+              <span class="gnote-q">p.98 · 15번</span>
+              <span class="gnote-ans"><s>mine</s> → <b>yours</b></span>
+            </div>
+            <p class="gnote-why">내 차가 정비소에 있으니 공항엔 <b>네 차</b>를 타고 가자고 묻는 문장 · 듣는 사람의 것 = yours</p>
+            <p class="gnote-eg">My bike is broken, so can I borrow <b>yours</b>?</p>
+          </div>
+          <div class="gnote-item">
+            <div class="gnote-item-top">
+              <span class="gnote-q">p.103 · 9번</span>
+              <span class="gnote-ans"><s>theirs</s> → <b>ours</b></span>
+            </div>
+            <p class="gnote-why">앞 주어가 <b>we</b>(우리)이므로 우리 것 = ours</p>
+            <p class="gnote-eg">The game that <b>we</b> wanted is finally <b>ours</b>.</p>
+          </div>
+          <div class="gnote-item">
+            <div class="gnote-item-top">
+              <span class="gnote-q">p.103 · 10번</span>
+              <span class="gnote-ans"><s>hers</s> → <b>his</b></span>
+            </div>
+            <p class="gnote-why">뒤 주어가 남자 이름 <b>Eric</b>(he)이므로 그의 것 = his</p>
+            <p class="gnote-eg">Mina didn't like her lunch, but Tom loved <b>his</b>.</p>
+          </div>
+          <div class="gnote-item">
+            <div class="gnote-item-top">
+              <span class="gnote-q">p.103 · 14번</span>
+              <span class="gnote-ans"><s>theirs</s> → <b>ours</b></span>
+            </div>
+            <p class="gnote-why">앞의 they와 반대되는 <b>but</b> 뒤에 we(우리)가 나오므로 우리 것 = ours</p>
+            <p class="gnote-eg">They said the ball was theirs, <b>but</b> we knew it was <b>ours</b>.</p>
+          </div>
+        </div>
+      </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📚 Book Report 일정 (다음 2회 · 1/11 마감) <span class="pw-count">· 완료 1/3</span></summary>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_br_1"><span class="txt"><span class="due-tag due-mon">12/14(월) 마감</span><strong>Book Report 1 (Fiction)</strong> · 배부 12/2(수) · 반환 12/28(월)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_br_2"><span class="txt"><span class="due-tag due-all">1/11(월) 마감</span><strong>Book Report 2 (Nonfiction)</strong> · 배부 12/28(월) · 반환 1/25(월)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_br_3"><span class="txt"><span class="due-tag due-all">2/10(수) 마감</span><strong>Book Report 3 (Fiction)</strong> · 배부 1/25(월) · 반환 2/22(월)</span></label>
+        </div>
+      </div>
+      </details>
+
+      <details class="past-week">
+        <summary>🎒 지난 주 요일별 교재 &amp; 시험 (12/7~12/11)</summary>
+      <div class="books-grid">
+        <div class="day-card">
+          <div class="day-head"><span>월요일 (12/7) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
+          <p class="book-line">• 1교시(16:15) English · 2교시(17:06) Debate</p>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
+          <p class="book-line">• Power to Debate (SB / WB)</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>수요일 (12/9) · 16:15 / 17:06</span><span class="due-tag due-wed">총 2권</span></div>
+          <p class="book-line">• 1교시(16:15) Speech Building · 2교시(17:06) Eng. Foundations</p>
+          <p class="book-line">• Grammar Points</p>
+          <p class="book-line">• Pathfinders Mariner Vocabulary Companion (VC) U2</p>
+          <div class="quiz-badge">★ Vocabulary Quiz (Chapter 13) · ✅ 12/9 패스 (18/20, 추가 숙제 없음)</div>
+          <div class="quiz-wrong-box">
+            <div class="quiz-wrong-head">
+              <span>📝 틀린 2문제 우진이에게 물어보기</span>
+              <span class="quiz-wrong-hint">자동 저장</span>
+            </div>
+            <div class="quiz-wrong-rows">
+              <div class="quiz-wrong-row">
+                <span class="quiz-wrong-num">1</span>
+                <input type="text" class="quiz-wrong-input" data-note-key="poly_quiz_261209_w1_en" placeholder="영어 (예: word)" aria-label="틀린 문제 1 영어">
+                <input type="text" class="quiz-wrong-input" data-note-key="poly_quiz_261209_w1_ko" placeholder="한국어 뜻" aria-label="틀린 문제 1 한국어">
+              </div>
+              <div class="quiz-wrong-row">
+                <span class="quiz-wrong-num">2</span>
+                <input type="text" class="quiz-wrong-input" data-note-key="poly_quiz_261209_w2_en" placeholder="영어 (예: word)" aria-label="틀린 문제 2 영어">
+                <input type="text" class="quiz-wrong-input" data-note-key="poly_quiz_261209_w2_ko" placeholder="한국어 뜻" aria-label="틀린 문제 2 한국어">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>금요일 (12/11) · 16:15</span><span class="due-tag due-fri">총 2권</span></div>
+          <p class="book-line">• 1교시(16:15) English</p>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB) U2</p>
+          <p class="book-line">• Essay Engineers</p>
+        </div>
+      </div>
+      </details>
+
+      <h3 class="section-title" style="margin-top:16px">📚 AR 독서 퀴즈 포인트</h3>
+      <div class="card ar-hero">
+        <div class="ar-hero-top">
+          <div>
+            <div class="ar-label">이번 주 · 12/21(월) ~ 12/27(일)</div>
+            <div class="ar-big">1.9<span>점</span></div>
+            <div class="ar-hero-sub">6권 응시 · 5권 통과 (통과율 83%)</div>
+          </div>
+          <div class="ar-pct">
+            <strong>63%</strong>
+            <span>목표 3점까지 1.1점</span>
+          </div>
+        </div>
+        <div class="ar-goal">
+          <div class="ar-goal-head"><span>주간 목표 3점</span><span>지난주 4.4점 → 이번 주 1.9점</span></div>
+          <div class="ar-bar-bg"><div class="ar-bar-fill" style="width:63%"></div></div>
+        </div>
+        <div class="ar-days">
+          <div class="ar-day top"><b>1.6</b>월</div>
+          <div class="ar-day zero"><b>0</b>화</div>
+          <div class="ar-day zero"><b>0</b>수</div>
+          <div class="ar-day"><b>0.3</b>목</div>
+          <div class="ar-day zero"><b>0</b>금</div>
+          <div class="ar-day zero"><b>0</b>토</div>
+          <div class="ar-day zero"><b>0</b>일</div>
+        </div>
+      </div>
+
+      <div class="ar-stats">
+        <div class="ar-stat">
+          <span class="l">지난주 · 12/14~12/20</span>
+          <strong>4.4점</strong>
+          <span class="s">12권 응시 · 11권 통과</span>
+        </div>
+        <div class="ar-stat">
+          <span class="l">전체 주간 평균</span>
+          <strong>5.6점</strong>
+          <span class="s">활동한 132주 기준 · 빈 주 포함 144주는 5.1점</span>
+        </div>
+        <div class="ar-stat">
+          <span class="l">통산 (2024-03-18~)</span>
+          <strong>740.9점</strong>
+          <span class="s">1,940권 응시 · 1,708권 통과 (88%)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ar-goal-head" style="margin-bottom:10px"><span>최근 12주 주간 포인트</span><span>막대 100% = 10점</span></div>
+        <div class="trend">
+          <div class="trend-row"><div class="trend-week">10/5–10/11</div><div><div class="trend-track"><div class="trend-fill" style="width:23%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">6권 · 6권 통과</div></div><div class="trend-val">2.3</div></div>
+          <div class="trend-row"><div class="trend-week">10/12–10/18</div><div><div class="trend-track"><div class="trend-fill" style="width:60%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">17권 · 15권 통과</div></div><div class="trend-val">6.0</div></div>
+          <div class="trend-row best"><div class="trend-week">10/19–10/25</div><div><div class="trend-track"><div class="trend-fill" style="width:100%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">43권 · 40권 통과 · 최고 기록</div></div><div class="trend-val">26.9</div></div>
+          <div class="trend-row"><div class="trend-week">10/26–11/1</div><div><div class="trend-track"><div class="trend-fill" style="width:19%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">6권 · 4권 통과</div></div><div class="trend-val">1.9</div></div>
+          <div class="trend-row"><div class="trend-week">11/2–11/8</div><div><div class="trend-track"><div class="trend-fill" style="width:79%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">17권 · 12권 통과</div></div><div class="trend-val">7.9</div></div>
+          <div class="trend-row"><div class="trend-week">11/9–11/15</div><div><div class="trend-track"><div class="trend-fill" style="width:72%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">13권 · 11권 통과</div></div><div class="trend-val">7.2</div></div>
+          <div class="trend-row"><div class="trend-week">11/16–11/22</div><div><div class="trend-track"><div class="trend-fill" style="width:27%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">5권 · 5권 통과</div></div><div class="trend-val">2.7</div></div>
+          <div class="trend-row"><div class="trend-week">11/23–11/29</div><div><div class="trend-track"><div class="trend-fill" style="width:58%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">13권 · 12권 통과</div></div><div class="trend-val">5.8</div></div>
+          <div class="trend-row"><div class="trend-week">11/30–12/6</div><div><div class="trend-track"><div class="trend-fill" style="width:71%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">17권 · 12권 통과</div></div><div class="trend-val">7.1</div></div>
+          <div class="trend-row"><div class="trend-week">12/7–12/13</div><div><div class="trend-track"><div class="trend-fill" style="width:60%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">16권 · 12권 통과</div></div><div class="trend-val">6.0</div></div>
+          <div class="trend-row"><div class="trend-week">12/14–12/20</div><div><div class="trend-track"><div class="trend-fill" style="width:44%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">12권 · 11권 통과 · 지난주</div></div><div class="trend-val">4.4</div></div>
+          <div class="trend-row now"><div class="trend-week">12/21–12/27</div><div><div class="trend-track"><div class="trend-fill" style="width:19%"></div><div class="trend-goal-mark" style="left:30%"></div></div><div class="trend-meta">6권 · 5권 통과 · 이번 주</div></div><div class="trend-val">1.9</div></div>
+        </div>
+        <div class="trend-legend"><span>최근 4주(완료) 평균 5.8점 (15권/주)</span><span>굵은 세로선 = 주간 목표 3점</span></div>
+        <p class="ar-note">Renaissance AR Reading Practice 퀴즈 결과 메일 기준 · 주는 월요일 00:00~일요일 23:59(KST) · 통과는 정답률 60% 이상 · 2024-03-18 첫 퀴즈.</p>
+      </div>
+    </section>
+
+    <!-- 📚 국어 · 아리스토텔레스 -->
+    <section class="subject" data-subject="ko">
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📚</div>
+        <div class="sec-text">
+          <h2>국어 · 아리스토텔레스</h2>
+          <p class="sec-meta">1-4 · 토 12:30 · 26 초등B-3</p>
+        </div>
+        <span class="sec-count">0 / 0</span>
+      </div>
+
+      <!-- 🎄 무소와 문장 크리스마스·신정 수업 안내 (2026-12-19) -->
+      <article class="holiday-bar" aria-label="무소와 문장 크리스마스·신정 수업 안내">
+        <div class="hb-head">
+          <span class="hb-ic" aria-hidden="true">🎄</span>
+          <h3 class="hb-title">무소와 문장 크리스마스·신정 수업 안내</h3>
+        </div>
+        <div class="hb-day">
+          <span class="hb-date">12/25(금)</span>
+          <span class="hb-what"><b>크리스마스 · 정상 수업</b><small>평소 시간표대로 등원해 주세요</small></span>
+          <span class="hb-badge on">수업</span>
+        </div>
+        <div class="hb-day closed">
+          <span class="hb-date">2027.1/1(금)</span>
+          <span class="hb-what"><b>신정 · 휴강</b><small>새해 첫날은 하루 쉬어 갑니다</small></span>
+          <span class="hb-badge closed">휴강</span>
+        </div>
+        <p class="hb-note">📌 우진 아리스토텔레스 반은 <b>토요일 수업(12/26 · 1/2)</b>이라 두 날 모두 <b>정상 등원</b>이에요.</p>
+      </article>
+
+      <!-- 📝 무소와 문장 3분기 진단평가 요약 칩 (누적 기록 바로가기) -->
+      <button type="button" class="report-chip" data-goto-tab="history"><span>📝 3분기 진단평가 <b>80.0점</b> (백분위 88.5%)</span><span class="rc-arrow">누적 기록 →</span></button>
+
+      <h3 class="section-title">📅 12월 3주 숙제 (12/26 토 제출)</h3>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261226_1"><span class="txt"><span class="due-tag due-soc">글쓰기 34쪽</span>수학 비법 노트 만들기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261226_2"><span class="txt"><span class="due-tag due-soc">교재 36~37쪽</span>『수학빵』 읽고 질문 만들기(36쪽), 능동적 읽기 체크리스트(37쪽)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261226_3"><span class="txt"><span class="due-tag due-soc">문장 공략IV</span>15쪽, 29-30쪽 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261226_4"><span class="txt"><span class="due-tag due-fri">주 1회 토요일</span><strong>신문 스크랩</strong> 제출하기 (12/26 토)</span></label>
+        </div>
+        <div class="scrap-box">
+          <div class="scrap-head">
+            <div>
+              <div class="scrap-title">🗞️ 신문 스크랩 누적 적립</div>
+              <div class="scrap-sub">매주 토요일 제출할 때마다 +1 적립</div>
+            </div>
+            <div class="scrap-ctrl">
+              <button type="button" class="scrap-btn" id="scrapMinus" aria-label="1회 빼기">-1</button>
+              <div class="scrap-num" id="scrapCount">0회</div>
+              <button type="button" class="scrap-btn plus" id="scrapPlus">+1 적립</button>
+            </div>
+          </div>
+          <div class="scrap-stamps" id="scrapStamps"></div>
+        </div>
+      </div>
+
+      <details class="past-week">
+        <summary>📅 12월 2주 숙제 (12/19 토 제출) <span class="pw-count">· 완료 0/4</span></summary>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261219_1"><span class="txt"><span class="due-tag due-soc">글쓰기 21-22쪽</span>수에 대해 알게 된 내용을 자세히 설명하는 글쓰기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261219_2"><span class="txt"><span class="due-tag due-soc">교재 24~25쪽</span>『왕코딱지의 만점 수학』 읽고 질문 만들기(24쪽), 능동적 읽기 체크리스트(25쪽)</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261219_3"><span class="txt"><span class="due-tag due-soc">문장 공략IV</span>14쪽, 27-28쪽 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261219_4"><span class="txt"><span class="due-tag due-fri">주 1회 토요일</span><strong>신문 스크랩</strong> 제출하기 (12/19 토)</span></label>
+        </div>
+      </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 주 숙제 (12/12 토 제출) <span class="pw-count">· 완료 3/4</span></summary>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261212_1"><span class="txt"><span class="due-tag due-soc">글쓰기 10쪽</span>수학이 어떤 일들에 사용되는지 설명하는 글쓰기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261212_2"><span class="txt"><span class="due-tag due-soc">일요일 책 읽기 · 교재 12~13쪽</span>『수학왕 납치 사건』 읽고 질문 만들기, 13쪽: 능동적 읽기 체크리스트</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261212_3"><span class="txt"><span class="due-tag due-soc">문장 공략IV</span>13쪽, 25~26쪽 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="poly_ari_261212_4"><span class="txt"><span class="due-tag due-fri">주 1회 토요일</span><strong>신문 스크랩</strong> 제출하기 (12/12 토)</span></label>
+        </div>
+      </div>
+      </details>
+
+    </section>
+
+    <!-- 📐 수학 · 유투엠 -->
+    <section class="subject" data-subject="math">
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📐</div>
+        <div class="sec-text">
+          <h2>수학 · 유투엠</h2>
+          <p class="sec-meta">과천원문캠퍼스 · 초3P1 · 담임 선생님 (12/24 알림장)</p>
+        </div>
+        <span class="sec-count">0 / 0</span>
+      </div>
+
+      <div class="notice-bar">⚠️ 개념노트는 영상 보고 그대로 베끼지 말고, 자기가 이해한 내용을 정리해서 노트에 작성하기</div>
+
+      <!-- 💌 담임 선생님 감사 및 학습 안내 편지 (2026-12-24) -->
+      <details class="fold-card letter-card" id="u2mLetterCard">
+        <summary>
+          <div class="fc-title">💌 담임 선생님 편지 (12/24)</div>
+          <div class="fc-chips">
+            <span class="fc-chip gold">☆ 큐브연산 5-1</span>
+            <span class="fc-chip warn">1월 담임 변경</span>
+          </div>
+        </summary>
+        <div class="lc-body">
+          <div class="lc-top">
+            <div class="lc-from">
+              <strong>유투엠 3P반 담임 선생님</strong>
+              <span>2026-12-24 · 우진 학생 학부모님께 드리는 글</span>
+            </div>
+            <div class="lc-memo" aria-label="손글씨 메모">☆ 큐브연산 5-1<small>다음 연산 교재 참고</small></div>
+          </div>
+          <div class="lc-order">🛒 <b>큐브연산 5-1</b> 교재 주문 완료 · 12/29(화) 도착 예정 (5-1·5-2 세트)</div>
+
+          <div class="lc-notice">
+            📌 개인 사정으로 <b>2027년 1월부터 학원을 퇴사</b>합니다. 후임 선생님께 우진이 성향과 <b>기초 중심 지도 방향</b>을 상세히 인수인계해 두었고, <b>12월 남은 수업</b> 동안 현재 단원 오답 정리와 개념 노트 점검을 꼼꼼히 마무리할 예정입니다. 늦은 시간 보강 픽업과 과분한 선물에도 진심으로 감사드립니다.
+          </div>
+
+          <div class="lc-prog" aria-label="과정 진도">
+            <div><span>담당 반</span><b>3P반</b></div>
+            <div><span>공통 과정</span><b>4-2 실력 (상)</b></div>
+            <div><span>개별 과정</span><b>4-1 발전 (상)</b></div>
+            <div><span>연산 진도</span><b>원리셈 3학년 6 (분수)</b></div>
+          </div>
+
+          <div class="lc-sec">
+            <h4 class="lc-sec-title">1. 수업 중 학습 태도 및 성향</h4>
+            <p>새로운 개념에 대한 호기심이 참 많아, 처음 배우는 내용을 접할 때마다 궁금한 점을 하나하나 질문하며 완벽히 알아가려 합니다. 조급해하지 않고 차근차근 자세히 설명해 주면 개념을 완벽하게 자기 것으로 소화해 내고, <b>하·중하 난이도 기본 문제는 거의 틀리지 않을 만큼 기초가 매우 탄탄</b>합니다.</p>
+            <p>특히 <b>삼각형, 규칙 찾기 등 도형 단원에 큰 흥미와 강점</b>을 보입니다. 풀이 방법을 물어보면 <b>머릿속에 도형을 직접 그려서 풀어내는 뛰어난 공간지각력·기하학적 감각</b>을 갖추고 있어요. 장난을 치다가도 단호하게 지도하면 금방 기운을 되찾고 밝은 표정으로 수업에 임합니다.</p>
+          </div>
+
+          <div class="lc-sec">
+            <h4 class="lc-sec-title">2. 발표 수업 성향 및 특징</h4>
+            <p>앞에서 문제 푸는 수업보다 직접 참여하는 수업에서 눈을 반짝이며 <b>놀라운 집중력</b>을 발휘합니다. 발표 수업에서 앞에 나가 발표하고 싶다며 <b>손을 번쩍 드는 적극성</b>이 매우 돋보입니다.</p>
+            <p>지금까지 발표 수업을 많이 접해보지 않아 아직은 조리 있게 정리해서 말하는 법이 익숙하지 않아 중간중간 “음, 엄, 어...” 하며 머뭇거리기도 합니다. 그러나 발표 연습을 병행하며 지도하니 본인의 생각을 조리 있게 전달하는 능력이 눈에 띄게 성장하고 있습니다.</p>
+          </div>
+
+          <div class="lc-sec">
+            <h4 class="lc-sec-title">3. 이어갈 핵심 학습 습관 3가지</h4>
+            <ul class="lc-habits">
+              <li><b>1) 핵심 단서 표시하기</b>문제를 읽을 때 중요한 조건이나 풀이의 핵심이 되는 단어에 밑줄이나 동그라미를 표시하며 꼼꼼히 읽는 연습</li>
+              <li><b>2) 식과 풀이 과정 세우기</b>답만 적지 않고 반드시 논리적인 식과 풀이 과정을 차근차근 적는 연습</li>
+              <li><b>3) 1차 오답 표시 후 복습하기</b>틀린 문제는 바로 지우지 않고 처음 적은 1차 오답을 표시해 두어, 나중에 다시 복습할 때 본인이 어느 부분에서 실수했는지 스스로 점검하는 습관</li>
+            </ul>
+            <p style="margin-top:8px;">➕ <b>수업 후반부까지 집중력 유지</b>와 <b>내준 숙제를 조금씩 남기지 않고 끝까지 마무리</b>하는 습관도 함께 응원해 주세요.</p>
+          </div>
+
+          <div class="lc-ask">
+            💛 <b class="lc-ask-k">선생님 당부</b> — 오늘 집에 돌아가면 <b>선생님이 칭찬을 정말 많이 하셨다며 꼭 한 번 안아 주고 칭찬해 주세요.</b> 그동안 아낌없이 배려해 주시고 믿어주셔서 진심으로 감사드립니다.
+          </div>
+          <p class="lc-sign">3P반 담임 선생님 올림</p>
+        </div>
+      </details>
+
+      <h3 class="section-title">✏️ 연산 원리셈 (월~금 매일 1장) · 이번 주 12/21~12/25</h3>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261221"><span class="txt"><span class="due-tag due-mon">12/21 (월)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261222"><span class="txt"><span class="due-tag due-all">12/22 (화)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261223"><span class="txt"><span class="due-tag due-wed">12/23 (수)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261224"><span class="txt"><span class="due-tag due-all">12/24 (목)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261225"><span class="txt"><span class="due-tag due-fri">12/25 (금)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+        </div>
+      </div>
+
+      <h3 class="section-title">📝 선생님 알림장 숙제 (12/24 · 12/29 화 수업 전까지)</h3>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="u2m_261224_1"><span class="txt"><span class="due-tag due-all">공통</span><strong>4-2 (상) 3단원 &lt;소수의 덧셈과 뺄셈&gt;</strong> 개념 동영상 시청 + 개념노트 작성하기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="u2m_261224_2"><span class="txt"><span class="due-tag due-all">공통</span><strong>4-2 (상) 3단원 &lt;소수의 덧셈과 뺄셈&gt;</strong> 기본다지기까지 풀어오기</span></label>
+          <label class="check-item"><input type="checkbox" data-key="u2m_261224_3"><span class="txt"><span class="due-tag due-all">우진</span><strong>연산 밀린거</strong> 다음 시간까지 풀어오기</span></label>
+        </div>
+      </div>
+
+      <details class="past-week">
+        <summary>📝 지난 알림장 숙제 (12/22) <span class="pw-count">· 완료 1/2</span></summary>
+        <div class="card">
+          <div class="item-list">
+            <label class="check-item"><input type="checkbox" data-key="u2m_261222_1"><span class="txt"><span class="due-tag due-all">우진</span><strong>숙제 틀린 거</strong> 고쳐오기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_261222_2"><span class="txt"><span class="due-tag due-all">우진</span><strong>4-1 (상) 2단원 유형분석 4까지</strong> 풀어오기</span></label>
+          </div>
+        </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 알림장 숙제 (12/17) <span class="pw-count">· 완료 0/3</span></summary>
+        <div class="card">
+          <div class="item-list">
+            <label class="check-item"><input type="checkbox" data-key="u2m_261217_1"><span class="txt"><span class="due-tag due-all">우진</span><strong>4-1 (상) 2단원 단원마무리까지</strong> 풀어오기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_261217_2"><span class="txt"><span class="due-tag due-all">준비물</span><strong>각도기</strong> 챙기기 (이제 각도 단원 들어감)</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_261217_3"><span class="txt"><span class="due-tag due-all">준비물</span><strong>연산책</strong> 깜빡하지 않고 가져가기</span></label>
+          </div>
+          <div class="notice-bar">📌 페이지마다 2~3문제씩 여유 있게 배치되어 페이지 수가 많아 보여도 실제 학습량은 많지 않대요 (선생님 안내)</div>
+        </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 알림장 숙제 (12/15) <span class="pw-count">· 완료 1/1</span></summary>
+        <div class="card">
+          <div class="item-list">
+            <label class="check-item"><input type="checkbox" data-key="u2m_261215_1"><span class="txt"><span class="due-tag due-all">공통</span><strong>4-2 (상) 2단원 단원마무리</strong> 풀어오기</span></label>
+          </div>
+        </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 알림장 숙제 (12/10) <span class="pw-count">· 완료 3/3</span></summary>
+        <div class="card">
+          <div class="item-list">
+            <label class="check-item"><input type="checkbox" data-key="u2m_261210_1"><span class="txt"><span class="due-tag due-all">공통</span><strong>4-2 (상) 2단원 기본다지기</strong> 풀어오기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_261210_2"><span class="txt"><span class="due-tag due-all">공통</span><strong>4-2 (상) 2단원 개념노트</strong> 작성해오기 (빈칸만 채우지 말고 중요한 내용 요점 정리도 작성)</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_261210_3"><span class="txt"><span class="due-tag due-all">우진</span><strong>4-1 (상) 1단원 p27쪽까지</strong> 풀어오기 (풀이과정 꼼꼼히 쓰기!)</span></label>
+          </div>
+        </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 주 연산 원리셈 (12/14~12/18) <span class="pw-count">· 완료 5/5</span></summary>
+        <div class="card">
+          <div class="item-list">
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261214"><span class="txt"><span class="due-tag due-mon">12/14 (월)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261215"><span class="txt"><span class="due-tag due-all">12/15 (화)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261216"><span class="txt"><span class="due-tag due-wed">12/16 (수)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261217"><span class="txt"><span class="due-tag due-all">12/17 (목)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261218"><span class="txt"><span class="due-tag due-fri">12/18 (금)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+          </div>
+        </div>
+      </details>
+
+      <details class="past-week">
+        <summary>📝 지난 주 연산 원리셈 (12/7~12/11) <span class="pw-count">· 완료 5/5</span></summary>
+        <div class="card">
+          <div class="item-list">
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261207"><span class="txt"><span class="due-tag due-mon">12/7 (월)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261208"><span class="txt"><span class="due-tag due-all">12/8 (화)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261209"><span class="txt"><span class="due-tag due-wed">12/9 (수)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261210"><span class="txt"><span class="due-tag due-all">12/10 (목)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+            <label class="check-item"><input type="checkbox" data-key="u2m_wonri_261211"><span class="txt"><span class="due-tag due-fri">12/11 (금)</span><strong>연산 원리셈</strong> 1장 풀기</span></label>
+          </div>
+        </div>
+      </details>
+
+      <!-- 📅 유투엠 2027년 1월 학사일정 안내 -->
+      <article class="card" style="border:1.5px solid var(--mon-line);margin-bottom:14px;">
+        <h3 class="section-title" style="margin:0 0 10px 0;">📅 2027년 1월 학사일정</h3>
+        <div class="u2m-cal">
+          <div class="u2m-row">
+            <div class="ud">1/1<span>금</span></div>
+            <div class="ubody"><b>신정 정상수업</b><span>1월 1주(12/28~1/1) · 1/1(금) 정상수업 진행</span></div>
+            <span class="u2m-badge on">수업</span>
+          </div>
+          <div class="u2m-row closed">
+            <div class="ud">1/4~1/8<span>월~금</span></div>
+            <div class="ubody"><b>겨울방학 휴원</b><span>유투엠 과천원문캠퍼스 겨울방학 기간 (1/4 월 ~ 1/8 금)</span></div>
+            <span class="u2m-badge closed">휴원</span>
+          </div>
+          <div class="u2m-row">
+            <div class="ud">1/11~1/15<span>1월 2주</span></div>
+            <div class="ubody"><b>정상수업</b><span>월~금 수업 진행</span></div>
+            <span class="u2m-badge on">수업</span>
+          </div>
+          <div class="u2m-row enroll">
+            <div class="ud">1/18~1/22<span>1월 3주</span></div>
+            <div class="ubody"><b>재등록 기간</b><span>1월 3주 재등록 기간 (1/18 월 ~ 1/22 금)</span></div>
+            <span class="u2m-badge enroll">재등록</span>
+          </div>
+          <div class="u2m-row">
+            <div class="ud">1/25~1/29<span>1월 4주</span></div>
+            <div class="ubody"><b>정상수업</b><span>월~금 수업 진행</span></div>
+            <span class="u2m-badge on">수업</span>
+          </div>
+        </div>
+        <div class="u2m-note">※ 2027-01-01(금) 정상수업 · 겨울방학 휴원 2027-01-04(월)~01-08(금) · 재등록 기간 2027-01-18(월)~01-22(금)</div>
+      </article>
+
+      <h3 class="section-title">📊 현재 진행 과정</h3>
+      <div class="sum-bar">
+        <span class="bean">🫘</span>
+        <span>모은 콩알 합계 <b>856개</b> · 진행 중인 과정 4개</span>
+      </div>
+      <div class="course-grid">
+        <article class="course-card">
+          <div class="course-head">
+            <span class="course-step">과정2</span>
+            <span class="course-prog">7<small> / 30</small></span>
+          </div>
+          <h4 class="course-name">초4-2 실력(2022개정)-상</h4>
+          <div class="course-bar"><div class="course-fill" style="width:23.3%"></div></div>
+          <div class="course-foot">
+            <span>학습결과 <b>48</b>점</span>
+            <span>콩알 <b>108</b>개</span>
+          </div>
+        </article>
+
+        <article class="course-card">
+          <div class="course-head">
+            <span class="course-step">과정2</span>
+            <span class="course-prog">0<small> / 30</small></span>
+          </div>
+          <h4 class="course-name">초4-1 발전(2022개정)-상</h4>
+          <div class="course-bar"><div class="course-fill" style="width:0%"></div></div>
+          <div class="course-foot">
+            <span>성취도 <b>0%</b></span>
+            <span>12/8 숙제로 시작</span>
+          </div>
+        </article>
+
+        <article class="course-card near">
+          <div class="course-head">
+            <span class="course-step">과정2</span>
+            <span class="course-prog">29<small> / 30</small></span>
+          </div>
+          <h4 class="course-name">초4-1 실력(2022개정)-하</h4>
+          <div class="course-bar"><div class="course-fill" style="width:96.7%"></div></div>
+          <div class="course-foot">
+            <span>성취도 <b>90.2%</b></span>
+            <span>포인트 <b>258</b>점</span>
+            <span>콩알 <b>551</b>개</span>
+          </div>
+        </article>
+
+        <article class="course-card">
+          <div class="course-head">
+            <span class="course-step">과정2</span>
+            <span class="course-prog">8<small> / 30</small></span>
+          </div>
+          <h4 class="course-name">초3-2 응용(2022개정)-하</h4>
+          <div class="course-bar"><div class="course-fill" style="width:26.7%"></div></div>
+          <div class="course-foot">
+            <span>성취도 <b>95.8%</b></span>
+            <span>포인트 <b>69</b>점</span>
+            <span>콩알 <b>197</b>개</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ✏️ ACE 우진 · 생각하는 황소 대비 -->
+    <section id="hwangsoSection" hidden>
+      <div class="sec-head">
+        <div class="sec-ic hs-ic" aria-hidden="true">✏️</div>
+        <div class="sec-text">
+          <h2>ACE 우진 · 생각하는 황소 대비</h2>
+          <p class="sec-meta">우진 · 4-1 시작반 · 교재: 점프 왕수학 최상위 4-1 ((주)에듀왕) · 1월 신입학시험 대비</p>
+        </div>
+      </div>
+
+      <article class="card hs-hero">
+        <div class="hs-hero-top">
+          <div>
+            <div class="hs-label">2027년 1월 신입학시험</div>
+            <div class="hs-title">생각하는 황소 과천점</div>
+          </div>
+          <div class="hs-dday">
+            <strong id="hsDdayNum">D-0</strong>
+            <span>2027. 1. 31.(일) 13:00</span>
+          </div>
+        </div>
+        <dl class="hs-info">
+          <div><dt>시험일시</dt><dd><b>2027. 1. 31.(일) 13:00 ~ 14:20</b> · 80분, 30문항</dd></div>
+          <div><dt>과정·범위</dt><dd><b>4-1 시작반</b> · 초3까지 연산을 바탕으로 한 수학적 사고능력평가</dd></div>
+          <div><dt>장소</dt><dd>생각하는 황소</dd></div>
+          <div><dt>주의</dt><dd>건물 내 주차 불가 · 주변 유료공영주차장 이용 · 타지점/다른 시간 중복응시 불가</dd></div>
+          <div><dt>교재</dt><dd>점프 왕수학 최상위 4-1 ((주)에듀왕)</dd></div>
+        </dl>
+      </article>
+
+      <div class="card">
+        <div class="hs-prog-head">
+          <span>✏️ ACE 우진 진행률</span>
+          <span id="hsProgressCount">0 / 33 완료</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill hs-bar-fill" id="hsProgressBar"></div></div>
+        <p class="hs-prog-sub">6단원 × 5일 = 30일 + 마지막 3일 최종 오답 복습 · 12/21(월) 시작</p>
+      </div>
+
+      <div class="hs-rule">📌 일요일 · 12/25(성탄절) · 1/1(신정)은 쉬어요 · 1/27(수)은 예비·보충일 · 시험은 1/31(일) 13:00~14:20</div>
+
+      <h3 class="section-title">🗓️ 점프 왕수학 최상위 4-1 · 6단원 × 5일 시간표</h3>
+
+      <article class="card hs-unit">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">1단원</span><b>큰 수</b><span class="hs-pages">5쪽~</span></div>
+          <span class="hs-unit-count" data-unit="u1">0 / 5</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2026-12-21"><input type="checkbox" data-key="hwangso_u1_d1"><span class="hs-date">12/21 <small>월</small></span><span class="hs-task"><em>핵심 알기 · 핵심 응용하기</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-22"><input type="checkbox" data-key="hwangso_u1_d2"><span class="hs-date">12/22 <small>화</small></span><span class="hs-task"><em>왕문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-23"><input type="checkbox" data-key="hwangso_u1_d3"><span class="hs-date">12/23 <small>수</small></span><span class="hs-task"><em>왕중왕 문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-24"><input type="checkbox" data-key="hwangso_u1_d4"><span class="hs-date">12/24 <small>목</small></span><span class="hs-task"><em>오답노트 (1일차)</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-26"><input type="checkbox" data-key="hwangso_u1_d5"><span class="hs-date">12/26 <small>토</small></span><span class="hs-task"><em>오답노트 (2일차)</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_u1_note">✏️ 1단원 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_u1_note" class="hs-note-input" data-note-key="hwangso_u1_note" placeholder="예: p.12 3번, p.15 7번">
+        </div>
+      </article>
+
+      <article class="card hs-unit">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">2단원</span><b>각도</b><span class="hs-pages">25쪽~</span></div>
+          <span class="hs-unit-count" data-unit="u2">0 / 5</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2026-12-28"><input type="checkbox" data-key="hwangso_u2_d1"><span class="hs-date">12/28 <small>월</small></span><span class="hs-task"><em>핵심 알기 · 핵심 응용하기</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-29"><input type="checkbox" data-key="hwangso_u2_d2"><span class="hs-date">12/29 <small>화</small></span><span class="hs-task"><em>왕문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-30"><input type="checkbox" data-key="hwangso_u2_d3"><span class="hs-date">12/30 <small>수</small></span><span class="hs-task"><em>왕중왕 문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2026-12-31"><input type="checkbox" data-key="hwangso_u2_d4"><span class="hs-date">12/31 <small>목</small></span><span class="hs-task"><em>오답노트 (1일차)</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-02"><input type="checkbox" data-key="hwangso_u2_d5"><span class="hs-date">1/2 <small>토</small></span><span class="hs-task"><em>오답노트 (2일차)</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_u2_note">✏️ 2단원 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_u2_note" class="hs-note-input" data-note-key="hwangso_u2_note" placeholder="예: p.30 4번, p.33 9번">
+        </div>
+      </article>
+
+      <article class="card hs-unit">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">3단원</span><b>곱셈과 나눗셈</b><span class="hs-pages">49쪽~</span></div>
+          <span class="hs-unit-count" data-unit="u3">0 / 5</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2027-01-04"><input type="checkbox" data-key="hwangso_u3_d1"><span class="hs-date">1/4 <small>월</small></span><span class="hs-task"><em>핵심 알기 · 핵심 응용하기</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-05"><input type="checkbox" data-key="hwangso_u3_d2"><span class="hs-date">1/5 <small>화</small></span><span class="hs-task"><em>왕문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-06"><input type="checkbox" data-key="hwangso_u3_d3"><span class="hs-date">1/6 <small>수</small></span><span class="hs-task"><em>왕중왕 문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-07"><input type="checkbox" data-key="hwangso_u3_d4"><span class="hs-date">1/7 <small>목</small></span><span class="hs-task"><em>오답노트 (1일차)</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-08"><input type="checkbox" data-key="hwangso_u3_d5"><span class="hs-date">1/8 <small>금</small></span><span class="hs-task"><em>오답노트 (2일차)</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_u3_note">✏️ 3단원 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_u3_note" class="hs-note-input" data-note-key="hwangso_u3_note" placeholder="예: p.55 6번, p.61 12번">
+        </div>
+      </article>
+
+      <article class="card hs-unit">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">4단원</span><b>평면도형의 이동</b><span class="hs-pages">71쪽~</span></div>
+          <span class="hs-unit-count" data-unit="u4">0 / 5</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2027-01-09"><input type="checkbox" data-key="hwangso_u4_d1"><span class="hs-date">1/9 <small>토</small></span><span class="hs-task"><em>핵심 알기 · 핵심 응용하기</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-11"><input type="checkbox" data-key="hwangso_u4_d2"><span class="hs-date">1/11 <small>월</small></span><span class="hs-task"><em>왕문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-12"><input type="checkbox" data-key="hwangso_u4_d3"><span class="hs-date">1/12 <small>화</small></span><span class="hs-task"><em>왕중왕 문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-13"><input type="checkbox" data-key="hwangso_u4_d4"><span class="hs-date">1/13 <small>수</small></span><span class="hs-task"><em>오답노트 (1일차)</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-14"><input type="checkbox" data-key="hwangso_u4_d5"><span class="hs-date">1/14 <small>목</small></span><span class="hs-task"><em>오답노트 (2일차)</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_u4_note">✏️ 4단원 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_u4_note" class="hs-note-input" data-note-key="hwangso_u4_note" placeholder="예: p.76 2번, p.80 5번">
+        </div>
+      </article>
+
+      <article class="card hs-unit">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">5단원</span><b>막대그래프</b><span class="hs-pages">95쪽~</span></div>
+          <span class="hs-unit-count" data-unit="u5">0 / 5</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2027-01-15"><input type="checkbox" data-key="hwangso_u5_d1"><span class="hs-date">1/15 <small>금</small></span><span class="hs-task"><em>핵심 알기 · 핵심 응용하기</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-16"><input type="checkbox" data-key="hwangso_u5_d2"><span class="hs-date">1/16 <small>토</small></span><span class="hs-task"><em>왕문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-18"><input type="checkbox" data-key="hwangso_u5_d3"><span class="hs-date">1/18 <small>월</small></span><span class="hs-task"><em>왕중왕 문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-19"><input type="checkbox" data-key="hwangso_u5_d4"><span class="hs-date">1/19 <small>화</small></span><span class="hs-task"><em>오답노트 (1일차)</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-20"><input type="checkbox" data-key="hwangso_u5_d5"><span class="hs-date">1/20 <small>수</small></span><span class="hs-task"><em>오답노트 (2일차)</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_u5_note">✏️ 5단원 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_u5_note" class="hs-note-input" data-note-key="hwangso_u5_note" placeholder="예: p.99 3번, p.102 8번">
+        </div>
+      </article>
+
+      <article class="card hs-unit">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">6단원</span><b>규칙 찾기</b><span class="hs-pages">113쪽~</span></div>
+          <span class="hs-unit-count" data-unit="u6">0 / 5</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2027-01-21"><input type="checkbox" data-key="hwangso_u6_d1"><span class="hs-date">1/21 <small>목</small></span><span class="hs-task"><em>핵심 알기 · 핵심 응용하기</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-22"><input type="checkbox" data-key="hwangso_u6_d2"><span class="hs-date">1/22 <small>금</small></span><span class="hs-task"><em>왕문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-23"><input type="checkbox" data-key="hwangso_u6_d3"><span class="hs-date">1/23 <small>토</small></span><span class="hs-task"><em>왕중왕 문제</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-25"><input type="checkbox" data-key="hwangso_u6_d4"><span class="hs-date">1/25 <small>월</small></span><span class="hs-task"><em>오답노트 (1일차)</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-26"><input type="checkbox" data-key="hwangso_u6_d5"><span class="hs-date">1/26 <small>화</small></span><span class="hs-task"><em>오답노트 (2일차)</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_u6_note">✏️ 6단원 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_u6_note" class="hs-note-input" data-note-key="hwangso_u6_note" placeholder="예: p.117 4번, p.120 10번">
+        </div>
+      </article>
+
+      <article class="card hs-unit hs-review">
+        <div class="hs-unit-head">
+          <div class="hs-unit-title"><span class="hs-unit-no">최종 복습</span><b>틀린 문제 전체 오답 복습</b><span class="hs-pages">마지막 3일</span></div>
+          <span class="hs-unit-count" data-unit="rev">0 / 3</span>
+        </div>
+        <div class="hs-days">
+          <label class="hs-day" data-hs-date="2027-01-28"><input type="checkbox" data-key="hwangso_rev_d1"><span class="hs-date">1/28 <small>목</small></span><span class="hs-task"><em>틀린 문제 오답 복습 1일차</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-29"><input type="checkbox" data-key="hwangso_rev_d2"><span class="hs-date">1/29 <small>금</small></span><span class="hs-task"><em>틀린 문제 오답 복습 2일차</em><span class="hs-today-badge">오늘</span></span></label>
+          <label class="hs-day" data-hs-date="2027-01-30"><input type="checkbox" data-key="hwangso_rev_d3"><span class="hs-date">1/30 <small>토</small></span><span class="hs-task"><em>틀린 문제 오답 복습 3일차</em><span class="hs-today-badge">오늘</span></span></label>
+        </div>
+        <div class="hs-note-box">
+          <label for="hwangso_rev_note">✏️ 다시 틀린 문제 번호 메모</label>
+          <input type="text" id="hwangso_rev_note" class="hs-note-input" data-note-key="hwangso_rev_note" placeholder="예: 1단원 12번, 3단원 8번, 5단원 4번">
+        </div>
+      </article>
+    </section>
+
+    <!-- 📊 누적 기록 -->
+    <section id="historySection" hidden>
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📊</div>
+        <div class="sec-text">
+          <h2>우진 누적 숙제 기록</h2>
+          <p class="sec-meta">지나간 주 숙제도 지우지 않고 차곡차곡 쌓아요</p>
+        </div>
+      </div>
+
+      <div class="hist-summary-grid">
+        <div class="hist-stat">
+          <div class="hist-stat-label">전체 숙제 완료</div>
+          <div class="hist-stat-val" id="histTotalDone">0 / 0</div>
+          <div class="hist-stat-sub" id="histTotalPct">달성률 0%</div>
+        </div>
+        <div class="hist-stat">
+          <div class="hist-stat-label">AR 독서 통산 포인트</div>
+          <div class="hist-stat-val">740.9점</div>
+          <div class="hist-stat-sub">이번 주 1.9점 · 목표까지 1.1점</div>
+        </div>
+        <div class="hist-stat">
+          <div class="hist-stat-label">신문 스크랩 누적</div>
+          <div class="hist-stat-val" id="histScrapCount">0회</div>
+          <div class="hist-stat-sub">아리스토텔레스 주 1회</div>
+        </div>
+        <div class="hist-stat">
+          <div class="hist-stat-label">영어 단어시험 · 유투엠</div>
+          <div class="hist-stat-val">Ch.15 17/20 통과</div>
+          <div class="hist-stat-sub">12/21 Weekly Quiz(S3-L) 통과 · Ch.14 11/20 fail(12/16) · Ch.13 18/20 패스(12/9)</div>
+        </div>
+      </div>
+
+      <!-- 📝 무소와 문장 · 정기 진단평가 (2026 3분기) -->
+      <section aria-label="무소와 문장 2026 3분기 진단평가">
+        <h3 class="section-title" style="margin:0 0 8px 4px;">📝 무소와 문장 · 정기 진단평가</h3>
+        <details class="fold-card report-fold">
+          <summary>
+            <div class="fc-title">📝 무소와 문장 2026 3분기 진단평가</div>
+            <div class="fc-chips">
+              <span class="fc-chip soc">종합 80.0점</span>
+              <span class="fc-chip soc">백분위 88.5%</span>
+              <span class="fc-chip accent">24 / 30 문항</span>
+            </div>
+          </summary>
+          <div class="report-wrap">
+            <div class="rc-head">
+              <div class="rc-title">2026 아리스토텔레스 3분기 진단평가</div>
+              <div class="rc-org">문해력 연구소 · 무소와 문장</div>
+            </div>
+            <div class="rc-meta-grid">
+              <div class="rc-meta-item"><span>학생</span><b>우진 · 3학년</b></div>
+              <div class="rc-meta-item"><span>소속 학급</span><b>26 초등B-3 토 12:30(2)</b></div>
+              <div class="rc-meta-item"><span>평가 과목</span><b>2026 아리스토텔레스 3분기</b></div>
+              <div class="rc-meta-item"><span>담당 교사</span><b>담당 선생님</b></div>
+            </div>
+            <div class="rc-scores">
+              <div class="rc-score main"><span>종합 점수</span><b>80.0점</b><small>평균 87.8점 · -7.8점</small></div>
+              <div class="rc-score"><span>백분위</span><b>88.5%</b><small>낮을수록 상위권</small></div>
+              <div class="rc-score"><span>정답</span><b>24 / 30</b><small>정답률 80.0% · 오답 6문항</small></div>
+            </div>
+            <div class="rc-bench">※ 백분위: 숫자가 낮을수록 상위권 · 비교 기준: 상위 30.0% 평균 93.4점 · 상위 10.0% 평균 95.3점</div>
+            <div class="rc-table">
+              <div class="rc-tr th"><span>평가 영역</span><span class="num">득점/배점</span><span class="num">전체평균</span><span class="num">성취율</span><span class="num">진단</span></div>
+              <div class="rc-tr td"><span>선택형 (객관식)</span><span class="num"><b>68</b>/80</span><span class="num">72.0</span><span class="num">85.0%</span><span class="num"><em class="rc-tag good">우수</em></span></div>
+              <div class="rc-tr td"><span>서술형 (단답/서술)</span><span class="num"><b>12</b>/20</span><span class="num">14.7</span><span class="num">60.0%</span><span class="num"><em class="rc-tag mid">보통</em></span></div>
+              <div class="rc-tr td"><span>사실 문해력 (48%)</span><span class="num"><b>36</b>/48</span><span class="num">43.0</span><span class="num">75.0%</span><span class="num"><em class="rc-tag mid">보통</em></span></div>
+              <div class="rc-tr td"><span>추론 문해력 (27%)</span><span class="num"><b>24</b>/27</span><span class="num">25.5</span><span class="num">88.9%</span><span class="num"><em class="rc-tag good">우수</em></span></div>
+              <div class="rc-tr td"><span>어휘력 (9%)</span><span class="num"><b>6</b>/9</span><span class="num">6.6</span><span class="num">66.7%</span><span class="num"><em class="rc-tag mid">보통</em></span></div>
+              <div class="rc-tr td"><span>맞춤법·문법 (11%)</span><span class="num"><b>9</b>/11</span><span class="num">8.2</span><span class="num">81.8%</span><span class="num"><em class="rc-tag good">우수</em></span></div>
+              <div class="rc-tr td"><span>표준발음법 (5%)</span><span class="num"><b>5</b>/5</span><span class="num">4.4</span><span class="num">100.0%</span><span class="num"><em class="rc-tag top">최상위</em></span></div>
+            </div>
+            <div class="rc-notes">
+              <div class="rc-note good"><b>✅ 강점 (평균 이상)</b>표준발음법 100% (최상위) · 맞춤법·문법 81.8% (우수)</div>
+              <div class="rc-note todo"><b>🎯 보완 포인트</b>사실 문해력 -7점 (출제 비중 48%) · 서술형 60.0% · 어휘력 66.7%</div>
+            </div>
+            <div class="rc-comment">
+              <div class="rc-comment-title">👩🏫 담임 총평 &amp; 4분기 계획</div>
+              <p>우진 학생은 이번 평가에서 종합 80.0점(전체 평균 87.8점 기준)을 기록하며, 탄탄한 독해 기본기를 보여주었습니다. 강점인 호기심을 문학적 독해에도 대폭 적용해가는 과정에 있으며, 앞으로의 발전이 더욱 기대되는 학생입니다. 새로 알게 된 어휘와 문장구조를 응용해 보는 시도를 늘려 가며 긴글쓰기에도 활용할 수 있도록 연계 지도하겠습니다.</p>
+              <p>4분기에는 우진이가 좋아하는 수학·과학 개념을 담고 있는 책을 읽습니다. 생활 주변 현상과 연관된 수학 원리, 논리적이며 창의적인 수학적 사고를 묻는 상황, 흥미로운 사건 속 수학 문제, 수학을 '체험'할 수 있는 책을 읽으며 문제 해결 능력과 흥미를 함께 키워 가도록 지원하겠습니다.</p>
+            </div>
+            <div class="rc-footnote">2026학년도 3분기 정기 진단평가 · 문해력 연구소 무소와 문장</div>
+          </div>
+        </details>
+      </section>
+
+      <div id="histArchiveList"></div>
+    </section>
+
+    <div class="footer-actions">
+      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-27 01:02 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-24 담임 선생님 · 2026-12-24 18:04 확인 · 12/24 새 알림장 등록 · 4STAR 29위 (종료 3일 전) · 진도 2026-12-24 18:04 study.u2math.co.kr(진도 변동 없음) · 원리셈 이번 주 12/21~12/25 유지 · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
+    </div>
+  </div>
+
+  <script>
+    const checkboxes = Array.from(document.querySelectorAll('.subject input[type="checkbox"][data-key]'));
+    const hsChecks = Array.from(document.querySelectorAll('#hwangsoSection input[type="checkbox"][data-key]'));
+    const progressBar = document.getElementById('progressBar');
+    const progressCount = document.getElementById('progressCount');
+    const progressLabel = document.getElementById('progressLabel');
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const subjects = Array.from(document.querySelectorAll('.subject'));
+    const TAB_KEY = 'poly_view_tab';
+    const TAB_NAMES = { all: '전체', en: '영어', ko: '국어', math: '수학', history: '누적', hwangso: 'ACE 우진' };
+    const historySection = document.getElementById('historySection');
+    const hwangsoSection = document.getElementById('hwangsoSection');
+    const hsProgressBar = document.getElementById('hsProgressBar');
+    const hsProgressCount = document.getElementById('hsProgressCount');
+    const histArchiveList = document.getElementById('histArchiveList');
+    const histTotalDone = document.getElementById('histTotalDone');
+    const histTotalPct = document.getElementById('histTotalPct');
+    const histScrapCount = document.getElementById('histScrapCount');
+
+    function currentFilter() {
+      const active = tabs.find(t => t.classList.contains('active'));
+      return active ? active.dataset.filter : 'all';
+    }
+
+    function subjectOf(cb) {
+      const section = cb.closest('.subject');
+      return section ? section.dataset.subject : 'all';
+    }
+
+    // 지난 주 접힌 <details class="past-week"> 안의 항목은 이번 주 진행률에서 제외
+    function inPastWeek(cb) {
+      return !!cb.closest('details.past-week');
+    }
+
+    function renderHistory() {
+      const doneAll = checkboxes.filter(cb => cb.checked).length;
+      const totalAll = checkboxes.length;
+      const pctAll = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+      if (histTotalDone) histTotalDone.textContent = `${doneAll} / ${totalAll}`;
+      if (histTotalPct) histTotalPct.textContent = `달성률 ${pctAll}%`;
+      if (histScrapCount) histScrapCount.textContent = `${getScrapCount()}회`;
+      if (!histArchiveList) return;
+
+      const quizHistory = [
+        { done: true, text: '12/21 Weekly Quiz (S3-L · Ch.15) — 20문제 중 17문제 통과 (S3-L반 친구들 모두 통과)' },
+        { done: false, text: '12/16 Weekly Quiz (Ch.14) — 11/20 fail · 오답 숙제 제출(12/18)' },
+        { done: true, text: '12/9 Vocabulary Quiz (Ch.13) — 18/20 패스' }
+      ];
+      const groups = [
+        { title: '📝 폴리 · 시험/퀴즈 이력', lines: quizHistory },
+        { title: '📘 폴리 · 지난 주 숙제 (12/7~12/13)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1207_')) },
+        { title: '📅 폴리 · 지난 주 숙제 (12/14~12/18)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1214_') || cb.dataset.key === 'poly_1216_quiz_hw') },
+        { title: '📅 폴리 · 이번 주 숙제 (12/21~12/25)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1221_')) },
+        { title: '📅 폴리 · 다음 주 숙제 (12/28~1/1)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1228_')) },
+        { title: '📝 폴리 · 12월 Monthly Test (12/23 수)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_mt_2612_')) },
+        { title: '📚 폴리 · Book Report 일정', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_br_')) },
+        { title: '📖 폴리 · 원서 읽기 지난 주 (12/14~12/19)', items: checkboxes.filter(cb => /^poly_read_26121[4-9]_/.test(cb.dataset.key)) },
+        { title: '📖 폴리 · 원서 읽기 (12/7~12/12)', items: checkboxes.filter(cb => /^poly_read_2612(0[7-9]|1[0-2])_/.test(cb.dataset.key)) },
+        { title: '📚 국어 · 아리스토텔레스 12월 3주 (12/26 제출)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_ari_261226_')) },
+        { title: '📚 국어 · 아리스토텔레스 12월 2주 (12/19 제출)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_ari_261219_')) },
+        { title: '📚 국어 · 아리스토텔레스 (12/12 제출)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_ari_261212_') || cb.dataset.key.startsWith('ari_')) },
+        { title: '📐 수학 · 유투엠 (12/3 · 12/8 · 12/10 · 12/15 · 12/17 · 12/22 · 12/24 · 원리셈)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('u2m_')) }
+      ];
+
+      histArchiveList.innerHTML = '';
+      groups.forEach(g => {
+        const items = g.items || [];
+        if (!g.lines && !items.length) return;
+        const done = items.filter(cb => cb.checked).length;
+        const card = document.createElement('div');
+        card.className = 'hist-group';
+        const rowsHtml = g.lines
+          ? g.lines.map(l => `<div class="hist-row ${l.done ? 'done' : ''}"><span class="hist-row-icon">${l.done ? '✅' : '❌'}</span><span>${l.text}</span></div>`).join('')
+          : items.map(cb => {
+              const label = cb.closest('label');
+              const txtEl = label ? (label.querySelector('.txt') || label.querySelector('span')) : null;
+              const labelText = txtEl ? txtEl.textContent.trim() : cb.dataset.key;
+              return `<div class="hist-row ${cb.checked ? 'done' : ''}"><span class="hist-row-icon">${cb.checked ? '✅' : '⬜'}</span><span>${labelText}</span></div>`;
+            }).join('');
+        const countText = g.lines ? `${g.lines.filter(l => l.done).length} / ${g.lines.length}` : `${done} / ${items.length}`;
+        card.innerHTML = `
+          <div class="hist-group-head">
+            <span class="hist-group-title">${g.title}</span>
+            <span class="hist-group-count">${countText}</span>
+          </div>
+          <div class="hist-list">${rowsHtml}</div>
+        `;
+        histArchiveList.appendChild(card);
+      });
+    }
+
+    const readWeekNote = document.getElementById('readWeekNote');
+    function renderReadWeek() {
+      if (!readWeekNote) return;
+      const week = checkboxes.filter(cb => /^poly_read_26121[4-9]_/.test(cb.dataset.key));
+      const done = week.filter(cb => cb.checked).length;
+      const left = week.length - done;
+      readWeekNote.textContent = `지난 주 ${done} / ${week.length}권 체크`;
+      readWeekNote.classList.toggle('full', week.length > 0 && left === 0);
+    }
+
+    // 접힌 지난 주 <details> 요약줄의 완료 건수 표시를 저장값에 맞춰 갱신
+    function renderPastWeekCounts() {
+      document.querySelectorAll('details.past-week').forEach(d => {
+        const el = d.querySelector('summary .pw-count');
+        if (!el) return;
+        const list = Array.from(d.querySelectorAll('input[type="checkbox"][data-key]'));
+        if (!list.length) return;
+        const done = list.filter(cb => cb.checked).length;
+        el.textContent = `· 완료 ${done}/${list.length}${el.dataset.unit || ''}`;
+      });
+    }
+
+    function renderHwangso() {
+      if (!hsChecks.length) return;
+      const done = hsChecks.filter(cb => cb.checked).length;
+      const total = hsChecks.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      if (hsProgressBar) hsProgressBar.style.width = pct + '%';
+      if (hsProgressCount) hsProgressCount.textContent = `${done} / ${total} 완료 (${pct}%)`;
+      document.querySelectorAll('#hwangsoSection .hs-unit-count').forEach(el => {
+        const unit = el.dataset.unit;
+        const list = hsChecks.filter(cb => (cb.dataset.key.split('_')[1] || '') === unit);
+        const d = list.filter(cb => cb.checked).length;
+        el.textContent = `${d} / ${list.length}`;
+        el.classList.toggle('full', list.length > 0 && d === list.length);
+      });
+    }
+
+    function updateCounts() {
+      const filter = currentFilter();
+      const current = checkboxes.filter(cb => !inPastWeek(cb));
+      const pool = filter === 'hwangso'
+        ? hsChecks
+        : filter === 'history'
+          ? checkboxes
+          : current.filter(cb => filter === 'all' || subjectOf(cb) === filter);
+      const done = pool.filter(cb => cb.checked).length;
+      const total = pool.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      progressBar.style.width = pct + '%';
+      progressCount.textContent = `${done} / ${total} (${pct}%)`;
+      const labelPrefix = filter === 'history'
+        ? '누적'
+        : filter === 'hwangso'
+          ? 'ACE 우진'
+          : (filter === 'all' ? '이번 주 전체' : `${TAB_NAMES[filter] || '전체'} 이번 주`);
+      progressLabel.textContent = `${labelPrefix} 숙제 진행률`;
+
+      document.querySelectorAll('.sec-count').forEach(el => {
+        const subject = el.closest('.subject').dataset.subject;
+        const list = current.filter(cb => subjectOf(cb) === subject);
+        el.textContent = `${list.filter(cb => cb.checked).length} / ${list.length}`;
+      });
+      renderReadWeek();
+      renderPastWeekCounts();
+      renderHistory();
+      renderHwangso();
+    }
+
+    function applyFilter(filter, scroll) {
+      tabs.forEach(t => {
+        const on = t.dataset.filter === filter;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (filter === 'history') {
+        subjects.forEach(s => { s.hidden = true; });
+        if (historySection) historySection.hidden = false;
+        if (hwangsoSection) hwangsoSection.hidden = true;
+      } else if (filter === 'hwangso') {
+        subjects.forEach(s => { s.hidden = true; });
+        if (historySection) historySection.hidden = true;
+        if (hwangsoSection) hwangsoSection.hidden = false;
+      } else {
+        if (historySection) historySection.hidden = true;
+        if (hwangsoSection) hwangsoSection.hidden = true;
+        subjects.forEach(s => {
+          s.hidden = !(filter === 'all' || s.dataset.subject === filter);
+        });
+      }
+      sessionStorage.setItem(TAB_KEY, filter);
+      updateCounts();
+      if (scroll) {
+        const active = tabs.find(t => t.classList.contains('active'));
+        if (active) active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      }
+    }
+
+    tabs.forEach(t => {
+      t.addEventListener('click', () => applyFilter(t.dataset.filter, true));
+    });
+
+    document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.gotoTab, true));
+    });
+
+    const savedTab = sessionStorage.getItem(TAB_KEY);
+    applyFilter(['all', 'en', 'ko', 'math', 'history', 'hwangso'].includes(savedTab) ? savedTab : 'all', false);
+
+    checkboxes.forEach(cb => {
+      const saved = localStorage.getItem(cb.dataset.key);
+      if (saved === '1') {
+        cb.checked = true;
+        cb.closest('.check-item').classList.add('done');
+      }
+      cb.addEventListener('change', () => {
+        localStorage.setItem(cb.dataset.key, cb.checked ? '1' : '0');
+        cb.closest('.check-item').classList.toggle('done', cb.checked);
+        updateCounts();
+      });
+    });
+
+    // ✏️ ACE 우진 체크박스 (별도 탭 · 기존 전체 진행률에는 포함하지 않음)
+    hsChecks.forEach(cb => {
+      const saved = localStorage.getItem(cb.dataset.key);
+      if (saved === '1') {
+        cb.checked = true;
+        cb.closest('.hs-day').classList.add('done');
+      }
+      cb.addEventListener('change', () => {
+        localStorage.setItem(cb.dataset.key, cb.checked ? '1' : '0');
+        cb.closest('.hs-day').classList.toggle('done', cb.checked);
+        updateCounts();
+      });
+    });
+
+    // 오늘 날짜에 해당하는 시간표 줄에 '오늘' 표시
+    (function markHwangsoToday() {
+      const now = new Date();
+      const todayKey = now.getFullYear() + '-'
+        + String(now.getMonth() + 1).padStart(2, '0') + '-'
+        + String(now.getDate()).padStart(2, '0');
+      document.querySelectorAll('#hwangsoSection .hs-day[data-hs-date]').forEach(row => {
+        if (row.dataset.hsDate === todayKey) row.classList.add('today');
+      });
+    })();
+
+    // 황소 시험 D-day (2027-01-31 13:00 기준 · 오늘 날짜로 자동 계산)
+    (function renderHwangsoDday() {
+      const numEl = document.getElementById('hsDdayNum');
+      if (!numEl) return;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const examDay = new Date(2027, 0, 31);
+      const days = Math.round((examDay - today) / 86400000);
+      numEl.textContent = days > 0 ? `D-${days}` : days === 0 ? 'D-DAY' : `D+${-days}`;
+      numEl.classList.toggle('exam-day', days === 0);
+    })();
+
+    updateCounts();
+
+    // 오늘 날짜 원리셈 항목에 '오늘' 표시
+    (function markToday() {
+      const now = new Date();
+      const todayKey = 'u2m_wonri_' + String(now.getFullYear()).slice(2)
+        + String(now.getMonth() + 1).padStart(2, '0')
+        + String(now.getDate()).padStart(2, '0');
+      const cb = checkboxes.find(c => c.dataset.key === todayKey);
+      if (!cb) return;
+      const label = cb.closest('label');
+      const tag = label && label.querySelector('.due-tag');
+      if (tag && !tag.textContent.includes('오늘')) tag.textContent += ' · 오늘';
+    })();
+
+    const scrapCountEl = document.getElementById('scrapCount');
+    const scrapStampsEl = document.getElementById('scrapStamps');
+    const scrapPlusBtn = document.getElementById('scrapPlus');
+    const scrapMinusBtn = document.getElementById('scrapMinus');
+
+    function getScrapCount() {
+      const n = parseInt(localStorage.getItem('poly_scrap_count') || '0', 10);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function renderScrap() {
+      const n = getScrapCount();
+      scrapCountEl.textContent = `${n}회`;
+      const slots = Math.max(10, Math.ceil((n + 1) / 5) * 5);
+      scrapStampsEl.innerHTML = '';
+      for (let i = 1; i <= slots; i++) {
+        const div = document.createElement('div');
+        div.className = 'scrap-stamp' + (i <= n ? ' filled' : '');
+        div.textContent = i <= n ? '🗞️' : i;
+        scrapStampsEl.appendChild(div);
+      }
+    }
+
+    scrapPlusBtn.addEventListener('click', () => {
+      localStorage.setItem('poly_scrap_count', String(getScrapCount() + 1));
+      renderScrap();
+      renderHistory();
+    });
+    scrapMinusBtn.addEventListener('click', () => {
+      const cur = getScrapCount();
+      if (cur > 0) localStorage.setItem('poly_scrap_count', String(cur - 1));
+      renderScrap();
+      renderHistory();
+    });
+
+    renderScrap();
+
+    document.querySelectorAll('.quiz-wrong-input, .hs-note-input').forEach(inp => {
+      const k = inp.dataset.noteKey;
+      if (!k) return;
+      const saved = localStorage.getItem(k);
+      if (saved !== null) inp.value = saved;
+      inp.addEventListener('input', () => {
+        localStorage.setItem(k, inp.value);
+      });
+    });
+  </script>
+
+<style id="wj-sync-style">
+  #wjSyncBadge {
+    position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 9999; max-width: 72vw; padding: 5px 10px; border-radius: 999px;
+    font: 600 11px/1.25 Pretendard, -apple-system, "Noto Sans KR", sans-serif;
+    color: #ffffff; background: rgba(31, 45, 39, 0.74);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); pointer-events: none; user-select: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #wjSyncBadge[data-state="pending"] { background: rgba(186, 118, 18, 0.9); }
+  #wjSyncBadge[data-state="offline"] { background: rgba(104, 111, 108, 0.85); }
+</style>
+<div id="wjSyncBadge" role="status" aria-live="polite" data-state="connecting">☁ 연결 중…</div>
+<script id="wj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"wjhw-44795624452f3e34fbd5fa1a","state":"./state.json","outbox":"https://jsonstorage.com/rPGdlAdP4-FMh0","outboxKey":"0yBUQl7XG7YLBZuDhXq_zDQ24nQ7vD8e","wl":{"poly_1221_hw_1":"b","poly_1221_hw_2":"b","poly_1221_hw_3":"b","poly_1221_hw_4":"b","poly_mt_2612_1":"b","poly_mt_2612_2":"b","poly_mt_2612_3":"b","poly_mt_2612_4":"b","poly_1228_hw_1":"b","poly_1214_hw_1":"b","poly_1214_hw_2":"b","poly_1214_hw_3":"b","poly_1214_hw_4":"b","poly_1216_quiz_hw":"b","poly_1214_hw_5":"b","poly_read_261214_1":"b","poly_read_261214_2":"b","poly_read_261214_3":"b","poly_read_261215_1":"b","poly_read_261215_2":"b","poly_read_261216_1":"b","poly_read_261216_2":"b","poly_read_261216_3":"b","poly_read_261217_1":"b","poly_read_261217_2":"b","poly_read_261218_1":"b","poly_read_261218_2":"b","poly_read_261219_1":"b","poly_read_261219_2":"b","poly_read_261219_3":"b","poly_read_261207_1":"b","poly_read_261207_2":"b","poly_read_261207_3":"b","poly_read_261208_1":"b","poly_read_261208_2":"b","poly_read_261209_1":"b","poly_read_261209_2":"b","poly_read_261209_3":"b","poly_read_261210_1":"b","poly_read_261210_2":"b","poly_read_261211_1":"b","poly_read_261211_2":"b","poly_read_261212_1":"b","poly_read_261212_2":"b","poly_read_261212_3":"b","poly_1207_hw_1":"b","poly_1207_hw_2":"b","poly_1207_hw_3":"b","poly_1207_hw_4":"b","poly_1207_hw_5":"b","poly_1207_hw_6":"b","poly_br_1":"b","poly_br_2":"b","poly_br_3":"b","poly_ari_261226_1":"b","poly_ari_261226_2":"b","poly_ari_261226_3":"b","poly_ari_261226_4":"b","poly_ari_261219_1":"b","poly_ari_261219_2":"b","poly_ari_261219_3":"b","poly_ari_261219_4":"b","poly_ari_261212_1":"b","poly_ari_261212_2":"b","poly_ari_261212_3":"b","poly_ari_261212_4":"b","u2m_wonri_261221":"b","u2m_wonri_261222":"b","u2m_wonri_261223":"b","u2m_wonri_261224":"b","u2m_wonri_261225":"b","u2m_261224_1":"b","u2m_261224_2":"b","u2m_261224_3":"b","u2m_261222_1":"b","u2m_261222_2":"b","u2m_261217_1":"b","u2m_261217_2":"b","u2m_261217_3":"b","u2m_261215_1":"b","u2m_261210_1":"b","u2m_261210_2":"b","u2m_261210_3":"b","u2m_wonri_261214":"b","u2m_wonri_261215":"b","u2m_wonri_261216":"b","u2m_wonri_261217":"b","u2m_wonri_261218":"b","u2m_wonri_261207":"b","u2m_wonri_261208":"b","u2m_wonri_261209":"b","u2m_wonri_261210":"b","u2m_wonri_261211":"b","hwangso_u1_d1":"b","hwangso_u1_d2":"b","hwangso_u1_d3":"b","hwangso_u1_d4":"b","hwangso_u1_d5":"b","hwangso_u2_d1":"b","hwangso_u2_d2":"b","hwangso_u2_d3":"b","hwangso_u2_d4":"b","hwangso_u2_d5":"b","hwangso_u3_d1":"b","hwangso_u3_d2":"b","hwangso_u3_d3":"b","hwangso_u3_d4":"b","hwangso_u3_d5":"b","hwangso_u4_d1":"b","hwangso_u4_d2":"b","hwangso_u4_d3":"b","hwangso_u4_d4":"b","hwangso_u4_d5":"b","hwangso_u5_d1":"b","hwangso_u5_d2":"b","hwangso_u5_d3":"b","hwangso_u5_d4":"b","hwangso_u5_d5":"b","hwangso_u6_d1":"b","hwangso_u6_d2":"b","hwangso_u6_d3":"b","hwangso_u6_d4":"b","hwangso_u6_d5":"b","hwangso_rev_d1":"b","hwangso_rev_d2":"b","hwangso_rev_d3":"b","poly_scrap_count":"c","poly_quiz_261209_w1_en":"n","poly_quiz_261209_w1_ko":"n","poly_quiz_261209_w2_en":"n","poly_quiz_261209_w2_ko":"n","hwangso_u1_note":"n","hwangso_u2_note":"n","hwangso_u3_note":"n","hwangso_u4_note":"n","hwangso_u5_note":"n","hwangso_u6_note":"n","hwangso_rev_note":"n"}}</script>
+<script>
+(function () {
+  'use strict';
+  var cfgEl = document.getElementById('wj-sync-config');
+  if (!cfgEl) return;
+  var CFG;
+  try { CFG = JSON.parse(cfgEl.textContent); } catch (e) { return; }
+  var WL = CFG.wl || {};
+  var NTFY = CFG.ntfy, TOPIC = CFG.topic, STATE_URL = CFG.state;
+  var OUTBOX = CFG.outbox, OUTBOX_KEY = CFG.outboxKey;
+  var META_KEY = 'wj_sync_meta_v1', QUEUE_KEY = 'wj_sync_queue_v1', CID_KEY = 'wj_sync_cid_v1';
+  var badge = document.getElementById('wjSyncBadge');
+
+  var cbByKey = {}, noteByKey = {};
+  Array.prototype.forEach.call(document.querySelectorAll('input[type="checkbox"][data-key]'), function (cb) {
+    cbByKey[cb.dataset.key] = cb;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[data-note-key]'), function (inp) {
+    noteByKey[inp.dataset.noteKey] = inp;
+  });
+
+  var CID = '';
+  var lastMsgId = null;
+  var queueLen = 0;
+  var sseOpen = false;
+  var retry = 0;
+  var hadError = false;
+  var flushing = false;
+  var dirtyCounts = false;
+  var applying = false;
+  var es = null;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function readJSON(key, fallback) {
+    var raw = lsGet(key);
+    if (!raw) return fallback;
+    try { var v = JSON.parse(raw); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function writeJSON(key, obj) { lsSet(key, JSON.stringify(obj)); }
+
+  function sanitizeValue(kind, v) {
+    if (kind === 'b') {
+      if (v === '0' || v === '1') return v;
+      if (v === 0 || v === 1) return String(v);
+      return null;
+    }
+    if (kind === 'c') {
+      var s = String(v).replace(/^\s+|\s+$/g, '');
+      if (!/^\d{1,3}$/.test(s)) return null;
+      var n = parseInt(s, 10);
+      if (!(n >= 0 && n <= 999)) return null;
+      return String(n);
+    }
+    if (kind === 'n') {
+      if (typeof v !== 'string') return null;
+      return v.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120);
+    }
+    return null;
+  }
+
+  function loadMeta() {
+    var m = readJSON(META_KEY, {});
+    if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+    return m;
+  }
+  function saveMeta(m) { writeJSON(META_KEY, m); }
+
+  function loadQueue() {
+    var q = readJSON(QUEUE_KEY, []);
+    if (!Array.isArray(q)) q = [];
+    return q.filter(function (e) { return e && typeof e === 'object' && WL[e.k] && typeof e.ts === 'number'; });
+  }
+  function saveQueue(q) {
+    queueLen = q.length;
+    writeJSON(QUEUE_KEY, q);
+  }
+
+  function getCid() {
+    var c = lsGet(CID_KEY);
+    if (c && /^[a-f0-9]{8,32}$/.test(c)) return c;
+    var rnd = '';
+    try {
+      var a = new Uint8Array(8);
+      crypto.getRandomValues(a);
+      for (var i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) {}
+    if (!rnd) rnd = String(Date.now()).slice(-8) + Math.floor(Math.random() * 1e8).toString(16);
+    lsSet(CID_KEY, rnd);
+    return rnd;
+  }
+
+  function getScrapValue() {
+    try { if (typeof getScrapCount === 'function') return String(getScrapCount()); } catch (e) {}
+    var n = parseInt(lsGet('poly_scrap_count') || '0', 10);
+    if (!(n >= 0)) n = 0;
+    return String(Math.min(999, n));
+  }
+
+  function domValue(key) {
+    var kind = WL[key];
+    if (kind === 'b') { var cb = cbByKey[key]; return cb && cb.checked ? '1' : '0'; }
+    if (kind === 'c') return getScrapValue();
+    if (kind === 'n') { var inp = noteByKey[key]; return inp ? String(inp.value || '') : ''; }
+    return null;
+  }
+
+  function applyToDom(key, v) {
+    var kind = WL[key];
+    applying = true;
+    try {
+      if (kind === 'b') {
+        var cb = cbByKey[key];
+        if (!cb) return;
+        var on = v === '1';
+        lsSet(key, on ? '1' : '0');
+        cb.checked = on;
+        var item = cb.closest('.check-item');
+        if (item) item.classList.toggle('done', on);
+        var day = cb.closest('.hs-day');
+        if (day) day.classList.toggle('done', on);
+        dirtyCounts = true;
+      } else if (kind === 'c') {
+        lsSet('poly_scrap_count', v);
+        try { if (typeof renderScrap === 'function') renderScrap(); } catch (e) {}
+        dirtyCounts = true;
+      } else if (kind === 'n') {
+        var inp = noteByKey[key];
+        if (!inp) return;
+        lsSet(key, v);
+        if (document.activeElement !== inp) inp.value = v;
+      }
+    } finally {
+      applying = false;
+    }
+  }
+
+  function flushCounts() {
+    if (!dirtyCounts) return;
+    dirtyCounts = false;
+    try { if (typeof updateCounts === 'function') updateCounts(); } catch (e) {}
+  }
+
+  function considerRemoteInto(meta, key, rawV, rawTs) {
+    var kind = WL[key];
+    if (!kind) return false;
+    var v = sanitizeValue(kind, rawV);
+    if (v === null) return false;
+    var ts = Number(rawTs);
+    if (!isFinite(ts) || ts < 0) ts = 0;
+    ts = Math.floor(ts);
+    var cur = meta[key];
+    if (cur && typeof cur === 'object') {
+      var cts = Number(cur.ts) || 0;
+      if (cts >= ts) return false;
+    }
+    if (domValue(key) !== v) applyToDom(key, v);
+    meta[key] = { v: v, ts: ts };
+    return true;
+  }
+
+  function considerRemote(key, rawV, rawTs) {
+    var meta = loadMeta();
+    if (considerRemoteInto(meta, key, rawV, rawTs)) {
+      saveMeta(meta);
+      flushCounts();
+    }
+  }
+
+  function applyStateDoc(doc) {
+    if (!doc || typeof doc !== 'object' || !doc.values || typeof doc.values !== 'object') return 0;
+    var meta = loadMeta();
+    var n = 0;
+    Object.keys(doc.values).forEach(function (k) {
+      var e = doc.values[k];
+      if (!WL[k] || !e || typeof e !== 'object') return;
+      if (considerRemoteInto(meta, k, e.v, e.ts)) n++;
+    });
+    if (n) { saveMeta(meta); flushCounts(); }
+    return n;
+  }
+
+  function applyOutboxDoc(doc) {
+    if (!doc || typeof doc !== 'object' || !doc.pending || typeof doc.pending !== 'object') return 0;
+    var meta = loadMeta();
+    var n = 0;
+    Object.keys(doc.pending).forEach(function (k) {
+      var e = doc.pending[k];
+      if (!WL[k] || !e || typeof e !== 'object') return;
+      if (considerRemoteInto(meta, k, e.v, e.ts)) n++;
+    });
+    if (n) { saveMeta(meta); flushCounts(); }
+    return n;
+  }
+
+  function renderBadge() {
+    if (!badge) return;
+    var state, text;
+    if (queueLen > 0) { state = 'pending'; text = '⏳ 저장됨 · 동기화 대기 중'; }
+    else if (sseOpen) { state = 'live'; text = '☁ 실시간 연결됨'; }
+    else { state = 'offline'; text = '💾 저장됨 · 오프라인'; }
+    badge.setAttribute('data-state', state);
+    badge.textContent = text;
+  }
+
+  function outboxUrl() {
+    return OUTBOX + (OUTBOX.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  }
+
+  function enqueue(ev) {
+    var q = loadQueue().filter(function (e) { return e.k !== ev.k; });
+    q.push(ev);
+    if (q.length > 200) q = q.slice(-200);
+    saveQueue(q);
+    renderBadge();
+    flushOutbox();
+  }
+
+  function flushOutbox() {
+    if (flushing) return;
+    var sent = loadQueue();
+    if (!sent.length) { queueLen = 0; renderBadge(); return; }
+    flushing = true;
+    fetch(outboxUrl(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('outbox get ' + r.status); return r.json(); })
+      .then(function (doc) {
+        var base = (doc && typeof doc === 'object' && !Array.isArray(doc)) ? doc : {};
+        var pending = (base.pending && typeof base.pending === 'object' && !Array.isArray(base.pending)) ? base.pending : {};
+        var meta = loadMeta();
+        Object.keys(pending).forEach(function (k) {
+          var e = pending[k];
+          if (!WL[k] || !e || typeof e !== 'object' || typeof e.ts !== 'number') { delete pending[k]; return; }
+          var m = meta[k];
+          if (m && (Number(m.ts) || 0) > e.ts) delete pending[k];
+        });
+        sent.forEach(function (ev) {
+          var cur = pending[ev.k];
+          if (!cur || typeof cur.ts !== 'number' || ev.ts >= cur.ts) {
+            pending[ev.k] = { v: ev.v, ts: ev.ts, cid: ev.cid };
+          }
+        });
+        var out = { v: 1, pending: pending, touch: Date.now() };
+        return fetch(OUTBOX, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Bin-Key': OUTBOX_KEY },
+          body: JSON.stringify(out)
+        }).then(function (r) { if (!r.ok) throw new Error('outbox put ' + r.status); return true; });
+      })
+      .then(function () {
+        var rest = loadQueue().filter(function (e) {
+          return !sent.some(function (s) { return s.k === e.k && s.ts === e.ts && s.cid === e.cid; });
+        });
+        saveQueue(rest);
+        flushing = false;
+        renderBadge();
+        if (rest.length) setTimeout(flushOutbox, 200);
+      })
+      .catch(function () {
+        flushing = false;
+        renderBadge();
+        setTimeout(flushOutbox, 5000);
+      });
+  }
+
+  function mergeOutbox() {
+    return fetch(outboxUrl(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('outbox ' + r.status); return r.json(); })
+      .then(function (doc) { applyOutboxDoc(doc); })
+      .catch(function () {});
+  }
+
+  function recordUserChange(key, rawV) {
+    if (applying) return;
+    var kind = WL[key];
+    if (!kind) return;
+    var v = sanitizeValue(kind, rawV);
+    if (v === null) return;
+    var meta = loadMeta();
+    var cur = meta[key];
+    if (cur && cur.v === v) return;
+    var ts = Date.now();
+    meta[key] = { v: v, ts: ts };
+    saveMeta(meta);
+    enqueue({ k: key, v: v, ts: ts, src: 'web', cid: CID });
+  }
+
+  function handleEnvelope(env) {
+    if (!env || typeof env !== 'object') return;
+    if (env.event && env.event !== 'message') return;
+    if (typeof env.id === 'string' && env.id) {
+      if (lastMsgId === env.id) return;
+      lastMsgId = env.id;
+    }
+    var body;
+    try { body = JSON.parse(env.message); } catch (e) { return; }
+    if (!body || typeof body !== 'object') return;
+    if (body.src !== 'pickle' && body.src !== 'web') return;
+    if (body.src === 'web' && body.cid === CID) return;
+    if (typeof body.k !== 'string' || !WL[body.k]) return;
+    considerRemote(body.k, body.v, body.ts);
+  }
+
+  function pollSince(since) {
+    var url = NTFY + '/' + encodeURIComponent(TOPIC) + '/json?poll=1&since=' + encodeURIComponent(since);
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('poll ' + r.status); return r.text(); })
+      .then(function (txt) {
+        var lines = String(txt || '').split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
+          if (!line) continue;
+          var env;
+          try { env = JSON.parse(line); } catch (e) { continue; }
+          handleEnvelope(env);
+        }
+        flushCounts();
+        renderBadge();
+      });
+  }
+
+  function catchUp() {
+    return pollSince(lastMsgId ? lastMsgId : '12h').catch(function () {});
+  }
+
+  function connectSSE() {
+    try {
+      es = new EventSource(NTFY + '/' + encodeURIComponent(TOPIC) + '/sse');
+    } catch (e) {
+      scheduleReconnect();
+      return;
+    }
+    es.onopen = function () {
+      sseOpen = true;
+      retry = 0;
+      renderBadge();
+      if (hadError) { hadError = false; catchUp(); }
+    };
+    es.onmessage = function (e) {
+      if (!e.data) return;
+      var env;
+      try { env = JSON.parse(e.data); } catch (err) { return; }
+      if (env && env.event && env.event !== 'message') return;
+      handleEnvelope(env);
+      flushCounts();
+    };
+    es.onerror = function () {
+      sseOpen = false;
+      hadError = true;
+      renderBadge();
+      try { es.close(); } catch (err) {}
+      scheduleReconnect();
+    };
+  }
+
+  function scheduleReconnect() {
+    retry += 1;
+    var wait = Math.min(30000, 1000 * Math.pow(2, Math.min(retry, 5)));
+    setTimeout(connectSSE, wait);
+  }
+
+  function hookUserEvents() {
+    Object.keys(cbByKey).forEach(function (key) {
+      if (!WL[key]) return;
+      cbByKey[key].addEventListener('change', function () {
+        if (applying) return;
+        recordUserChange(key, cbByKey[key].checked ? '1' : '0');
+      });
+    });
+    ['scrapPlus', 'scrapMinus'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        if (applying) return;
+        recordUserChange('poly_scrap_count', getScrapValue());
+      });
+    });
+    Object.keys(noteByKey).forEach(function (key) {
+      if (!WL[key]) return;
+      var inp = noteByKey[key];
+      var timer = null;
+      function push() { if (applying) return; recordUserChange(key, inp.value); }
+      inp.addEventListener('input', function () {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { timer = null; push(); }, 600);
+      });
+      inp.addEventListener('change', function () { if (timer) { clearTimeout(timer); timer = null; } push(); });
+      inp.addEventListener('blur', function () { if (timer) { clearTimeout(timer); timer = null; } push(); });
+    });
+  }
+
+  function boot() {
+    CID = getCid();
+    queueLen = loadQueue().length;
+    renderBadge();
+    hookUserEvents();
+    fetch(STATE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('state ' + r.status); return r.json(); })
+      .then(function (doc) { applyStateDoc(doc); })
+      .catch(function () {})
+      .then(function () { return mergeOutbox(); })
+      .then(function () { return pollSince('12h').catch(function () {}); })
+      .then(function () {
+        connectSSE();
+        flushOutbox();
+      });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        catchUp();
+        if (loadQueue().length) flushOutbox();
+      }
+    });
+    window.addEventListener('online', function () { if (loadQueue().length) flushOutbox(); });
+    window.__wjSync = {
+      applyStateDoc: applyStateDoc,
+      applyOutboxDoc: applyOutboxDoc,
+      pollSince: pollSince,
+      considerRemote: considerRemote,
+      flushOutbox: flushOutbox,
+      getState: function () { return { cid: CID, queue: loadQueue().length, sseOpen: sseOpen, meta: loadMeta() }; }
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+</body>
+</html>
