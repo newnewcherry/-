@@ -1660,6 +1660,75 @@
     .jan-note-block + .jan-note-block { margin-top: 8px; }
     .jan-note-block b { display: block; margin-bottom: 2px; font-weight: 800; color: var(--jan-green); }
     .jan-note-block p { margin: 2px 0; }
+
+    /* 📆 폴리 주별 자동 전환 스케줄 (12/28~1/1 · W19~22) */
+    .poly-week { margin-bottom: 2px; }
+    .poly-week .section-title { margin-bottom: 8px; }
+    .week-pills {
+      display: flex; gap: 6px; min-width: 0;
+      overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .week-pills::-webkit-scrollbar { display: none; }
+    .week-pill {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+      min-height: 44px; padding: 8px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-sub);
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+      cursor: pointer; -webkit-appearance: none;
+    }
+    .week-pill:active { background: var(--accent-soft); }
+    .week-pill .wp-now {
+      display: none; padding: 1px 6px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.65rem; font-weight: 800;
+    }
+    .week-pill.is-now .wp-now { display: inline-block; }
+    .week-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .week-pill.active .wp-now { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+    .week-panel[hidden] { display: none; }
+    .week-card { padding: 14px; margin-bottom: 10px; }
+    .week-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 4px 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .week-head-title {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid var(--accent); background: var(--accent-soft);
+      color: var(--jan-green); font-size: 0.8rem; font-weight: 800;
+    }
+    .week-head-dates { font-size: 0.76rem; font-weight: 700; color: var(--text-sub); }
+    .week-keyline {
+      margin: 0 0 10px; padding: 7px 10px; border-radius: 10px;
+      background: var(--gold-soft); border: 1px solid var(--gold-line);
+      color: var(--gold-ink); font-size: 0.79rem; font-weight: 700;
+      line-height: 1.5; word-break: keep-all;
+    }
+    .week-keyline b { font-weight: 800; }
+    .week-card .jan-week { border: 0; padding: 0; background: transparent; }
+    .week-epoly-head { margin-bottom: 6px; font-size: 0.8rem; font-weight: 800; color: var(--jan-green); }
+    .week-next {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 0 0 10px; padding: 8px 8px 8px 12px; border-radius: 12px;
+      border: 1px dashed var(--border); background: var(--surface-soft);
+    }
+    .week-next[hidden] { display: none; }
+    .week-next-text {
+      min-width: 0; font-size: 0.78rem; font-weight: 700; color: var(--text-sub);
+      line-height: 1.45; word-break: keep-all;
+    }
+    .week-next-btn {
+      flex: 0 0 auto; min-height: 44px; padding: 8px 12px; border-radius: 999px;
+      border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+      font-family: inherit; font-size: 0.78rem; font-weight: 800; white-space: nowrap;
+      cursor: pointer; -webkit-appearance: none;
+    }
+    .week-next-btn:active { background: var(--accent-soft); }
+    .week-done {
+      margin: 0 0 12px; padding: 9px 12px; border-radius: 12px;
+      background: var(--accent-soft); color: var(--jan-green);
+      font-size: 0.8rem; font-weight: 700; line-height: 1.5; word-break: keep-all;
+    }
+    .past-week.jan-full > summary { margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -1694,7 +1763,7 @@
             <p class="sub">폴리어학원 · 아리스토텔레스 · 유투엠 수학</p>
           </div>
         </div>
-        <span class="badge">이번 주 · 12/21 ~ 12/27</span>
+        <span class="badge">이번 주 · 12/28 ~ 1/3</span>
       </div>
       <div class="progress-box">
         <div class="progress-head">
@@ -1718,7 +1787,217 @@
 
       <div class="notice-bar">⚠️ 숙제 미완 시 당일 수업 끝나고 남아 나머지 공부 후 개별 하원 · 일주일 AR 3포인트 미만 시 나머지 독서</div>
 
-      <h3 class="section-title">📅 이번 주 (12/21~12/25) 숙제 &amp; 준비물</h3>
+
+
+      <!-- 📆 주별 자동 전환: 이번 주 폴리 스케줄 & 숙제 (Asia/Seoul 날짜 기준 · 월~금은 그 주, 토·일은 다음 주) -->
+      <div class="poly-week jan-sched" id="polyWeek">
+        <h3 class="section-title">📆 이번 주 폴리 스케줄 &amp; 숙제</h3>
+        <div class="week-pills" role="tablist" aria-label="폴리 주차 선택">
+          <button type="button" class="week-pill" role="tab" data-week-pill="w0" aria-selected="false">12/28~1/1<span class="wp-now">이번 주</span></button>
+          <button type="button" class="week-pill" role="tab" data-week-pill="w19" aria-selected="false">W19 (1/4~8)<span class="wp-now">이번 주</span></button>
+          <button type="button" class="week-pill" role="tab" data-week-pill="w20" aria-selected="false">W20 (1/11~15)<span class="wp-now">이번 주</span></button>
+          <button type="button" class="week-pill" role="tab" data-week-pill="w21" aria-selected="false">W21 (1/18~22)<span class="wp-now">이번 주</span></button>
+          <button type="button" class="week-pill" role="tab" data-week-pill="w22" aria-selected="false">W22 (1/25~29)<span class="wp-now">이번 주</span></button>
+        </div>
+
+        <div class="week-panel" data-week-panel="w0">
+          <h3 class="section-title" style="margin-top:0">📅 12/28~1/1 숙제 &amp; 준비물</h3>
+          <p class="week-keyline">⭐ 챙길 것: <b>12/28(월) Debate WB p.19-20</b> 확인 · <b>1/1(금) 폴리 방학</b></p>
+      <div class="card">
+        <div class="item-list">
+          <label class="check-item"><input type="checkbox" data-key="poly_1228_hw_1"><span class="txt"><span class="due-tag due-mon">12/28 월요일 확인</span><strong>Debate WB (p19-20)</strong>: Pro Arguments and Opener</span></label>
+        </div>
+        <p class="note-line" style="margin-top:8px;font-size:12px;color:#64748b">📌 12/28(월) <strong>1월 스케줄표</strong> 반영 완료</p>
+      </div>
+      <div class="books-grid" style="margin-top:10px">
+        <div class="day-card">
+          <div class="day-head"><span>월요일 (12/28) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
+          <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
+          <p class="book-line">• Power to Debate (SB / WB)</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>수요일 (12/30) · 16:15 / 17:06</span><span class="due-tag due-wed">총 2권</span></div>
+          <p class="book-line">• Grammar Points</p>
+          <p class="book-line">• Pathfinders Mariner Vocabulary Companion (VC) U2</p>
+        </div>
+        <div class="day-card">
+          <div class="day-head"><span>금요일 (1/1) · 폴리 방학</span><span class="due-tag due-fri">등원 안 함</span></div>
+          <p class="book-line">• Happy new year! 🎉 폴리 방학으로 등원하지 않습니다</p>
+        </div>
+      </div>
+
+        </div>
+
+        <div class="week-panel" data-week-panel="w19" hidden>
+          <div class="card week-card">
+            <div class="week-head">
+              <span class="week-head-title">Week 19</span>
+              <span class="week-head-dates">1/4(월) · 1/6(수) · 1/8(금)</span>
+            </div>
+            <p class="week-keyline">⭐ 챙길 것: <b>1/6(수) Vocabulary Quiz Ch.16</b></p>
+          <div class="jan-week">
+            <div class="jan-days">
+              <div class="jan-day">
+                <div class="jan-day-head"><span class="jan-dow jan-mon">월 1/4</span><span class="jan-subj">English · Debate</span></div>
+                <p class="jan-line"><b>English</b> L5 C2 <span class="jan-pg">p.80-91</span></p>
+                <p class="jan-line"><b>Debate</b> U4 C2 — Con Discussion</p>
+              </div>
+              <div class="jan-day ev-quiz">
+                <div class="jan-day-head"><span class="jan-dow jan-wed">수 1/6</span><span class="jan-subj">EF · SB</span></div>
+                <p class="jan-line"><b>EF</b> L45</p>
+                <p class="jan-line"><b>SB</b> Ch. 17</p>
+                <p class="jan-ev-tag">📝 Vocabulary Quiz — Chapter 16</p>
+              </div>
+              <div class="jan-day">
+                <div class="jan-day-head"><span class="jan-dow jan-fri">금 1/8</span><span class="jan-subj">English · LC</span></div>
+                <p class="jan-line"><b>English</b> L5 C3 <span class="jan-pg">p.92-97</span></p>
+                <p class="jan-line"><b>LC</b> L4 C1</p>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div class="card week-card">
+            <div class="week-epoly-head">📱 e-POLY 할 일 · Week 19</div>
+            <div class="jan-epoly-week">
+              <div class="jan-epoly-row"><span class="k">Eng.</span><span class="v">VL1 / VQ1, 2 / CQ1, 2 (L5-1)</span></div>
+              <div class="jan-epoly-row"><span class="k">SB</span><span class="v">VL1 / VQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">EF</span><span class="v">GQ1 / ENG1 / KOR1</span></div>
+              <div class="jan-epoly-row"><span class="k">List.</span><span class="v">LQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">CC</span><span class="v">VL1 / VQ1 / CQ1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-panel" data-week-panel="w20" hidden>
+          <div class="card week-card">
+            <div class="week-head">
+              <span class="week-head-title">Week 20</span>
+              <span class="week-head-dates">1/11(월) · 1/13(수) · 1/15(금)</span>
+            </div>
+            <p class="week-keyline">⭐ 챙길 것: <b>1/11(월) Book Report 2 마감</b> · <b>1/13(수) Quiz Ch.17</b> · <b>1/15(금) English HW p.110-127</b></p>
+          <div class="jan-week">
+            <div class="jan-days">
+              <div class="jan-day ev-book">
+                <div class="jan-day-head"><span class="jan-dow jan-mon">월 1/11</span><span class="jan-subj">English · Debate</span></div>
+                <p class="jan-line"><b>English</b> L5 C4 <span class="jan-pg">p.92-95, 98-102</span></p>
+                <p class="jan-line"><b>Debate</b> U4 C3 — Skill Lesson</p>
+                <p class="jan-ev-tag">📗 Book Report 2 마감 (Nonfiction)</p>
+              </div>
+              <div class="jan-day ev-quiz">
+                <div class="jan-day-head"><span class="jan-dow jan-wed">수 1/13</span><span class="jan-subj">EF · SB</span></div>
+                <p class="jan-line"><b>EF</b> L46</p>
+                <p class="jan-line"><b>SB</b> Ch. 18</p>
+                <p class="jan-ev-tag">📝 Vocabulary Quiz — Chapter 17</p>
+              </div>
+              <div class="jan-day">
+                <div class="jan-day-head"><span class="jan-dow jan-fri">금 1/15</span><span class="jan-subj">English · LC</span></div>
+                <p class="jan-line"><b>English</b> L5 C5 <span class="jan-pg">p.103-109</span></p>
+                <p class="jan-line"><b>LC</b> L4 C2</p>
+                <p class="jan-hw"><span class="jan-hw-tag">HW</span>English <b>p.110-127</b></p>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div class="card week-card">
+            <div class="week-epoly-head">📱 e-POLY 할 일 · Week 20</div>
+            <div class="jan-epoly-week">
+              <div class="jan-epoly-row"><span class="k">Eng.</span><span class="v">VL1 / VQ1 (L5-2)</span></div>
+              <div class="jan-epoly-row"><span class="k">SB</span><span class="v">VL1 / VQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">EF</span><span class="v">GQ1 / ENG1 / KOR1</span></div>
+              <div class="jan-epoly-row"><span class="k">List.</span><span class="v">LQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">CC</span><span class="v">VL1 / VQ1 / CQ1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-panel" data-week-panel="w21" hidden>
+          <div class="card week-card">
+            <div class="week-head">
+              <span class="week-head-title">Week 21</span>
+              <span class="week-head-dates">1/18(월) · 1/20(수) · 1/22(금)</span>
+            </div>
+            <p class="week-keyline">⭐ 챙길 것: <b>1/20(수) Vocabulary Quiz Ch.18</b></p>
+          <div class="jan-week">
+            <div class="jan-days">
+              <div class="jan-day">
+                <div class="jan-day-head"><span class="jan-dow jan-mon">월 1/18</span><span class="jan-subj">English · Debate</span></div>
+                <p class="jan-line"><b>English</b> L5 C6 <span class="jan-pg">p.110-129</span></p>
+                <p class="jan-line"><b>Debate</b> U4 C4 — Debate</p>
+              </div>
+              <div class="jan-day ev-quiz">
+                <div class="jan-day-head"><span class="jan-dow jan-wed">수 1/20</span><span class="jan-subj">EF · SB</span></div>
+                <p class="jan-line"><b>EF</b> L47</p>
+                <p class="jan-line"><b>SB</b> Ch. 19</p>
+                <p class="jan-ev-tag">📝 Vocabulary Quiz — Chapter 18</p>
+              </div>
+              <div class="jan-day">
+                <div class="jan-day-head"><span class="jan-dow jan-fri">금 1/22</span><span class="jan-subj">English · LC</span></div>
+                <p class="jan-line"><b>English</b> L5 C7 <span class="jan-pg">p.112-127, 130-131</span></p>
+                <p class="jan-line"><b>LC</b> L4 C3</p>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div class="card week-card">
+            <div class="week-epoly-head">📱 e-POLY 할 일 · Week 21</div>
+            <div class="jan-epoly-week">
+              <div class="jan-epoly-row"><span class="k">Eng.</span><span class="v">VL1 / VQ1 / CQ1, 2 (L5-2)</span></div>
+              <div class="jan-epoly-row"><span class="k">SB</span><span class="v">VL1 / VQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">EF</span><span class="v">GQ1 / ENG1 / KOR1</span></div>
+              <div class="jan-epoly-row"><span class="k">List.</span><span class="v">LQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">CC</span><span class="v">VL1 / VQ1 / CQ1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-panel" data-week-panel="w22" hidden>
+          <div class="card week-card">
+            <div class="week-head">
+              <span class="week-head-title">Week 22</span>
+              <span class="week-head-dates">1/25(월) · 1/27(수) · 1/29(금)</span>
+            </div>
+            <p class="week-keyline">⚠️ 챙길 것: <b>1/25(월) Vocabulary Quiz Ch.19 (월요일 시행!)</b> · <b>1/27(수) EF · SB Monthly Test</b></p>
+          <div class="jan-week">
+            <div class="jan-days">
+              <div class="jan-day ev-quiz">
+                <div class="jan-day-head"><span class="jan-dow jan-mon">월 1/25</span><span class="jan-subj">English · Debate</span></div>
+                <p class="jan-line"><b>English</b> L5 C8 <span class="jan-pg">p.132-137</span></p>
+                <p class="jan-line"><b>Debate</b> U5 C1 — Pro Discussion</p>
+                <p class="jan-ev-tag">📝 Vocabulary Quiz — Chapter 19 <span class="jan-warn-inline">⚠️ 월요일 시행!</span></p>
+              </div>
+              <div class="jan-day ev-test">
+                <div class="jan-day-head"><span class="jan-dow jan-wed">수 1/27</span><span class="jan-subj">EF · SB</span></div>
+                <span class="jan-ev-tag">🔥 EF: Monthly Test</span> <span class="jan-ev-tag">🔥 SB: Monthly Test</span>
+              </div>
+              <div class="jan-day">
+                <div class="jan-day-head"><span class="jan-dow jan-fri">금 1/29</span><span class="jan-subj">English · LC</span></div>
+                <p class="jan-line"><b>English</b> L6 C1 <span class="jan-pg">p.138-145</span></p>
+                <p class="jan-line"><b>LC</b> L4 C4</p>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div class="card week-card">
+            <div class="week-epoly-head">📱 e-POLY 할 일 · Week 22</div>
+            <div class="jan-epoly-week">
+              <div class="jan-epoly-row"><span class="k">Eng.</span><span class="v">VL1 / VQ1 (L6-1)</span></div>
+              <div class="jan-epoly-row"><span class="k">SB</span><span class="v">VQ1 (Review Ch.15-16)</span></div>
+              <div class="jan-epoly-row"><span class="k">EF</span><span class="v">GQ1 (Review L46)</span></div>
+              <div class="jan-epoly-row"><span class="k">List.</span><span class="v">LQ1</span></div>
+              <div class="jan-epoly-row"><span class="k">CC</span><span class="v">VL1 / VQ1 / CQ1</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="week-next" id="polyWeekNext" hidden>
+          <span class="week-next-text" id="polyWeekNextText"></span>
+          <button type="button" class="week-next-btn" id="polyWeekNextBtn">미리 보기 →</button>
+        </div>
+        <p class="week-done" id="polyWeekDone" hidden>✅ 1월 폴리 스케줄(Week 19~22)이 모두 끝났어요. 새 학원 안내를 받으면 다시 채워 넣을게요.</p>
+      </div>
+
+      <details class="past-week">
+        <summary>📅 지난 주 (12/21~12/25) 숙제 &amp; 준비물 <span class="pw-count">· 완료 4/4</span></summary>
       <div class="card">
         <div class="item-list">
           <label class="check-item"><input type="checkbox" data-key="poly_1221_hw_1"><span class="txt"><span class="due-tag due-mon">월요일 확인</span><strong>Textbook</strong> 한 번씩 꼼꼼히 읽기 (주말 동안 · 수요일 Monthly Test 대비)</span></label>
@@ -1745,8 +2024,10 @@
           <p class="book-line">• Merry Christmas! 🎄 성탄절로 등원하지 않습니다</p>
         </div>
       </div>
+      </details>
 
-      <h3 class="section-title" style="margin-top:16px">📝 S3 12월 Monthly Test (12/23 수 · 태블릿)</h3>
+      <details class="past-week">
+        <summary>📝 S3 12월 Monthly Test (12/23 수 · 태블릿) <span class="pw-count">· 완료 4/4</span></summary>
       <div class="card">
         <p style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:0.82rem;font-weight:700;line-height:1.55">📌 MT 범위: e-POLY <strong>Week 14~17</strong> 빠진 곳 없이 모두 학습 <strong>(단, Grammar는 Week 14~15까지만)</strong> — 수요일 시험 전까지 꼭 확인해 주세요!</p>
         <div class="item-list">
@@ -1757,35 +2038,11 @@
         </div>
         <p class="note-line" style="margin-top:8px;font-size:12px;color:#64748b">• Language Composition(Writing test)은 별도 범위 없음 · 1교시/2교시 진행 (결시 시 12/23까지 Make up test 예약)</p>
       </div>
+      </details>
 
-      <!-- 📅 다음 주 (12/28~1/1) 숙제·일정 안내 · 2026-12-23(수) Monica 문자 반영 -->
-      <h3 class="section-title" style="margin-top:16px">📅 다음 주 (12/28~1/1) 숙제 &amp; 준비물</h3>
-      <div class="card">
-        <div class="item-list">
-          <label class="check-item"><input type="checkbox" data-key="poly_1228_hw_1"><span class="txt"><span class="due-tag due-mon">12/28 월요일 확인</span><strong>Debate WB (p19-20)</strong>: Pro Arguments and Opener</span></label>
-        </div>
-        <p class="note-line" style="margin-top:8px;font-size:12px;color:#64748b">📌 12/28(월) <strong>1월 스케줄표</strong> 반영 완료</p>
-      </div>
-      <div class="books-grid" style="margin-top:10px">
-        <div class="day-card">
-          <div class="day-head"><span>월요일 (12/28) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
-          <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
-          <p class="book-line">• Power to Debate (SB / WB)</p>
-        </div>
-        <div class="day-card">
-          <div class="day-head"><span>수요일 (12/30) · 16:15 / 17:06</span><span class="due-tag due-wed">총 2권</span></div>
-          <p class="book-line">• Grammar Points</p>
-          <p class="book-line">• Pathfinders Mariner Vocabulary Companion (VC) U2</p>
-        </div>
-        <div class="day-card">
-          <div class="day-head"><span>금요일 (1/1) · 폴리 방학</span><span class="due-tag due-fri">등원 안 함</span></div>
-          <p class="book-line">• Happy new year! 🎉 폴리 방학으로 등원하지 않습니다</p>
-        </div>
-      </div>
-
-      <!-- 📆 1월 스케줄표 (S3 2026-2 · Week 19~22) · 2026-12-28(월) 반영 -->
+      <details class="past-week jan-full">
+        <summary>📆 1월 전체 스케줄표 (S3 2026-2 · Week 19~22 · e-POLY · 교과서 · Notes)</summary>
       <div class="jan-sched">
-      <h3 class="section-title" style="margin-top:16px">📆 1월 스케줄표 (S3 2026-2 · Week 19~22)</h3>
       <div class="card">
         <div class="jan-top">
           <span class="jan-top-title">2027년 1월 · S3 2026-2 Teaching &amp; Learning Schedule</span>
@@ -1973,7 +2230,7 @@
         </div>
       </details>
       </div>
-
+      </details>
       <details class="past-week">
         <summary>📅 지난 주 (12/14~12/18) 숙제 &amp; 준비물 <span class="pw-count">· 완료 6/6</span></summary>
       <div class="card">
@@ -2927,7 +3184,7 @@
     </section>
 
     <div class="footer-actions">
-      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 + 12/28 1월 스케줄표(S3 2026-2 · Week 19~22) 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-28 01:06 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-24 담임 선생님 · 2026-12-24 18:04 확인 · 12/24 새 알림장 등록 · 4STAR 29위 (종료 3일 전) · 진도 2026-12-24 18:04 study.u2math.co.kr(진도 변동 없음) · 원리셈 이번 주 12/21~12/25 유지 · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
+      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 + 12/28 1월 스케줄표(S3 2026-2 · Week 19~22) 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-28 01:06 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-24 담임 선생님 · 2026-12-24 18:04 확인 · 12/24 새 알림장 등록 · 4STAR 29위 (종료 3일 전) · 진도 2026-12-24 18:04 study.u2math.co.kr(진도 변동 없음) · 원리셈 이번 주 12/21~12/25 유지 · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산 · 2026-12-28 폴리 탭 맨 위 주별 자동 전환(12/28~1/1 · W19~22) · 12/21~25·12월 MT·1월 전체 스케줄표는 접이식<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
     </div>
   </div>
 
@@ -3181,6 +3438,84 @@
       numEl.classList.toggle('exam-day', days === 0);
     })();
 
+    // 📆 폴리 주별 자동 전환 — Asia/Seoul 날짜 기준 (월~금은 그 주, 토·일은 다가오는 월요일 주)
+    const POLY_WEEK_RANGES = [
+      { id: 'w0',  start: '2026-12-26', end: '2027-01-01' },
+      { id: 'w19', start: '2027-01-02', end: '2027-01-08' },
+      { id: 'w20', start: '2027-01-09', end: '2027-01-15' },
+      { id: 'w21', start: '2027-01-16', end: '2027-01-22' },
+      { id: 'w22', start: '2027-01-23', end: '2027-01-29' }
+    ];
+    const POLY_WEEK_NEXT = {
+      w0:  { to: 'w19', text: '다음 주 W19: 1/6(수) Quiz Ch.16' },
+      w19: { to: 'w20', text: '다음 주 W20: 1/11(월) Book Report 2 마감 · 1/13(수) Quiz Ch.17' },
+      w20: { to: 'w21', text: '다음 주 W21: 1/20(수) Quiz Ch.18' },
+      w21: { to: 'w22', text: '다음 주 W22: 1/25(월) Quiz Ch.19 · 1/27(수) Monthly Test' }
+    };
+    function kstDateStr(now) {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(now || new Date());
+    }
+    function polyWeekForDate(dateStr) {
+      if (dateStr < POLY_WEEK_RANGES[0].start) return 'w0';
+      for (let i = 0; i < POLY_WEEK_RANGES.length; i++) {
+        if (dateStr >= POLY_WEEK_RANGES[i].start && dateStr <= POLY_WEEK_RANGES[i].end) return POLY_WEEK_RANGES[i].id;
+      }
+      return 'w22';
+    }
+    function polyWeekAfterLast(dateStr) {
+      return dateStr > POLY_WEEK_RANGES[POLY_WEEK_RANGES.length - 1].end;
+    }
+    const polyWeekState = { today: kstDateStr(), now: '', selected: '' };
+    function renderPolyWeek() {
+      const root = document.getElementById('polyWeek');
+      if (!root) return;
+      const sel = polyWeekState.selected;
+      root.querySelectorAll('[data-week-pill]').forEach(btn => {
+        const on = btn.dataset.weekPill === sel;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+        btn.classList.toggle('is-now', btn.dataset.weekPill === polyWeekState.now);
+      });
+      root.querySelectorAll('[data-week-panel]').forEach(panel => {
+        panel.hidden = panel.dataset.weekPanel !== sel;
+      });
+      const nextBox = document.getElementById('polyWeekNext');
+      const nextText = document.getElementById('polyWeekNextText');
+      const nextBtn = document.getElementById('polyWeekNextBtn');
+      const nx = POLY_WEEK_NEXT[sel];
+      if (nextBox && nextText && nextBtn) {
+        if (nx) {
+          nextBox.hidden = false;
+          nextText.textContent = nx.text;
+          nextBtn.dataset.weekGo = nx.to;
+        } else {
+          nextBox.hidden = true;
+        }
+      }
+      const done = document.getElementById('polyWeekDone');
+      if (done) done.hidden = !polyWeekAfterLast(polyWeekState.today);
+    }
+    (function initPolyWeek() {
+      const root = document.getElementById('polyWeek');
+      if (!root) return;
+      polyWeekState.now = polyWeekForDate(polyWeekState.today);
+      polyWeekState.selected = polyWeekState.now;
+      root.querySelectorAll('[data-week-pill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          polyWeekState.selected = btn.dataset.weekPill;
+          renderPolyWeek();
+        });
+      });
+      const nextBtn = document.getElementById('polyWeekNextBtn');
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        if (nextBtn.dataset.weekGo) {
+          polyWeekState.selected = nextBtn.dataset.weekGo;
+          renderPolyWeek();
+        }
+      });
+      renderPolyWeek();
+    })();
+
     updateCounts();
 
     // 오늘 날짜 원리셈 항목에 '오늘' 표시
@@ -3257,7 +3592,7 @@
   #wjSyncBadge[data-state="offline"] { background: rgba(104, 111, 108, 0.85); }
 </style>
 <div id="wjSyncBadge" role="status" aria-live="polite" data-state="connecting">☁ 연결 중…</div>
-<script id="wj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"wjhw-44795624452f3e34fbd5fa1a","state":"./state.json","outbox":"https://jsonstorage.com/rPGdlAdP4-FMh0","outboxKey":"0yBUQl7XG7YLBZuDhXq_zDQ24nQ7vD8e","wl":{"poly_1221_hw_1":"b","poly_1221_hw_2":"b","poly_1221_hw_3":"b","poly_1221_hw_4":"b","poly_mt_2612_1":"b","poly_mt_2612_2":"b","poly_mt_2612_3":"b","poly_mt_2612_4":"b","poly_1228_hw_1":"b","poly_1214_hw_1":"b","poly_1214_hw_2":"b","poly_1214_hw_3":"b","poly_1214_hw_4":"b","poly_1216_quiz_hw":"b","poly_1214_hw_5":"b","poly_read_261214_1":"b","poly_read_261214_2":"b","poly_read_261214_3":"b","poly_read_261215_1":"b","poly_read_261215_2":"b","poly_read_261216_1":"b","poly_read_261216_2":"b","poly_read_261216_3":"b","poly_read_261217_1":"b","poly_read_261217_2":"b","poly_read_261218_1":"b","poly_read_261218_2":"b","poly_read_261219_1":"b","poly_read_261219_2":"b","poly_read_261219_3":"b","poly_read_261207_1":"b","poly_read_261207_2":"b","poly_read_261207_3":"b","poly_read_261208_1":"b","poly_read_261208_2":"b","poly_read_261209_1":"b","poly_read_261209_2":"b","poly_read_261209_3":"b","poly_read_261210_1":"b","poly_read_261210_2":"b","poly_read_261211_1":"b","poly_read_261211_2":"b","poly_read_261212_1":"b","poly_read_261212_2":"b","poly_read_261212_3":"b","poly_1207_hw_1":"b","poly_1207_hw_2":"b","poly_1207_hw_3":"b","poly_1207_hw_4":"b","poly_1207_hw_5":"b","poly_1207_hw_6":"b","poly_br_1":"b","poly_br_2":"b","poly_br_3":"b","poly_ari_261226_1":"b","poly_ari_261226_2":"b","poly_ari_261226_3":"b","poly_ari_261226_4":"b","poly_ari_261219_1":"b","poly_ari_261219_2":"b","poly_ari_261219_3":"b","poly_ari_261219_4":"b","poly_ari_261212_1":"b","poly_ari_261212_2":"b","poly_ari_261212_3":"b","poly_ari_261212_4":"b","u2m_wonri_261221":"b","u2m_wonri_261222":"b","u2m_wonri_261223":"b","u2m_wonri_261224":"b","u2m_wonri_261225":"b","u2m_261224_1":"b","u2m_261224_2":"b","u2m_261224_3":"b","u2m_261222_1":"b","u2m_261222_2":"b","u2m_261217_1":"b","u2m_261217_2":"b","u2m_261217_3":"b","u2m_261215_1":"b","u2m_261210_1":"b","u2m_261210_2":"b","u2m_261210_3":"b","u2m_wonri_261214":"b","u2m_wonri_261215":"b","u2m_wonri_261216":"b","u2m_wonri_261217":"b","u2m_wonri_261218":"b","u2m_wonri_261207":"b","u2m_wonri_261208":"b","u2m_wonri_261209":"b","u2m_wonri_261210":"b","u2m_wonri_261211":"b","hwangso_u1_d1":"b","hwangso_u1_d2":"b","hwangso_u1_d3":"b","hwangso_u1_d4":"b","hwangso_u1_d5":"b","hwangso_u2_d1":"b","hwangso_u2_d2":"b","hwangso_u2_d3":"b","hwangso_u2_d4":"b","hwangso_u2_d5":"b","hwangso_u3_d1":"b","hwangso_u3_d2":"b","hwangso_u3_d3":"b","hwangso_u3_d4":"b","hwangso_u3_d5":"b","hwangso_u4_d1":"b","hwangso_u4_d2":"b","hwangso_u4_d3":"b","hwangso_u4_d4":"b","hwangso_u4_d5":"b","hwangso_u5_d1":"b","hwangso_u5_d2":"b","hwangso_u5_d3":"b","hwangso_u5_d4":"b","hwangso_u5_d5":"b","hwangso_u6_d1":"b","hwangso_u6_d2":"b","hwangso_u6_d3":"b","hwangso_u6_d4":"b","hwangso_u6_d5":"b","hwangso_rev_d1":"b","hwangso_rev_d2":"b","hwangso_rev_d3":"b","poly_scrap_count":"c","poly_quiz_261209_w1_en":"n","poly_quiz_261209_w1_ko":"n","poly_quiz_261209_w2_en":"n","poly_quiz_261209_w2_ko":"n","hwangso_u1_note":"n","hwangso_u2_note":"n","hwangso_u3_note":"n","hwangso_u4_note":"n","hwangso_u5_note":"n","hwangso_u6_note":"n","hwangso_rev_note":"n"}}</script>
+<script id="wj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"wjhw-44795624452f3e34fbd5fa1a","state":"./state.json","outbox":"https://jsonstorage.com/rPGdlAdP4-FMh0","outboxKey":"0yBUQl7XG7YLBZuDhXq_zDQ24nQ7vD8e","wl":{"poly_1228_hw_1":"b","poly_1221_hw_1":"b","poly_1221_hw_2":"b","poly_1221_hw_3":"b","poly_1221_hw_4":"b","poly_mt_2612_1":"b","poly_mt_2612_2":"b","poly_mt_2612_3":"b","poly_mt_2612_4":"b","poly_1214_hw_1":"b","poly_1214_hw_2":"b","poly_1214_hw_3":"b","poly_1214_hw_4":"b","poly_1216_quiz_hw":"b","poly_1214_hw_5":"b","poly_read_261214_1":"b","poly_read_261214_2":"b","poly_read_261214_3":"b","poly_read_261215_1":"b","poly_read_261215_2":"b","poly_read_261216_1":"b","poly_read_261216_2":"b","poly_read_261216_3":"b","poly_read_261217_1":"b","poly_read_261217_2":"b","poly_read_261218_1":"b","poly_read_261218_2":"b","poly_read_261219_1":"b","poly_read_261219_2":"b","poly_read_261219_3":"b","poly_read_261207_1":"b","poly_read_261207_2":"b","poly_read_261207_3":"b","poly_read_261208_1":"b","poly_read_261208_2":"b","poly_read_261209_1":"b","poly_read_261209_2":"b","poly_read_261209_3":"b","poly_read_261210_1":"b","poly_read_261210_2":"b","poly_read_261211_1":"b","poly_read_261211_2":"b","poly_read_261212_1":"b","poly_read_261212_2":"b","poly_read_261212_3":"b","poly_1207_hw_1":"b","poly_1207_hw_2":"b","poly_1207_hw_3":"b","poly_1207_hw_4":"b","poly_1207_hw_5":"b","poly_1207_hw_6":"b","poly_br_1":"b","poly_br_2":"b","poly_br_3":"b","poly_ari_261226_1":"b","poly_ari_261226_2":"b","poly_ari_261226_3":"b","poly_ari_261226_4":"b","poly_ari_261219_1":"b","poly_ari_261219_2":"b","poly_ari_261219_3":"b","poly_ari_261219_4":"b","poly_ari_261212_1":"b","poly_ari_261212_2":"b","poly_ari_261212_3":"b","poly_ari_261212_4":"b","u2m_wonri_261221":"b","u2m_wonri_261222":"b","u2m_wonri_261223":"b","u2m_wonri_261224":"b","u2m_wonri_261225":"b","u2m_261224_1":"b","u2m_261224_2":"b","u2m_261224_3":"b","u2m_261222_1":"b","u2m_261222_2":"b","u2m_261217_1":"b","u2m_261217_2":"b","u2m_261217_3":"b","u2m_261215_1":"b","u2m_261210_1":"b","u2m_261210_2":"b","u2m_261210_3":"b","u2m_wonri_261214":"b","u2m_wonri_261215":"b","u2m_wonri_261216":"b","u2m_wonri_261217":"b","u2m_wonri_261218":"b","u2m_wonri_261207":"b","u2m_wonri_261208":"b","u2m_wonri_261209":"b","u2m_wonri_261210":"b","u2m_wonri_261211":"b","hwangso_u1_d1":"b","hwangso_u1_d2":"b","hwangso_u1_d3":"b","hwangso_u1_d4":"b","hwangso_u1_d5":"b","hwangso_u2_d1":"b","hwangso_u2_d2":"b","hwangso_u2_d3":"b","hwangso_u2_d4":"b","hwangso_u2_d5":"b","hwangso_u3_d1":"b","hwangso_u3_d2":"b","hwangso_u3_d3":"b","hwangso_u3_d4":"b","hwangso_u3_d5":"b","hwangso_u4_d1":"b","hwangso_u4_d2":"b","hwangso_u4_d3":"b","hwangso_u4_d4":"b","hwangso_u4_d5":"b","hwangso_u5_d1":"b","hwangso_u5_d2":"b","hwangso_u5_d3":"b","hwangso_u5_d4":"b","hwangso_u5_d5":"b","hwangso_u6_d1":"b","hwangso_u6_d2":"b","hwangso_u6_d3":"b","hwangso_u6_d4":"b","hwangso_u6_d5":"b","hwangso_rev_d1":"b","hwangso_rev_d2":"b","hwangso_rev_d3":"b","poly_scrap_count":"c","poly_quiz_261209_w1_en":"n","poly_quiz_261209_w1_ko":"n","poly_quiz_261209_w2_en":"n","poly_quiz_261209_w2_ko":"n","hwangso_u1_note":"n","hwangso_u2_note":"n","hwangso_u3_note":"n","hwangso_u4_note":"n","hwangso_u5_note":"n","hwangso_u6_note":"n","hwangso_rev_note":"n"}}</script>
 <script>
 (function () {
   'use strict';
