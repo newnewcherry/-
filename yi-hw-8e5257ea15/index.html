@@ -1,0 +1,3483 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="유이 숙제" />
+  <meta name="theme-color" content="#6c8eef" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>유이 숙제 체크표</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #eef3fb;
+      --border: #dce5f4;
+      --text: #242b38;
+      --text-sub: #6c778c;
+      --accent: #6c8eef;
+      --accent-soft: #e8efff;
+      --pink: #f48fb1;
+      --pink-soft: #fdebf1;
+      --pink-deep: #e0679a;
+      --tab-ink: #ffffff;
+      --tv: #5c7cfa;
+      --tv-bg: #eef2ff;
+      --sci: #20a378;
+      --sci-bg: #e8f8f2;
+      --wg: #e86b58;
+      --wg-bg: #fef0ed;
+      --nov: #d98a16;
+      --nov-bg: #fef6e6;
+      --soc: #845ef7;
+      --soc-bg: #f3f0ff;
+      --shadow: 0 6px 20px rgba(72, 97, 150, 0.08);
+      --book-btn: #4a69d9;
+      --book-btn-ink: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141820;
+        --surface: #1e2430;
+        --surface-soft: #262e3d;
+        --border: #333d50;
+        --text: #eef2f9;
+        --text-sub: #9ea9be;
+        --accent: #8aa7ff;
+        --accent-soft: #24304d;
+        --pink: #f49ebb;
+        --pink-soft: #3b242e;
+        --pink-deep: #f7a8c3;
+        --tab-ink: #101820;
+        --tv: #849dff;
+        --tv-bg: #1f2640;
+        --sci: #4fd1a5;
+        --sci-bg: #1a332b;
+        --wg: #ff8e7d;
+        --wg-bg: #3d221e;
+        --nov: #f5b349;
+        --nov-bg: #382b18;
+        --soc: #b197fc;
+        --soc-bg: #2c2345;
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        --book-btn: #8aa7ff;
+        --book-btn-ink: #101820;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    [hidden] { display: none !important; }
+
+    /* ── 상단 고정 과목 탭 ── */
+    .subj-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      margin: 0 -16px 12px;
+      padding: 10px 16px 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+    }
+    .subj-tabs::-webkit-scrollbar { display: none; }
+    .subj-tab {
+      flex: 0 0 auto;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-appearance: none;
+      box-shadow: 0 2px 6px rgba(72, 97, 150, 0.05);
+    }
+    .subj-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--tab-ink);
+      box-shadow: 0 4px 12px rgba(108, 142, 239, 0.28);
+    }
+    .subj-tab.active[data-filter="ko"] {
+      background: var(--pink-deep);
+      border-color: var(--pink-deep);
+      box-shadow: 0 4px 12px rgba(224, 103, 154, 0.28);
+    }
+    .subj-tab.active[data-filter="math"] {
+      background: var(--wg);
+      border-color: var(--wg);
+      box-shadow: 0 4px 12px rgba(232, 107, 88, 0.26);
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .elephant-mascot {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--accent-soft), var(--pink-soft));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .title-area { min-width: 0; }
+    .title-area h1 {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.32rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .cheer-msg {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .progress-box {
+      margin-top: 14px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #f59f79);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* ── 주차 탭 (이번 주 / 다음 주) ── */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      border-radius: 14px;
+      padding: 10px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.35;
+      cursor: pointer;
+      -webkit-appearance: none;
+      transition: all 0.15s ease;
+      word-break: keep-all;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--tab-ink);
+    }
+
+    /* ── 과목 머리 ── */
+    .subject { margin-bottom: 4px; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 20px 2px 10px;
+      min-width: 0;
+    }
+    .subject:first-of-type .sec-head { margin-top: 6px; }
+    .sec-ic {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+    }
+    .subject[data-subject="en"] .sec-ic { background: var(--accent-soft); }
+    .subject[data-subject="ko"] .sec-ic { background: var(--pink-soft); border-color: var(--pink-soft); }
+    .subject[data-subject="math"] .sec-ic { background: var(--wg-bg); border-color: var(--wg-bg); }
+    .sec-text { min-width: 0; }
+    .sec-text h2 {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .sec-meta {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .sec-count {
+      flex-shrink: 0;
+      margin-left: auto;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .subject[data-subject="ko"] .sec-count { background: var(--pink-soft); color: var(--pink-deep); }
+    .subject[data-subject="math"] .sec-count { background: var(--wg-bg); color: var(--wg); }
+
+    .day-section {
+      margin-bottom: 16px;
+    }
+    .day-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 10px 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .day-title span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .cards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .subj-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tag-tv { background: var(--tv-bg); color: var(--tv); }
+    .tag-sci { background: var(--sci-bg); color: var(--sci); }
+    .tag-wg { background: var(--wg-bg); color: var(--wg); }
+    .tag-nov { background: var(--nov-bg); color: var(--nov); }
+    .tag-soc { background: var(--soc-bg); color: var(--soc); }
+    .tag-math { background: var(--sci-bg); color: var(--sci); }
+    .daily-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .daily-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .daily-col {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .daily-col .d-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+    .daily-mini {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      padding: 5px 4px;
+      margin-top: 4px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .daily-mini input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--sci);
+      margin: 0;
+      cursor: pointer;
+    }
+    .daily-mini.done {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+    .meta {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      text-align: right;
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .check-item input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item .txt {
+      font-size: 0.88rem;
+      word-break: keep-all;
+    }
+    .check-item .book {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 2px;
+    }
+    /* 소크라테스 책 읽기 진도 (교재 읽기 항목 아래 반권씩) */
+    .read-item {
+      margin-left: 12px;
+      padding: 8px 10px;
+      background: var(--soc-bg);
+      border: 1px dashed rgba(132, 94, 247, 0.28);
+    }
+    .read-item input { accent-color: var(--soc); }
+    .read-item .book {
+      display: inline-block;
+      margin: 0 6px 0 0;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--soc);
+      font-size: 0.73rem;
+    }
+    .check-item.done {
+      opacity: 0.55;
+    }
+    .check-item.done .txt {
+      text-decoration: line-through;
+    }
+    .note-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .holiday-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--pink-soft);
+      border: 1px dashed var(--pink);
+      color: var(--pink-deep);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .holiday-bar .hb-ic { flex-shrink: 0; font-size: 1.05rem; }
+    .holiday-bar .hb-txt { min-width: 0; word-break: keep-all; }
+    .holiday-bar strong { font-weight: 800; }
+    .holiday-bar small { display: block; font-weight: 600; color: var(--text-sub); margin-top: 2px; }
+    .market-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--sci-bg);
+      border: 1px dashed var(--sci);
+      color: var(--sci);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .market-bar .mb-ic { flex-shrink: 0; font-size: 1.05rem; }
+    .market-bar .mb-txt { min-width: 0; word-break: keep-all; }
+    .market-bar strong { font-weight: 800; }
+    .market-bar small { display: block; font-weight: 600; color: var(--text-sub); margin-top: 2px; }
+    .book-notice {
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .book-notice .bn-title {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .book-notice ul { margin: 0; padding-left: 18px; }
+    .book-notice li { margin: 2px 0; word-break: keep-all; }
+    .book-notice li strong { font-weight: 800; }
+    .book-notice .bn-excl {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--pink-soft);
+      border: 1px solid var(--pink);
+      color: var(--text);
+    }
+    .book-notice .bn-excl-title {
+      display: block;
+      margin-bottom: 3px;
+      font-weight: 800;
+    }
+    .book-notice .bn-excl li { font-weight: 700; }
+    .book-notice .bn-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .book-notice .bn-links a {
+      flex: 1 1 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .book-notice .bn-links a.bn-primary {
+      background: var(--book-btn);
+      border-color: var(--book-btn);
+      color: var(--book-btn-ink);
+    }
+    .no-hw {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+    .footer-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .updated {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.55;
+    }
+    .hidden { display: none; }
+
+    /* ── 📋 선생님 코멘트 (Daily Report) ── */
+    .dr-block { margin-top: 4px; }
+    .dr-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 22px 2px 12px;
+      min-width: 0;
+    }
+    .dr-ic {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: var(--nov-bg);
+      border: 1px solid var(--border);
+    }
+    .dr-text { min-width: 0; }
+    .dr-head h2 {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .dr-meta {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .dr-meta b { color: var(--text); font-weight: 800; }
+    .dr-list { display: flex; flex-direction: column; gap: 9px; }
+    .dr-day {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .dr-day > summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .dr-day > summary::-webkit-details-marker { display: none; }
+    .dr-date {
+      flex-shrink: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 1.02rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .dr-date em {
+      font-style: normal;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-left: 3px;
+    }
+    .dr-chips {
+      display: flex;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .dr-chip {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .dr-chip b { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .dr-chip i { font-style: normal; opacity: 0.45; margin: 0 1px; }
+    .dr-ab {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--border);
+      color: var(--text-sub);
+    }
+    .dr-arrow {
+      margin-left: auto;
+      flex-shrink: 0;
+      color: var(--text-sub);
+      font-size: 0.7rem;
+      transition: transform 0.18s ease;
+    }
+    .dr-ab + .dr-arrow { margin-left: 0; }
+    .dr-day[open] .dr-arrow { transform: rotate(180deg); }
+    .dr-body {
+      border-top: 1px dashed var(--border);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .dr-card {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .dr-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .dr-who {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+    .dr-area + .dr-area {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+    .dr-area-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .dr-glabel {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+    .dr-grade {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .g-a { background: var(--sci-bg); color: var(--sci); }
+    .g-a-minus { background: var(--tv-bg); color: var(--tv); }
+    .g-b { background: var(--nov-bg); color: var(--nov); }
+    .g-none { background: var(--border); color: var(--text-sub); }
+    .dr-en {
+      margin: 0;
+      padding-left: 8px;
+      border-left: 2px solid var(--border);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .dr-ko {
+      margin: 5px 0 0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .dr-remark {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+    .dr-remark > summary {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      list-style: none;
+    }
+    .dr-remark > summary::-webkit-details-marker { display: none; }
+    .dr-remark > summary::before { content: '▸ '; }
+    .dr-remark[open] > summary::before { content: '▾ '; }
+    .dr-remark .dr-en { margin-top: 7px; }
+    .hist-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hist-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .hist-group-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .hist-group-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hist-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .hist-row.done {
+      color: var(--text-sub);
+    }
+
+    /* ── 필즈 1월 학사일정 ── */
+    .phil-cal {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .phil-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .phil-row.closed {
+      border: 1.5px dashed var(--pink);
+      background: var(--pink-soft);
+    }
+    .phil-row.enroll {
+      border: 1.5px dashed var(--nov);
+      background: var(--nov-bg);
+    }
+    .phil-row .pd {
+      flex-shrink: 0;
+      min-width: 56px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--sci);
+      line-height: 1.25;
+    }
+    .phil-row .pd span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .phil-row .pbody { flex: 1; min-width: 0; }
+    .phil-row .pbody b { display: block; font-size: 0.84rem; }
+    .phil-row .pbody span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .phil-badge {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .phil-badge.on { background: var(--sci-bg); color: var(--sci); }
+    .phil-badge.closed { background: var(--pink-soft); color: var(--pink-deep); border: 1px solid var(--pink); }
+    .phil-badge.enroll { background: var(--nov-bg); color: var(--nov); border: 1px solid var(--nov); }
+    .phil-note {
+      margin-top: 9px;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      word-break: keep-all;
+    }
+
+    /* ── 📄 Writing Portfolio 한 줄 체크 (숙제 목록 아래) ── */
+    .wp-line { margin: 14px 0 2px; }
+    .wp-line .check-item { align-items: center; padding: 11px 12px; }
+    .wp-line .check-item input { margin-top: 0; }
+
+    /* ── 🎨 개별 자율 과제 · Vocab Art ── */
+    .tag-art { background: var(--pink-soft); color: var(--pink-deep); }
+    .va-card { border-style: dashed; }
+    .va-guide {
+      margin-top: 12px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .va-guide > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 4px 2px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      word-break: keep-all;
+    }
+    .va-guide > summary::-webkit-details-marker { display: none; }
+    .va-guide > summary .va-arrow {
+      flex-shrink: 0;
+      color: var(--text-sub);
+      transition: transform 0.15s ease;
+    }
+    .va-guide[open] > summary .va-arrow { transform: rotate(90deg); }
+    .va-body { padding: 2px 0 4px; }
+    .va-reward { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .va-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      font-size: 0.76rem;
+      font-weight: 800;
+      word-break: keep-all;
+    }
+    .va-note {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+    .va-est {
+      margin: 0 0 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--nov-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .va-qlist {
+      margin: 0 0 10px;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .va-qlist li {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .va-qlist li b { display: block; font-weight: 800; }
+    .va-qlist li span { display: block; color: var(--text-sub); }
+    .va-qlist li em {
+      display: inline-block;
+      margin-top: 2px;
+      font-style: normal;
+      font-weight: 800;
+      color: var(--book-btn);
+    }
+    .va-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .va-links a {
+      flex: 1 1 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+      word-break: keep-all;
+      box-sizing: border-box;
+    }
+    .va-mini-note {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .va-mini-note strong { color: var(--text); }
+    .va-mini-note a { color: var(--book-btn); font-weight: 800; }
+
+    /* ── 📮 2026-12-24 3분기 진단평가 접이식 카드 ── */
+    .report-chip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      width: 100%;
+      min-height: 44px;
+      margin: 0 0 14px;
+      padding: 9px 12px;
+      border: 1px dashed var(--soc);
+      border-radius: 12px;
+      background: var(--soc-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      word-break: keep-all;
+    }
+    .report-chip:active { filter: brightness(0.97); }
+    .report-chip b { color: var(--text); font-weight: 800; }
+    .report-chip .rc-arrow { margin-left: auto; flex-shrink: 0; color: var(--text); font-weight: 800; white-space: nowrap; }
+    details.fold-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin: 0 0 14px;
+    }
+    details.fold-card > summary {
+      position: relative;
+      list-style: none;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 13px 34px 12px 14px;
+      border-radius: 16px;
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+    }
+    details.fold-card > summary:active { background: var(--surface-soft); }
+    details.fold-card > summary::-webkit-details-marker { display: none; }
+    details.fold-card > summary::after {
+      content: '▸';
+      position: absolute;
+      right: 13px;
+      top: 14px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+    details.fold-card[open] > summary::after { content: '▾'; }
+    details.fold-card[open] > summary { border-radius: 16px 16px 0 0; border-bottom: 1px dashed var(--border); }
+    .fc-title { font-size: 0.9rem; font-weight: 800; line-height: 1.4; }
+    .fc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .fc-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .fc-chip.gold { background: var(--nov-bg); color: var(--text); border: 1px solid var(--nov); }
+    .fc-chip.warn { background: var(--wg-bg); color: var(--text); border: 1px solid var(--wg); }
+    .fc-chip.soc { background: var(--soc-bg); color: var(--text); border: 1px solid var(--soc); }
+    .fc-chip.accent { background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent); }
+
+    /* 무소와 문장 3분기 진단평가 */
+    .report-wrap { padding: 14px; }
+    .rc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .rc-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 1.05rem; line-height: 1.3; color: var(--text); word-break: keep-all; }
+    .rc-org { font-size: 0.68rem; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
+    .rc-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .rc-meta-item { padding: 7px 9px; border-radius: 10px; background: var(--surface-soft); border: 1px solid var(--border); }
+    .rc-meta-item span { display: block; font-size: 0.63rem; font-weight: 700; color: var(--text-sub); }
+    .rc-meta-item b { display: block; font-size: 0.77rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+    .rc-scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+    .rc-score { padding: 9px 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); text-align: center; }
+    .rc-score span { display: block; font-size: 0.63rem; font-weight: 700; color: var(--text-sub); }
+    .rc-score b { display: block; font-family: 'Jua', 'Pretendard', sans-serif; font-size: 1.14rem; font-weight: 400; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rc-score small { display: block; margin-top: 2px; font-size: 0.59rem; color: var(--text-sub); line-height: 1.35; word-break: keep-all; }
+    .rc-score.main { border-color: var(--soc); background: var(--soc-bg); }
+    .rc-bench { margin: 0 0 4px; font-size: 0.66rem; line-height: 1.45; color: var(--text-sub); word-break: keep-all; }
+    .rc-table { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .rc-tr { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr) minmax(0, 0.75fr) minmax(0, 0.8fr) minmax(0, 0.85fr); align-items: center; gap: 3px; padding: 6px 7px; border-radius: 8px; font-size: 0.66rem; line-height: 1.35; }
+    .rc-tr.th { background: var(--soc-bg); color: var(--text); font-weight: 800; font-size: 0.6rem; }
+    .rc-tr.td { background: var(--surface-soft); }
+    .rc-tr.td b { font-weight: 800; }
+    .rc-tr .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rc-tag { display: inline-block; padding: 1px 4px; border-radius: 6px; font-style: normal; font-size: 0.61rem; font-weight: 800; white-space: nowrap; }
+    .rc-tag.top { background: var(--nov-bg); color: var(--text); border: 1px solid var(--nov); }
+    .rc-tag.good { background: var(--accent-soft); color: var(--text); }
+    .rc-tag.mid { background: var(--surface); color: var(--text-sub); border: 1px solid var(--border); }
+    .rc-notes { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .rc-note { padding: 9px 11px; border-radius: 11px; font-size: 0.77rem; line-height: 1.5; word-break: keep-all; }
+    .rc-note b { display: block; margin-bottom: 2px; font-size: 0.78rem; font-weight: 800; color: var(--text); }
+    .rc-note.good { background: var(--accent-soft); color: var(--text); }
+    .rc-note.todo { background: var(--wg-bg); color: var(--text); }
+    .rc-comment { margin-top: 10px; padding: 11px 12px; border-radius: 12px; border: 1px dashed var(--soc); background: var(--surface-soft); font-size: 0.78rem; line-height: 1.6; word-break: keep-all; }
+    .rc-comment-title { margin-bottom: 4px; font-size: 0.8rem; font-weight: 800; color: var(--text); }
+    .rc-comment p { margin: 0; }
+    .rc-comment p + p { margin-top: 5px; }
+    .rc-footnote { margin: 8px 0 0; font-size: 0.67rem; color: var(--text-sub); text-align: right; }
+  </style>
+</head>
+<body>
+  <nav class="subj-tabs" role="tablist" aria-label="과목 선택">
+    <button type="button" class="subj-tab active" role="tab" aria-selected="true" data-filter="all">전체</button>
+    <button type="button" class="subj-tab" role="tab" aria-selected="false" data-filter="en">📘 영어 · MI</button>
+    <button type="button" class="subj-tab" role="tab" aria-selected="false" data-filter="ko">📚 국어 · 소크라테스</button>
+    <button type="button" class="subj-tab" role="tab" aria-selected="false" data-filter="math">📐 수학 · 필즈</button>
+  </nav>
+
+  <div class="wrap">
+    <header>
+      <div class="top-row">
+        <div class="hero">
+          <div class="elephant-mascot" aria-hidden="true">
+            <svg width="58" height="58" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- 큰 귀 -->
+              <ellipse cx="20" cy="40" rx="14" ry="18" fill="#B5C9F7"/>
+              <ellipse cx="20" cy="41" rx="9" ry="12" fill="#F8BBD0"/>
+              <ellipse cx="60" cy="40" rx="14" ry="18" fill="#B5C9F7"/>
+              <ellipse cx="60" cy="41" rx="9" ry="12" fill="#F8BBD0"/>
+              <!-- 얼굴 -->
+              <circle cx="40" cy="39" r="20" fill="#CBD9FB"/>
+              <!-- 볼터치 -->
+              <ellipse cx="28" cy="43" rx="4" ry="2.5" fill="#F48FB1" opacity="0.7"/>
+              <ellipse cx="52" cy="43" rx="4" ry="2.5" fill="#F48FB1" opacity="0.7"/>
+              <!-- 반짝 눈 -->
+              <circle cx="32" cy="36" r="3" fill="#2A3244"/>
+              <circle cx="31" cy="35" r="1" fill="#FFFFFF"/>
+              <circle cx="48" cy="36" r="3" fill="#2A3244"/>
+              <circle cx="47" cy="35" r="1" fill="#FFFFFF"/>
+              <!-- 코끼리 코 -->
+              <path d="M36 42C36 42 35 56 42 58C47 59.5 50 55 48 52C46.5 50 43 52 43 52C43 52 44 46 44 42" stroke="#B5C9F7" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M36 42C36 42 35 56 42 58C47 59.5 50 55 48 52" stroke="#9BB6F3" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <!-- 미니 책 -->
+              <rect x="27" y="59" width="26" height="12" rx="3" fill="#FFFFFF" stroke="#8AA7FF" stroke-width="2"/>
+              <line x1="40" y1="59" x2="40" y2="71" stroke="#8AA7FF" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="title-area">
+            <h1>🐘 유이 숙제 코끼리</h1>
+            <p class="sub">MI · 소크라테스 · 필즈수학</p>
+          </div>
+        </div>
+        <span class="badge" id="weekBadge">12/9 · 12/11</span>
+      </div>
+      <div class="progress-box">
+        <div class="progress-head">
+          <span id="progressLabel">전체 숙제 진행률</span>
+          <span id="progressCount">0 / 0</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+        <div class="cheer-msg" id="cheerMsg">🐘 코끼리랑 하나씩 체크해 볼까?</div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-week="w18">Week 18 · 12/9, 12/11</button>
+      <button class="tab-btn" data-week="w19">Week 19 · 12/16, 12/18</button>
+      <button class="tab-btn" data-week="w20">Week 20 · 12/23 수 월말평가</button>
+      <button class="tab-btn" data-week="w21">Week 21 · 1/6, 1/8</button>
+      <button class="tab-btn" data-week="history">📊 누적 기록</button>
+    </div>
+
+    <!-- ══════════ 📘 영어 · MI ══════════ -->
+    <section class="subject" data-subject="en">
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📘</div>
+        <div class="sec-text">
+          <h2>영어 · MI</h2>
+          <p class="sec-meta">캠퍼스 · 1S-A · 수·금 14:30~16:55</p>
+        </div>
+        <span class="sec-count">0 / 0</span>
+      </div>
+
+      <div class="holiday-bar">
+        <span class="hb-ic" aria-hidden="true">🎄</span>
+        <span class="hb-txt"><strong>크리스마스·신정 휴강:</strong> 12/25(금) ~ 2027.1/1(금)</span>
+      </div>
+
+      <div class="market-bar">
+        <span class="mb-ic" aria-hidden="true">🎁</span>
+        <span class="mb-txt"><strong>12/18(금)~24(목) Christmas Pop-up Market</strong> · 등원할 때 MI달러 챙겨 가기<small>학원 수업일: 12/18(금) · 12/23(수) 14:30~16:55</small></span>
+      </div>
+
+      <!-- WEEK 18 -->
+      <div class="week-panel" data-week="w18">
+        <section class="day-section">
+          <h2 class="day-title">12/9 (수) 제출 <span>Textbook &amp; Vocabulary · Science</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                <div class="meta">14:30~16:05<br>Rachel</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_tv_1"><span class="txt"><span class="book">INTO READING 3.1</span>READ: Running Rivals (pg. 398-412)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_tv_2"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>READ: Let's Explore More (pg. 122-123)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_tv_3"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>DO: Comprehension Questions (pg. 124-125)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_tv_4"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>STUDY FOR TEST: Week 17</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_tv_5"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>REWRITE: Week 18 - Example Sentences</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_tv_6"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>DO: Week 18 - Vocabulary Questions</span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-sci">Science</span>
+                <div class="meta">16:10~16:55<br>Tyreik</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w18_wed_sci_1"><span class="txt"><span class="book">ELEVATE SCIENCE 1</span>READ: Topic 6 Lesson 3 (pg. 206 &amp; 208-213)</span></label>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">12/11 (금) 제출 <span>Writing &amp; Grammar · Novel (Week 19)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                <div class="meta">14:30~16:05<br>Tyreik</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_wg_1"><span class="txt"><span class="book">PROMPT</span>Pick one of your favorite stories and retell three of the best moments in that story.</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_wg_2"><span class="txt"><span class="book">A-2 Writing &amp; Grammar Workbook</span>REVIEW: Revision Lesson (pg. 120)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_wg_3"><span class="txt"><span class="book">A-2 Writing &amp; Grammar Workbook</span>DO: Grammar Appendix 5B (pg. 176-177)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_wg_4"><span class="txt"><span class="book">A-2 Writing Portfolio</span>DESIGN: Cover Page (pg. 85)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_wg_5"><span class="txt"><span class="book">A-2 Writing Portfolio</span>COMPLETE: Final Draft (pg. 86-88)</span></label>
+              </div>
+              <div class="note-box">📌 지참물: A-2 Writing &amp; Grammar Workbook, A-2 Writing Portfolio (수업 중 못 끝낸 문제 마무리)</div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-nov">Novel</span>
+                <div class="meta">16:10~16:55<br>Paul</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_nov_1"><span class="txt"><span class="book">Here's Hank: Hooray! My Butt Left the Bench!</span>READ: Ch. 8-12</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_nov_2"><span class="txt"><span class="book">A(M/S)-2 Novel Workbook</span>DO: Comprehension Questions (pg. 104-105)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_fri_nov_3"><span class="txt"><span class="book">A(M/S)-2 Novel Workbook</span>BRAINSTORM: In-Class Discussion Questions (pg. 106)</span></label>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">매일 1쪽 · 개인 영어 공부 <span>My Next Grammar 2 Workbook (MI 숙제 외)</span></h2>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-tv">📘 My Next Grammar 2 Workbook</span>
+              <div class="meta">2nd Edition<br>매일 1쪽씩</div>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">12/12(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w18_sat"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/13(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w18_sun"><span>1쪽 완료</span></label>
+              </div>
+            </div>
+            <div class="note-box" style="margin-top:12px;background:var(--pink-soft);color:var(--pink-deep)">
+              📝 <strong>12/12 오답노트 (p.6 · 11/16 정답)</strong> — 틀린 5문제 다시 보고 체크하기
+            </div>
+            <div class="item-list" style="margin-top:8px">
+              <label class="check-item"><input type="checkbox" data-key="mng2_err_1212_1"><span class="txt"><span class="book">C-4 · 셀 수 없는 명사 (milk)</span>Amy had an egg sandwich and ___ milk for lunch.<br><small style="color:var(--text-sub)">쓴 답: a → 정답: <strong>Ø (관사 없음)</strong> · milk는 셀 수 없어서 a를 쓰지 않아요</small></span></label>
+              <label class="check-item"><input type="checkbox" data-key="mng2_err_1212_2"><span class="txt"><span class="book">C-8 · 셀 수 없는 명사 (meat, rice)</span>We need to get ___ meat and ___ rice.<br><small style="color:var(--text-sub)">쓴 답: a, a → 정답: <strong>Ø, Ø (관사 없음)</strong> · meat·rice 모두 셀 수 없는 명사!</small></span></label>
+              <label class="check-item"><input type="checkbox" data-key="mng2_err_1212_3"><span class="txt"><span class="book">D-2 · 불규칙 복수형 (woman)</span>Who are those ___?<br><small style="color:var(--text-sub)">쓴 답: womans → 정답: <strong>women</strong> · 불규칙 복수형 외우기</small></span></label>
+              <label class="check-item"><input type="checkbox" data-key="mng2_err_1212_4"><span class="txt"><span class="book">D-6 · -f로 끝나는 복수형 (thief)</span>Oh no! The ___ are running away.<br><small style="color:var(--text-sub)">쓴 답: thiefes → 정답: <strong>thieves</strong> · -f/-fe는 f를 v로 바꾸고 -es</small></span></label>
+              <label class="check-item"><input type="checkbox" data-key="mng2_err_1212_5"><span class="txt"><span class="book">D-8 · -ch로 끝나는 복수형 (watch)</span>Mike got two new ___ for his birthday.<br><small style="color:var(--text-sub)">쓴 답: wacth → 정답: <strong>watches</strong> · two가 있어서 복수형 + -ch는 -es</small></span></label>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- WEEK 19 -->
+      <div class="week-panel" data-week="w19" hidden>
+        <section class="day-section">
+          <h2 class="day-title">12/16 (수) 제출 <span>Textbook &amp; Vocabulary · Science (Week 19)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                <div class="meta">14:30~16:05<br>Rachel</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_wed_tv_1"><span class="txt"><span class="book">INTO READING 3.1</span>READ: Brothers at Bat (pg. 416-434)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_wed_tv_2"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>READ: Let's Explore More (pg. 128-129)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_wed_tv_3"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>DO: Comprehension Questions (pg. 130-131)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_wed_tv_4"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>STUDY FOR TEST: Week 18</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_wed_tv_5"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>REWRITE: Week 19 - Example Sentences</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w19_wed_tv_6"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>DO: Week 19 - Vocabulary Questions</span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-sci">Science</span>
+                <div class="meta">16:10~16:55<br>Tyreik</div>
+              </div>
+              <div class="no-hw">🎉 Project Day · NO HOMEWORK</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">12/18 (금) 제출 <span>Writing &amp; Grammar · Novel (Week 20)</span></h2>
+          <div class="note-box" style="background:var(--sci-bg);color:var(--sci)">🎁 <strong>Christmas Pop-up Market 첫날</strong> — MI달러 챙겨 등원!</div>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                <div class="meta">14:30~16:05<br>Tyreik</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_fri_wg_1"><span class="txt"><span class="book">WRITING &amp; GRAMMAR PROMPT</span>Explain three features of a sport, like its rules, players, and equipment.</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_fri_wg_2"><span class="txt"><span class="book">A-2 Writing &amp; Grammar Workbook</span>REVIEW: Brainstorming Lesson (pg. 127)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_fri_wg_3"><span class="txt"><span class="book">A-2 Writing Portfolio</span>COMPLETE: Brainstorm &amp; Outline (pg. 92-95)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_fri_wg_4"><span class="txt"><span class="book">준비물 · 공통</span>수업 미완료 과제 마무리 + Workbook·Portfolio 지참</span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-nov">Novel</span>
+                <div class="meta">16:10~16:55<br>Paul</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_fri_nov_1"><span class="txt"><span class="book">A(M/S)-2 Novel Workbook</span>COMPLETE: Review Activity (pg. 108-110) — Here's Hank</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_fri_nov_2"><span class="txt"><span class="book">Presentation</span>PREPARE FOR PRESENTATION: Review Activity (pg. 110)</span></label>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">매일 1쪽 · 개인 영어 공부 <span>My Next Grammar 2 Workbook (MI 숙제 외)</span></h2>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-tv">📘 My Next Grammar 2 Workbook</span>
+              <div class="meta">2nd Edition<br>매일 1쪽씩</div>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">12/14(월)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_mon"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/15(화)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_tue"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/16(수)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_wed"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/17(목)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_thu"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/18(금)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_fri"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/19(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_sat"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/20(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w19_sun"><span>1쪽 완료</span></label>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- WEEK 20 (12/23 수 · 월말평가, 12/25 금 휴강) -->
+      <div class="week-panel" data-week="w20" hidden>
+        <section class="day-section">
+          <h2 class="day-title">12/23 (수) 제출 · 월말평가 <span>Textbook &amp; Vocabulary · Science (Week 20)</span></h2>
+          <div class="note-box" style="background:var(--sci-bg);color:var(--sci)">🎁 <strong>Christmas Pop-up Market 마지막 수업일</strong> — MI달러 챙겨 등원!</div>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                <div class="meta">14:30~16:05<br>Rachel</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_tv_1"><span class="txt"><span class="book">INTO READING 3.1</span>READ: Soccer Shootout (372-388) · Running Rivals (398-412) · Brothers at Bat (416-434)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_tv_2"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>DO: Review Questions (pg. 134-135)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_tv_3"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>STUDY FOR TEST: Week 19</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_tv_4"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>REWRITE: Week 20 - Example Sentences</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_tv_5"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>DO: Week 20 - Vocabulary Questions</span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-sci">📝 Science · 월말평가</span>
+                <div class="meta">16:10~16:55<br>Tyreik</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_sci_1"><span class="txt"><span class="book">NOVEL (Monthly Test)</span>Here's Hank: Hooray! My Butt Left the Bench! — Week 17-19 문제·어휘 전체 복습</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_sci_2"><span class="txt"><span class="book">TEXTBOOK &amp; VOCABULARY (Monthly Test)</span>Into Reading 3.1 3편 지문(Soccer Shootout·Running Rivals·Brothers at Bat) + Workbook 문제·Background Knowledge</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w20_wed_sci_3"><span class="txt"><span class="book">WRITING &amp; GRAMMAR (Monthly Test)</span>A-2 Writing &amp; Grammar Workbook Grammar Lesson (pg. 112-113)</span></label>
+              </div>
+            </article>
+          </div>
+          <div class="va-mini-note">🎨 <strong>Vocab Art (Week 20 · 워크북 Week 19 복습용)</strong> 학습지도 공유 폴더에 있어요. 여유 있으면 그림 연습으로 풀어 보세요 — <a href="https://drive.google.com/drive/folders/1G5l4O1YivK_i5G09HyUhsYWk8ww0fS88" target="_blank" rel="noopener">공유 폴더 열기</a></div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">12/25 (금) 휴강 <span>크리스마스 · 신정 겨울방학 휴강 (12/25~1/1)</span></h2>
+          <div class="no-hw">🎄 크리스마스 휴강 기간이라 수업과 숙제가 없어요.</div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">매일 1쪽 · 개인 영어 공부 <span>My Next Grammar 2 Workbook (MI 숙제 외)</span></h2>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-tv">📘 My Next Grammar 2 Workbook</span>
+              <div class="meta">2nd Edition<br>매일 1쪽씩</div>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">12/21(월)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_mon"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/22(화)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_tue"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/23(수)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_wed"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/24(목)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_thu"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/25(금)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_fri"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/26(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_sat"><span>1쪽 완료</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/27(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="mng2_w20_sun"><span>1쪽 완료</span></label>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- WEEK 21 (1/6 수 · 1/8 금, 겨울방학 휴강 뒤 첫 수업) -->
+      <div class="week-panel" data-week="w21" hidden>
+        <section class="day-section">
+          <h2 class="day-title">1/6 (수) 제출 <span>Textbook &amp; Vocabulary · Science (Week 21)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                <div class="meta">14:30~16:05<br>Rachel</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_wed_tv_1"><span class="txt"><span class="book">INTO READING 3.1</span>READ: Judy Moody, Mood Martian (pg. 38-56)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_wed_tv_2"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>READ: Let's Explore More (pg. 140-141)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_wed_tv_3"><span class="txt"><span class="book">A(M/S)-2 Into Reading 3.1 Workbook</span>DO: Comprehension Questions (pg. 142-143)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_wed_tv_4"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>STUDY FOR TEST: Week 20</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_wed_tv_5"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>REWRITE: Week 21 - Example Sentences</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_wed_tv_6"><span class="txt"><span class="book">A-2 Vocabulary Workbook</span>DO: Week 21 - Vocabulary Questions</span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-sci">Science</span>
+                <div class="meta">16:10~16:55<br>Tyreik</div>
+              </div>
+              <div class="no-hw">🎉 Science Fair Day 1 · NO HOMEWORK</div>
+            </article>
+          </div>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">🎨 개별 자율 과제 · Vocab Art <span>Week 21 · 1/6 (수) 제출 · Vocabulary Workbook Week 20 복습</span></h2>
+          <article class="card va-card">
+            <div class="card-head">
+              <span class="subj-tag tag-art">A-2 · 개별 자율 과제</span>
+              <div class="meta">그림 + 단어 6개<br>1/6(수) 제출</div>
+            </div>
+            <div class="item-list">
+              <label class="check-item"><input type="checkbox" data-key="mi_w21_vocabart_print"><span class="txt"><span class="book">A-2 (Week 21) Vocab Art · 프린트</span>학습지 2쪽 프린트하기 (아래 안내의 공유 폴더 링크)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="mi_w21_vocabart_draw"><span class="txt"><span class="book">Vocab Art · 그림 + 단어 6개</span>영영 뜻 6개 읽고 단어 쓰고 그림 그리기 (워크북 Week 20 확인)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="mi_w21_vocabart_sign"><span class="txt"><span class="book">Vocab Art · 제출 전 확인</span>맨 아래 <b>Parent's Signature</b> 보호자 서명 받기</span></label>
+            </div>
+            <details class="va-guide">
+              <summary>
+                <span>📋 Vocab Art 안내 · Week 21 문제 6개 · 드라이브 링크</span>
+                <span class="va-arrow" aria-hidden="true">▸</span>
+              </summary>
+              <div class="va-body">
+                <div class="va-reward">
+                  <span class="va-chip">주 1 M·I 달러</span>
+                  <span class="va-chip">6주 누적 +5달러</span>
+                  <span class="va-chip">12주 누적 +10달러</span>
+                </div>
+                <p class="va-note">🎁 보상 규칙은 12/18 공지 확인 기준 · 1~2학년 전용 그림+단어 개별 자율 과제예요.<br>⏰ 매주 토요일 오전 10시에 새 주차 프린트물과 그림 예시를 채팅으로 올려 줘요.</p>
+                <p class="va-est">💡 <strong>추정 단어는 영영 뜻으로 짐작한 것</strong>이라, 실제 단어와 철자는 <strong>A-2 Vocabulary Workbook Week 20</strong>에서 꼭 확인해요!</p>
+                <ol class="va-qlist">
+                  <li><b>(verb) to keep something from danger</b><span>그림 예시: 방패·헬멧, 엄마가 우산을 씌워 주는 그림</span><em>≈ protect</em></li>
+                  <li><b>(verb) to show what something else is like or how it works</b><span>그림 예시: 실험이나 만들기를 시범 보이는 그림</span><em>≈ demonstrate</em></li>
+                  <li><b>(verb) to train someone or give someone knowledge of something</b><span>그림 예시: 칠판 앞에서 가르치는 그림</span><em>≈ educate</em></li>
+                  <li><b>(adj.) done at the set time</b><span>그림 예시: 정각 시계에 딱 맞춰 도착하는 그림</span><em>≈ punctual</em></li>
+                  <li><b>(adj.) easily annoyed by someone's mistakes or because one has to wait</b><span>그림 예시: 긴 줄에서 시계를 보며 조급해하는 그림</span><em>≈ impatient</em></li>
+                  <li><b>(verb) to move a ball by hitting it against the floor</b><span>그림 예시: 농구공을 바닥에 튕기며 이동하는 그림</span><em>≈ dribble</em></li>
+                </ol>
+                <div class="va-links">
+                  <a href="https://drive.google.com/drive/folders/1G5l4O1YivK_i5G09HyUhsYWk8ww0fS88" target="_blank" rel="noopener">📂 A-2 Vocab Art 공유 폴더 열기</a>
+                </div>
+              </div>
+            </details>
+          </article>
+        </section>
+
+        <section class="day-section">
+          <h2 class="day-title">1/8 (금) 제출 <span>Writing &amp; Grammar · Novel (Week 21)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                <div class="meta">14:30~16:05<br>Tyreik</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_fri_wg_1"><span class="txt"><span class="book">WRITING &amp; GRAMMAR PROMPT</span>Explain three features of a sport, like its rules, players, and equipment.</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_fri_wg_2"><span class="txt"><span class="book">A-2 Writing &amp; Grammar Workbook</span>REVIEW: Drafting Lesson (pg. 136-137)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_fri_wg_3"><span class="txt"><span class="book">A-2 Writing &amp; Grammar Workbook</span>DO: Grammar Lesson Exercises (pg. 134-135)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_fri_wg_4"><span class="txt"><span class="book">A-2 Writing &amp; Grammar Workbook</span>DO: Grammar Appendix 6A (pg. 178-179)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_fri_wg_5"><span class="txt"><span class="book">A-2 Writing Portfolio</span>COMPLETE: First Draft (pg. 96-99)</span></label>
+                <label class="check-item"><input type="checkbox" data-key="mi_w21_fri_wg_6"><span class="txt"><span class="book">준비물 · 공통</span>수업 미완료 과제 마무리 + Workbook·Portfolio 지참</span></label>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-nov">Novel</span>
+                <div class="meta">16:10~16:55<br>Paul</div>
+              </div>
+              <div class="no-hw">🎤 Speaking Project Day 1 · NO HOMEWORK</div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="week-panel" data-week="history" hidden></div>
+
+      <!-- 📄 Writing Portfolio: 선생님이 회수함 (주차와 무관하게 항상 표시, 진행률 계산 제외) -->
+      <div class="wp-line">
+        <label class="check-item"><input type="checkbox" data-key="mi_wp_copy_received"><span class="txt">📄 Writing Portfolio · 선생님이 회수함</span></label>
+      </div>
+
+      <!-- ══════════ 📋 선생님 코멘트 (Daily Report) ══════════ -->
+      <div class="dr-block">
+        <div class="dr-head">
+          <div class="dr-ic" aria-hidden="true">📋</div>
+          <div class="dr-text">
+            <h2>선생님 코멘트 (Daily Report)</h2>
+            <p class="dr-meta">12/23 ~ 10/23 · 총 36건 · 등급은 <b>참여도 / 숙제</b> 순서</p>
+          </div>
+        </div>
+
+        <div class="dr-list">
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/23<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>A-</b><i>/</i><b>A-</b></span><span class="dr-chip tag-sci">Science <b>A-</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student worked diligently and participated with good effort. Occasionally needed encouragement to speak up and share ideas.</p>
+                  <p class="dr-ko">성실하고 좋은 태도로 참여했어요. 가끔 손을 들고 생각을 이야기할 때 격려가 조금 필요했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student showed solid understanding of the reading and textbook material though short responses could be more detailed. Vocabulary practice was complete with minimal errors.</p>
+                  <p class="dr-ko">리딩과 교재 내용을 탄탄하게 이해하고 있었지만, 짧은 답안은 조금 더 자세하게 쓰면 좋겠어요. 어휘 연습은 실수가 거의 없이 깔끔하게 완료했어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student had to be reminded to remain quiet during testing.</p>
+                  <p class="dr-ko">시험 보는 동안 조용히 하도록 선생님이 한 번 다시 알려 주어야 했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student came prepared for testing.</p>
+                  <p class="dr-ko">시험 준비를 잘 해 왔어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/18<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated outstanding participation and understanding throughout class. Quickly grasped new grammar concepts and applied them with minimal errors.</p>
+                  <p class="dr-ko">수업 내내 뛰어난 참여도와 이해도를 보여주었어요. 새로운 문법 개념을 빠르게 익히고 적은 실수로 잘 적용했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student completed all writing assignments thoroughly and with care. Responses were clear, well organized, and demonstrated strong understanding.</p>
+                  <p class="dr-ko">모든 글쓰기 과제를 꼼꼼하고 정성스럽게 완성했어요. 답안이 명확하고 잘 정리되어 있으며 깊이 이해하고 있음을 보여주었어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Came prepared for the novel presentation and remained respectful while others presented!</p>
+                  <p class="dr-ko">소설 발표를 준비해 왔고, 다른 친구들이 발표할 때도 예의 바르게 잘 들었어요!</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The novel presentation was completed to a high standard.</p>
+                  <p class="dr-ko">소설 발표를 높은 완성도로 해냈어요.</p>
+                </div>
+                <details class="dr-remark">
+                  <summary>선생님 Remarks 원문</summary>
+                  <p class="dr-en">Yui gave a confident and humorous speech today that was very well written! She understood the assignment well and was more self-assured during this speech. One way she could improve is by making more eye contact!</p>
+                  <p class="dr-ko">유이가 오늘 자신감 있고 유머러스한 발표를 했는데 글이 정말 잘 쓰여 있었어요! 과제를 잘 이해했고 이번 발표에서는 한층 더 자신감 있어 보였어요. 한 가지 더 좋아질 수 있는 점은 눈을 더 자주 마주치는 거예요!</p>
+                </details>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/16<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>A-</b><i>/</i><b>A</b></span><span class="dr-chip tag-sci">Science <b>A-</b><i>/</i><b>No HW</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student worked diligently and participated with good effort. Occasionally needed encouragement to speak up and share ideas.</p>
+                  <p class="dr-ko">성실히 하고 좋은 태도로 참여했어요. 가끔 의견을 말할 때 격려가 필요했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated strong understanding of the textbook and reading through clear explanations. Vocabulary accuracy was consistently high.</p>
+                  <p class="dr-ko">명확한 설명을 통해 교재와 리딩 지문을 탄탄하게 이해하고 있음을 보여주었어요. 어휘 정확도도 꾸준히 높았습니다.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student showed enthusiasm for learning new science concepts and activities. Focus occasionally lapsed during lessons.</p>
+                  <p class="dr-ko">새로운 과학 개념과 활동을 배우는 데 열정을 보였어요. 수업 중 집중이 가끔 흐트러졌어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-none">No HW</span></div>
+                  <p class="dr-en">No homework was assigned.</p>
+                  <p class="dr-ko">숙제 없음.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/11<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student participated actively and maintained a focused, respectful academic presence. Demonstrated clear understanding of grammar concepts and writing tasks.</p>
+                  <p class="dr-ko">수업에 적극적으로 참여하고 집중력 있고 예의 바른 태도를 유지했어요. 문법 개념과 글쓰기 과제를 명확하게 이해하고 있음을 보여주었어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated excellent writing quality and attention to detail. Assignments reflected strong effort and clear application of lessons.</p>
+                  <p class="dr-ko">뛰어난 글쓰기 실력과 세심한 완성도를 보여주었어요. 과제에 성실한 노력과 수업 내용의 정확한 적용이 잘 담겨 있었어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Remained engaged while we discussed the end of the novel. Easily recalled story details and participated well!</p>
+                  <p class="dr-ko">소설의 결말을 함께 이야기하는 동안 끝까지 집중해서 참여했어요. 이야기의 세부 내용도 쉽게 기억해 내며 아주 잘 발표했어요!</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">All homework was completed to a high standard.</p>
+                  <p class="dr-ko">모든 숙제를 높은 완성도로 꼼꼼하게 해 왔어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/9<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-sci">Science <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated excellent participation with consistent focus and enthusiasm. Responses reflected strong understanding and clear effort.</p>
+                  <p class="dr-ko">수업 내내 꾸준한 집중력과 열정으로 훌륭하게 참여했어요. 질문에 대한 답에서도 깊은 이해와 성실한 노력이 잘 드러났어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated strong understanding of the textbook and reading through clear explanations. Vocabulary accuracy was consistently high.</p>
+                  <p class="dr-ko">명확한 설명을 통해 교재와 리딩 지문을 탄탄하게 이해하고 있음을 보여주었어요. 어휘 정확도도 꾸준히 높았습니다.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student showed outstanding engagement and knowledge of the topic. Demonstrated strong teamwork and responsible use of materials.</p>
+                  <p class="dr-ko">수업에 아주 적극적으로 참여하고 주제에 대한 이해도가 뛰어났어요. 팀워크도 좋았고 수업 교구도 책임감 있게 잘 다루었어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student showed excellent preparation through detailed annotations and thoughtful engagement with the text.</p>
+                  <p class="dr-ko">세세한 필기와 깊이 있는 본문 읽기로 아주 훌륭하게 예습해 왔어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/4<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-wg">W&amp;G <b>A-</b><i>/</i><b>A</b></span><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student struggled to focus and remain quiet during class.</p>
+                  <p class="dr-ko">수업 중 집중하고 조용히 유지하는 데 어려움이 있었어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student completed all of the homework. The writing homework needs to be done carefully while reviewing the Outline.</p>
+                  <p class="dr-ko">숙제는 모두 했어요. 글쓰기 숙제는 Outline(개요)을 다시 보면서 꼼꼼히 작성해야 해요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Remained focused during the novel review! Participated well and demonstrated a strong understanding of the story's characters.</p>
+                  <p class="dr-ko">소설 복습 시간에 집중을 잘 유지했어요! 참여도 좋았고 등장인물을 잘 이해하고 있었어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">All homework was completed with great effort. The written answer was well-developed.</p>
+                  <p class="dr-ko">숙제를 모두 성실히 했어요. 서술형 답안도 잘 작성했어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day" open>
+            <summary>
+              <span class="dr-date">12/2<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>A</b><i>/</i><b>A-</b></span><span class="dr-chip tag-sci">Science <b>A</b><i>/</i><b>No HW</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student remained actively engaged throughout class and contributed thoughtfully. Demonstrated thorough understanding of the text and vocabulary.</p>
+                  <p class="dr-ko">수업 내내 적극적으로 참여하고 생각을 잘 나눴어요. 본문과 어휘를 충실히 이해했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student showed solid understanding of the reading and textbook material. Short responses contanined minor accuracy issues and some details. Vocabulary practice was completed accurately.</p>
+                  <p class="dr-ko">읽기·교재 내용을 탄탄하게 이해했어요. 단답형 답안에 사소한 정확성 문제와 세부 내용이 일부 빠졌어요. 어휘 연습은 정확히 마쳤어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student showed outstanding engagement and knowledge of the topic. Demonstrated strong teamwork and responsible use of materials.</p>
+                  <p class="dr-ko">주제에 대한 이해와 참여가 뛰어났어요. 협동심이 좋고 준비물도 책임감 있게 사용했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-none">No HW</span></div>
+                  <p class="dr-en">No homework was assigned.</p>
+                  <p class="dr-ko">숙제 없음.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/27<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A-</b></span><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>B-</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Participated well during our discussion of the new novel. Easily recalled details from the story and remained engaged.</p>
+                  <p class="dr-ko">새 소설 토론에 잘 참여했어요. 이야기 세부 내용을 쉽게 기억해 냈고 집중도 좋았어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">Homework was completed to a high standard, but make sure to restate the question in written answers!</p>
+                  <p class="dr-ko">숙제를 높은 수준으로 해왔어요. 다만 서술형 답안에서는 질문을 다시 한 번 써 주세요!</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student contributed thoughtful ideas and engaged consistently in discussions. Applied grammar concepts accurately and worked creatively on writing tasks.</p>
+                  <p class="dr-ko">사려 깊은 의견을 내고 토론에 꾸준히 참여했어요. 문법 개념을 정확히 적용하고 글쓰기 과제도 창의적으로 했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-b">B-</span></div>
+                  <p class="dr-en">The student did not bring their Brainstorm &amp; Outline worksheet, but they completed it in class and received feedback on it.</p>
+                  <p class="dr-ko">Brainstorm &amp; Outline 워크시트를 가져오지 않았어요. 수업 시간에 작성해 피드백은 받았어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/25<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-sci">Science <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student made frequent, meaningful contributions to class discussions. Engagement supported a positive and productive learning environment.</p>
+                  <p class="dr-ko">수업 토론에 자주, 의미 있게 기여했어요. 적극적인 참여로 긍정적이고 생산적인 수업 분위기에 도움이 됐어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated strong understanding of the textbook and reading through clear explanations. Vocabulary accuracy was consistently high.</p>
+                  <p class="dr-ko">교재와 본문을 명확하게 설명하며 잘 이해하고 있음을 보여줬어요. 어휘 정확도도 꾸준히 높았어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student maintained good behavior during testing.</p>
+                  <p class="dr-ko">시험 중에도 좋은 태도를 유지했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student came prepared for testing.</p>
+                  <p class="dr-ko">시험 준비를 잘 해 왔어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/20<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Gave a great presentation and remained quiet and focused while others presented.</p>
+                  <p class="dr-ko">발표를 훌륭히 해냈고, 다른 친구가 발표할 때도 조용히 집중했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Came prepared with the review activity completed!</p>
+                  <p class="dr-ko">복습 활동까지 마쳐서 준비가 잘 되어 있었어요!</p>
+                </div>
+                <details class="dr-remark">
+                  <summary>선생님 Remarks 원문</summary>
+                  <p class="dr-en">Yui gave a fantastic first novel presentation! Her writing, confidence, and storytelling abilities were especially strong. Two areas for improvement are her eye contact and memorization.</p>
+                  <p class="dr-ko">유이가 첫 소설 발표를 정말 멋지게 해냈어요! 글쓰기, 자신감, 스토리텔링 능력이 특히 뛰어났어요. 개선할 점 두 가지는 아이 콘택트(눈 맞춤)와 암기예요.</p>
+                </details>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student participated actively and maintained a focused, respectful academic presence. Demonstrated clear understanding of grammar concepts and writing tasks.</p>
+                  <p class="dr-ko">적극적으로 참여하며 집중하고 존중하는 태도를 유지했어요. 문법 개념과 글쓰기 과제를 명확히 이해했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student completed all writing and grammar homework and applied class lessons effectively. Effort and preparation were strong.</p>
+                  <p class="dr-ko">글쓰기·문법 숙제를 모두 했고 수업 내용을 잘 적용했어요. 노력과 준비가 훌륭했어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/18<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>-</b><i>/</i><b>-</b></span><span class="dr-chip tag-sci">Science <b>-</b><i>/</i><b>-</b></span></span>
+              <span class="dr-ab">결석</span><span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <p class="dr-ko">이 날은 결석(absent)으로 등급·코멘트가 없어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <p class="dr-ko">이 날은 결석(absent)으로 등급·코멘트가 없어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/13<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Showed a strong understanding of the story and participated well while we discussed the end of the story!</p>
+                  <p class="dr-ko">이야기를 잘 이해하고 있었고, 결말을 함께 이야기할 때 참여도 좋았어요!</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">All homework was completed with great effort.</p>
+                  <p class="dr-ko">숙제를 모두 성실히 했어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student contributed thoughtful ideas and engaged consistently in discussions. Applied grammar concepts accurately and worked creatively on writing tasks.</p>
+                  <p class="dr-ko">사려 깊은 의견을 내고 토론에 꾸준히 참여했어요. 문법 개념을 정확히 적용하고 글쓰기 과제도 창의적으로 했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student completed all of the writing and grammar homework. The sample essay on page 91 of the writing and grammar workbook should be reviewed when completing the final draft.</p>
+                  <p class="dr-ko">글쓰기·문법 숙제를 모두 했어요. 최종 원고를 쓸 때 교재 91쪽 예시 에세이를 참고하면 좋아요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/11<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-sci">Science <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-tv">T&amp;V <b>A-</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student contributed meaningfully to class discussions and worked collaboratively during investigations. Participation supported a productive learning environment.</p>
+                  <p class="dr-ko">수업 토론에 의미 있게 기여하고 탐구 활동에서 협력적으로 참여했어요. 적극적인 참여로 생산적인 수업 분위기에 도움이 됐어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student clearly explained the reading material and made accurate connections between ideas.</p>
+                  <p class="dr-ko">읽기 자료를 명확히 설명하고 개념들을 정확하게 연결했어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a-minus">A-</span></div>
+                  <p class="dr-en">The student worked diligently and participated with good effort. Occasionally needed encouragement to speak up and share ideas. Had to borrow writing tools from classmates.</p>
+                  <p class="dr-ko">성실히 하고 좋은 태도로 참여했어요. 가끔 의견을 말할 때 격려가 필요했고, 필기 도구를 친구에게 빌려야 했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student showed exceptional preparation and attention to detail in both written responses and vocabulary work.</p>
+                  <p class="dr-ko">서술형 답안과 어휘 과제 모두 준비가 철저하고 세심했어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/6<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>A</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Remained engaged while we discussed the story and reviewed the homework. Showed a strong understanding of the novel and participated well!</p>
+                  <p class="dr-ko">이야기와 숙제를 함께 복습하는 동안 집중을 잘 유지했어요. 소설을 잘 이해하고 있고 참여도 좋았어요!</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">All homework was completed with great effort. Make sure the written answers include details from the story.</p>
+                  <p class="dr-ko">숙제를 모두 성실히 했어요. 서술형 답안에는 이야기 속 세부 내용을 꼭 넣어 주세요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated outstanding participation and understanding throughout class. Quickly grasped new grammar concepts and applied them with minimal errors.</p>
+                  <p class="dr-ko">수업 내내 참여와 이해도가 뛰어났어요. 새로운 문법 개념을 빠르게 익히고 거의 오류 없이 적용했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student completed the writing homework.</p>
+                  <p class="dr-ko">글쓰기 숙제를 완료했어요.</p>
+                </div>
+                <details class="dr-remark">
+                  <summary>선생님 Remarks 원문</summary>
+                  <p class="dr-en">For assistance with writing the first draft of their essay, I'd advise the student to refer to page 91 of the Writing and Grammar workbook for a sample essay.</p>
+                  <p class="dr-ko">에세이 초안을 쓸 때는 Writing and Grammar 교재 91쪽의 예시 에세이를 참고하라고 권했습니다.</p>
+                </details>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">11/4<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-tv">T&amp;V <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-sci">Science <b>A</b><i>/</i><b>No HW</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated excellent participation with consistent focus and enthusiasm. Responses reflected strong understanding and clear effort.</p>
+                  <p class="dr-ko">꾸준한 집중과 열의로 참여가 훌륭했어요. 답변에서 이해도와 노력이 잘 드러났어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student showed exceptional preparation and attention to detail in both written responses and vocabulary work.</p>
+                  <p class="dr-ko">서술형 답안과 어휘 과제 모두 준비가 철저하고 세심했어요.</p>
+                </div>
+                <details class="dr-remark">
+                  <summary>선생님 Remarks 원문</summary>
+                  <p class="dr-en">Hello, my name is Rachel McCann and I will be your student’s teacher for the semester. I am originally from Oregon, USA, but I am very excited to be here. I look forward to meeting and getting to know your child throughout the semester. I will work hard to ensure they learn and grow their English skills!</p>
+                  <p class="dr-ko">안녕하세요, 레이첼 맥캔입니다. 이번 학기 담당 선생님이에요. 미국 오리건주 출신인데 이곳에서 가르치게 되어 정말 기쁩니다. 학기 동안 아이를 만나 알아가기를 기대하고, 영어 실력을 키워 줄 수 있도록 열심히 하겠습니다!</p>
+                </details>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student demonstrated excellent understanding of science vocabulary and concepts. Participated effectively in discussions and practical activities.</p>
+                  <p class="dr-ko">과학 어휘와 개념을 잘 이해했어요. 토론과 실험 활동에 효과적으로 참여했어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-none">No HW</span></div>
+                  <p class="dr-en">No homework was assigned.</p>
+                  <p class="dr-ko">숙제 없음.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">10/30<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-nov">Novel <b>A</b><i>/</i><b>A</b></span><span class="dr-chip tag-wg">W&amp;G <b>A</b><i>/</i><b>No HW</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">Was engaged throughout our discussion of the novel and participated well. Demonstrated a strong understanding of the story's events and characters.</p>
+                  <p class="dr-ko">소설 토론 내내 집중하며 잘 참여했어요. 이야기의 사건과 등장인물을 잘 이해하고 있었어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">All homework was completed with great effort!</p>
+                  <p class="dr-ko">숙제를 모두 성실히 했어요!</p>
+                </div>
+                <details class="dr-remark">
+                  <summary>선생님 Remarks 원문</summary>
+                  <p class="dr-en">Hello and welcome to Mi! My name is Paul, and I am excited to be one of Yui's English teachers! It was a great first day in class. I aim to create a classroom that is supportive and productive, and I work hard to ensure my students thrive at MI. Apart from teaching, I like to bake, study architecture, and hike. Do not hesitate to reach out with any questions!</p>
+                  <p class="dr-ko">안녕하세요, MI에 오신 것을 환영합니다! 저는 폴이고 유이의 영어 선생님 중 한 명이 되어 기쁩니다. 서로를 지지하고 생산적인 수업을 만들기 위해 열심히 하겠습니다. 가르치는 일 외에는 베이킹, 건축 공부, 하이킹을 좋아해요. 궁금한 점은 언제든 알려 주세요!</p>
+                </details>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">참여도 · 태도</span><span class="dr-grade g-a">A</span></div>
+                  <p class="dr-en">The student participated frequently throughout class and demonstrated a positive attitude.</p>
+                  <p class="dr-ko">수업 중 자주 참여했고 긍정적인 태도를 보였어요.</p>
+                </div>
+                <div class="dr-area">
+                  <div class="dr-area-head"><span class="dr-glabel">숙제 수행</span><span class="dr-grade g-none">No HW</span></div>
+                  <p class="dr-en">No homework was assigned.</p>
+                  <p class="dr-ko">숙제 없음.</p>
+                </div>
+                <details class="dr-remark">
+                  <summary>선생님 Remarks 원문</summary>
+                  <p class="dr-en">Hello, my name is Tyreik James, and I am the Headteacher at MI and will be one of your child's teachers. I am originally from South Carolina, United States, and this will be my 6th year teaching. I am excited to help your child grow as an English learner. I do want to inform you that I have a severe peanut allergy and cannot have any foods that contain peanuts in the classroom to avoid having an allergic reaction. Thanks for understanding.</p>
+                  <p class="dr-ko">안녕하세요, MI의 원장이자 담당 선생님이 될 타이릭 제임스입니다. 미국 사우스캐롤라이나 출신이고 올해로 교직 6년 차예요. 다만 저는 심한 땅콩 알레르기가 있어서, 알레르기 반응을 피하기 위해 교실에 땅콩이 들어간 음식을 가져올 수 없습니다. 이해해 주셔서 감사합니다.</p>
+                </details>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">10/28<em>수</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-sci">Science <b>-</b><i>/</i><b>-</b></span><span class="dr-chip tag-tv">T&amp;V <b>-</b><i>/</i><b>-</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-sci">Science</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <p class="dr-ko">등급·코멘트가 입력되지 않았어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-tv">Textbook &amp; Vocabulary</span>
+                  <span class="dr-who">Rachel</span>
+                </div>
+                <div class="dr-area">
+                  <p class="dr-ko">등급·코멘트가 입력되지 않았어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+          <details class="dr-day">
+            <summary>
+              <span class="dr-date">10/23<em>금</em></span>
+              <span class="dr-chips"><span class="dr-chip tag-nov">Novel <b>-</b><i>/</i><b>-</b></span><span class="dr-chip tag-wg">W&amp;G <b>-</b><i>/</i><b>-</b></span></span>
+              <span class="dr-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="dr-body">
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-nov">Novel</span>
+                  <span class="dr-who">Paul</span>
+                </div>
+                <div class="dr-area">
+                  <p class="dr-ko">등급·코멘트가 입력되지 않았어요.</p>
+                </div>
+              </article>
+              <article class="dr-card">
+                <div class="dr-card-head">
+                  <span class="subj-tag tag-wg">Writing &amp; Grammar</span>
+                  <span class="dr-who">Tyreik</span>
+                </div>
+                <div class="dr-area">
+                  <p class="dr-ko">등급·코멘트가 입력되지 않았어요.</p>
+                </div>
+              </article>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 📚 국어 · 소크라테스 ══════════ -->
+    <section class="subject" data-subject="ko">
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📚</div>
+        <div class="sec-text">
+          <h2>국어 · 소크라테스</h2>
+          <p class="sec-meta">26 초등B-1 · 금 17:30</p>
+        </div>
+        <span class="sec-count">0 / 0</span>
+      </div>
+
+      <div class="holiday-bar">
+        <span class="hb-ic" aria-hidden="true">🎄</span>
+        <span class="hb-txt"><strong>무소와 문장 연말연시 수업 안내:</strong> 12/25(금) 크리스마스 <b>정상 수업</b> · 2027.1/1(금) 신정 <b>휴강</b><small>12/25는 평소 시간표대로 17:30 등원 · 1/1은 새해 첫날 하루 쉬어요</small></span>
+      </div>
+
+      <!-- 📝 무소와 문장 3분기 진단평가 요약 칩 (누적 기록 바로가기) -->
+      <button type="button" class="report-chip" data-goto-report="ko-history"><span>📝 3분기 진단평가 <b>87.0점</b> (백분위 45.5%)</span><span class="rc-arrow">누적 기록 →</span></button>
+
+      <!-- WEEK 18 -->
+      <div class="week-panel" data-week="w18">
+        <section class="day-section">
+          <h2 class="day-title">12/11 (금) 17:30 제출 <span>소크라테스 4-1 (학원친구)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-soc">[소크라테스 4-1] 12월 1주</span>
+                <div class="meta">금 17:30<br>26 초등B-1</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="soc_261211_1"><span class="txt"><span class="book">글쓰기 13쪽</span>‘손’에 관한 시 창작하고, 어울리는 그림 그리기</span></label>
+                <label class="check-item"><input type="checkbox" data-key="soc_261211_2"><span class="txt"><span class="book">교재 15쪽</span>『아빠의 일기장』 읽고 질문 만들기</span></label>
+                <label class="check-item read-item"><input type="checkbox" data-key="soc_261211_read_sat"><span class="txt"><span class="book">📖 토요일 (12/12)</span>책 반권 읽기</span></label>
+                <label class="check-item read-item"><input type="checkbox" data-key="soc_261211_read_sun"><span class="txt"><span class="book">📖 일요일 (12/13)</span>책 반권 읽기</span></label>
+                <label class="check-item"><input type="checkbox" data-key="soc_261211_3"><span class="txt"><span class="book">메타 어휘IV</span>13쪽, 25~26쪽 풀기</span></label>
+              </div>
+              <div class="note-box">📌 학원친구 앱 과제 · 제출기한 2026.12.11(금)</div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- WEEK 19 -->
+      <div class="week-panel" data-week="w19" hidden>
+        <section class="day-section">
+          <h2 class="day-title">12/18 (금) 17:30 제출 <span>소크라테스 4-1 (학원친구)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-soc">[소크라테스 4-1] 12월 2주</span>
+                <div class="meta">금 17:30<br>26 초등B-1</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="soc_261218_1"><span class="txt"><span class="book">글쓰기 25쪽</span>경험을 토대로 메모한 글감 중 하나를 골라 일기 작성하기</span></label>
+                <label class="check-item"><input type="checkbox" data-key="soc_261218_2"><span class="txt"><span class="book">교재 27쪽</span>『이사벨의 방』 읽고 질문 만들기</span></label>
+                <label class="check-item read-item"><input type="checkbox" data-key="soc_261218_read_sat"><span class="txt"><span class="book">📖 토요일 (12/19)</span>책 반권 읽기</span></label>
+                <label class="check-item read-item"><input type="checkbox" data-key="soc_261218_read_sun"><span class="txt"><span class="book">📖 일요일 (12/20)</span>책 반권 읽기</span></label>
+                <label class="check-item"><input type="checkbox" data-key="soc_261218_3"><span class="txt"><span class="book">메타 어휘IV</span>14쪽, 27~28쪽 풀기</span></label>
+              </div>
+              <div class="note-box">📌 학원친구 앱 과제 · 제출기한 2026.12.18(금)</div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- WEEK 20 -->
+      <div class="week-panel" data-week="w20" hidden>
+        <section class="day-section">
+          <h2 class="day-title">12/25 (금) 17:30 제출 <span>소크라테스 4-1 (학원친구)</span></h2>
+          <div class="cards-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="subj-tag tag-soc">[소크라테스 4-1] 12월 3주</span>
+                <div class="meta">금 17:30<br>26 초등B-1</div>
+              </div>
+              <div class="item-list">
+                <label class="check-item"><input type="checkbox" data-key="soc_261225_1"><span class="txt"><span class="book">글쓰기 36쪽</span>내년 생일에 하고 싶은 일을 떠올리며 편지 작성하기</span></label>
+                <label class="check-item"><input type="checkbox" data-key="soc_261225_2"><span class="txt"><span class="book">교재 38쪽</span>『언제나 칭찬』 읽고 질문 만들기</span></label>
+                <label class="check-item read-item"><input type="checkbox" data-key="soc_261225_read_sat"><span class="txt"><span class="book">📖 토요일 (12/26)</span>책 반권 읽기</span></label>
+                <label class="check-item read-item"><input type="checkbox" data-key="soc_261225_read_sun"><span class="txt"><span class="book">📖 일요일 (12/27)</span>책 반권 읽기</span></label>
+                <label class="check-item"><input type="checkbox" data-key="soc_261225_3"><span class="txt"><span class="book">메타 어휘IV</span>15쪽, 29~30쪽 풀기</span></label>
+              </div>
+              <div class="note-box">📌 학원친구 앱 과제 · 제출기한 2026.12.25(금)</div>
+              <div class="note-box" style="background:var(--sci-bg);color:var(--sci)">🎄 <strong>12/25(금) 크리스마스 정상 수업</strong> — 평소 시간표대로 17:30 등원</div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- WEEK 21 -->
+      <div class="week-panel" data-week="w21" hidden>
+        <div class="note-box" style="background:var(--pink-soft);color:var(--pink-deep)">🎌 <strong>2027.1/1(금) 신정 휴강</strong> — 무소와 문장 새해 첫날 하루 쉬어요 (소크라테스 수업 없음)</div>
+        <div class="no-hw">⏳ 그다음 주 국어 숙제는 아직 안내되지 않았어요</div>
+      </div>
+
+      <!-- 📝 무소와 문장 3분기 진단평가 (2026) · 누적 기록 탭 전용 -->
+      <div class="week-panel report-panel" data-week="history" hidden>
+        <details class="fold-card report-fold">
+          <summary>
+            <div class="fc-title">📝 무소와 문장 2026 3분기 진단평가 (소크라테스)</div>
+            <div class="fc-chips">
+              <span class="fc-chip soc">종합 87.0점</span>
+              <span class="fc-chip soc">백분위 45.5%</span>
+              <span class="fc-chip accent">25 / 30 문항</span>
+            </div>
+          </summary>
+          <div class="report-wrap">
+            <div class="rc-head">
+              <div class="rc-title">2026_소크라테스 3분기 진단평가</div>
+              <div class="rc-org">문해력 연구소 · 무소와 문장</div>
+            </div>
+            <div class="rc-meta-grid">
+              <div class="rc-meta-item"><span>학생</span><b>유이 · 1학년</b></div>
+              <div class="rc-meta-item"><span>소속 학급</span><b>26 초등B-1 금 17:30</b></div>
+              <div class="rc-meta-item"><span>평가 과목</span><b>2026_소크라테스 3분기</b></div>
+              <div class="rc-meta-item"><span>담당 교사</span><b>담당 선생님</b></div>
+            </div>
+            <div class="rc-scores">
+              <div class="rc-score main"><span>종합 점수</span><b>87.0점</b><small>평균 86.3점 · +0.7점</small></div>
+              <div class="rc-score"><span>백분위</span><b>45.5%</b><small>낮을수록 상위권</small></div>
+              <div class="rc-score"><span>정답</span><b>25 / 30</b><small>정답률 83.3% · 오답 5문항</small></div>
+            </div>
+            <div class="rc-bench">※ 백분위: 숫자가 낮을수록 상위권 · 비교 기준: 상위 30.0% 평균 95.3점 · 상위 10.0% 평균 99.0점</div>
+            <div class="rc-table">
+              <div class="rc-tr th"><span>평가 영역</span><span class="num">득점/배점</span><span class="num">전체평균</span><span class="num">성취율</span><span class="num">진단</span></div>
+              <div class="rc-tr td"><span>선택형 (객관식)</span><span class="num"><b>65</b>/74</span><span class="num">65.3</span><span class="num">87.8%</span><span class="num"><em class="rc-tag good">우수</em></span></div>
+              <div class="rc-tr td"><span>서술형 (단답/서술)</span><span class="num"><b>22</b>/26</span><span class="num">21.2</span><span class="num">84.6%</span><span class="num"><em class="rc-tag good">우수</em></span></div>
+              <div class="rc-tr td"><span>사실 문해력 (43%)</span><span class="num"><b>39</b>/43</span><span class="num">37.7</span><span class="num">90.7%</span><span class="num"><em class="rc-tag top">최상위</em></span></div>
+              <div class="rc-tr td"><span>추론 문해력 (31%)</span><span class="num"><b>25</b>/31</span><span class="num">27.9</span><span class="num">80.6%</span><span class="num"><em class="rc-tag good">우수</em></span></div>
+              <div class="rc-tr td"><span>어휘력 (9%)</span><span class="num"><b>9</b>/9</span><span class="num">8.4</span><span class="num">100.0%</span><span class="num"><em class="rc-tag top">최상위</em></span></div>
+              <div class="rc-tr td"><span>맞춤법·문법 (12%)</span><span class="num"><b>9</b>/12</span><span class="num">8.7</span><span class="num">75.0%</span><span class="num"><em class="rc-tag mid">보통</em></span></div>
+              <div class="rc-tr td"><span>표준발음법 (5%)</span><span class="num"><b>5</b>/5</span><span class="num">3.8</span><span class="num">100.0%</span><span class="num"><em class="rc-tag top">최상위</em></span></div>
+            </div>
+            <div class="rc-notes">
+              <div class="rc-note good"><b>✅ 강점 (평균 이상)</b>어휘력 100% (최상위) · 표준발음법 100% (최상위) · 사실 문해력 90.7% (최상위) · 서술형 84.6% · 맞춤법·문법 75.0% (평균 72.3%↑)</div>
+              <div class="rc-note todo"><b>🎯 보완 포인트</b>추론 문해력 (80.6% vs 평균 89.8%) · 맞춤법은 띄어쓰기 오답</div>
+            </div>
+            <div class="rc-comment">
+              <div class="rc-comment-title">👩‍🏫 담임 총평 &amp; 4분기 계획</div>
+              <p>유이 학생은 이번 평가에서 종합 87.0점(전체 평균 대비 +0.7점)을 기록하며, 탄탄한 독해 기본기를 보여주었습니다. 수업 중 태도가 매우 바르며, 발표와 쓰기에도 적극적입니다. 이는 저학년으로서 큰 강점입니다. 앞으로는 본인이 가진 어휘력과 사실 문해 능력을 바탕으로 추론 문해력을 더욱 향상시킬 수 있도록 지도하겠습니다. 맞춤법은 띄어쓰기 문제였기 때문에, 헷갈리는 표현은 수업 시간에 반복 학습하겠습니다.</p>
+              <p>4분기에는 동시부터 시작하여 일기 쓰기, 편지 쓰기, 설명문 쓰기까지 다양한 장르의 책을 읽고, 여러 유형의 글쓰기를 익힙니다. 형식이 다른 글을 읽고 쓰며, 글의 유형에 따라 사용되는 어휘가 다름을 이해하고, 실제 문해 활동을 통해 습득된 어휘를 확장해갑니다.</p>
+            </div>
+            <div class="rc-footnote">2026학년도 3분기 정기 진단평가 · 문해력 연구소 무소와 문장</div>
+          </div>
+        </details>
+      </div>
+
+      <div class="week-panel" data-week="history" hidden></div>
+    </section>
+
+    <!-- ══════════ 📐 수학 · 필즈 ══════════ -->
+    <section class="subject" data-subject="math">
+      <div class="sec-head">
+        <div class="sec-ic" aria-hidden="true">📐</div>
+        <div class="sec-text">
+          <h2>수학 · 필즈</h2>
+          <p class="sec-meta">더클래식 · 매주 월 17:00~20:00 제출</p>
+        </div>
+        <span class="sec-count">0 / 0</span>
+      </div>
+
+      <!-- 🎁 1월 겨울방학 무료 특강 예정 안내 -->
+      <article class="card" style="border:1.5px solid var(--pink);margin-bottom:14px;">
+        <div class="card-head">
+          <span class="subj-tag tag-math">🎁 1월 겨울방학 무료 특강</span>
+          <div class="meta">'연속수의 합'<br>12/21(월) 안내</div>
+        </div>
+        <p style="font-size:0.84rem;line-height:1.55;margin:0 0 8px">아이들이 <strong>'연속수의 합'</strong>에 대한 개념을 더욱 정확하게 이해하고 문제 해결 능력을 높일 수 있도록, <strong>1월 겨울방학 기간에 무료 특강</strong>을 진행할 예정이에요.</p>
+        <div class="note-box" style="margin-top:0;background:var(--pink-soft);color:var(--pink-deep)">📅 특강의 정확한 일정과 세부 내용은 <strong>12월 마지막 주</strong>에 다시 안내 예정 — 안내가 오면 여기에 바로 반영할게요!</div>
+      </article>
+
+      <!-- 📐 2027년 1월 필즈 학사일정 안내 -->
+      <article class="card" style="border:1.5px solid var(--sci);margin-bottom:14px;">
+        <div class="card-head">
+          <span class="subj-tag tag-math">📐 2027년 1월 필즈 학사일정</span>
+          <div class="meta">센터 안내문<br>겨울방학 안내</div>
+        </div>
+        <div class="phil-cal">
+          <div class="phil-row">
+            <div class="pd">1/1<span>금</span></div>
+            <div class="pbody"><b>신정 공휴일 정상수업</b><span>1월 1주(12/28~1/1) 수업 · 공휴일에도 그대로 진행</span></div>
+            <span class="phil-badge on">수업</span>
+          </div>
+          <div class="phil-row closed">
+            <div class="pd">1/4~1/8<span>월~금</span></div>
+            <div class="pbody"><b>겨울방학 휴원</b><span>전체 휴원 — 1/4(월)은 필즈 수업 없음</span></div>
+            <span class="phil-badge closed">휴원</span>
+          </div>
+          <div class="phil-row">
+            <div class="pd">1/11~1/15<span>1월 2주</span></div>
+            <div class="pbody"><b>수업 재개</b><span>월요일 수업 정상</span></div>
+            <span class="phil-badge on">수업</span>
+          </div>
+          <div class="phil-row enroll">
+            <div class="pd">1/18~1/22<span>1월 3주</span></div>
+            <div class="pbody"><b>재등록 및 입학테스트 기간</b><span>2월 수강 재등록 · 수업은 그대로 진행</span></div>
+            <span class="phil-badge enroll">재등록</span>
+          </div>
+          <div class="phil-row">
+            <div class="pd">1/25~1/29<span>1월 4주</span></div>
+            <div class="pbody"><b>정상수업</b><span>2월 일정은 재등록으로 이어짐</span></div>
+            <span class="phil-badge on">수업</span>
+          </div>
+        </div>
+        <div class="phil-note">📌 1/4(월)이 휴원이라 <b>12/28~1/3 주간 과제 제출일</b>은 학원 안내를 한 번 더 확인해야 해요(1/11(월) 제출로 볼 수 있음).</div>
+      </article>
+
+      <!-- WEEK 18 -->
+      <div class="week-panel" data-week="w18">
+        <section class="day-section">
+          <h2 class="day-title">12/14 (월) 17:00~20:00 제출 <span>필즈수학 더클래식 (12/7~12/13)</span></h2>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-math">📐 필즈수학 더클래식</span>
+              <div class="meta">매주 월 17:00~20:00<br>더클셈·문해길 매일 1장</div>
+            </div>
+            <div class="item-list" style="margin-bottom:10px">
+              <label class="check-item"><input type="checkbox" data-key="math_w18_classic_1"><span class="txt"><span class="book">더클래식 1/2</span>[1과정 7권] 연습문제 p.115~117 (앞부분 풀기)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="math_w18_classic_2"><span class="txt"><span class="book">더클래식 2/2</span>[1과정 7권] 연습문제 p.115~117 (마무리 풀기)</span></label>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">12/7(월)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_mon_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_mon_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/8(화)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_tue_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_tue_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/9(수)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_wed_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_wed_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/10(목)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_thu_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_thu_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/11(금)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_fri_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_fri_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/12(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_sat_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_sat_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/13(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_sun_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w18_sun_m"><span>문해길</span></label>
+              </div>
+            </div>
+            <div class="note-box">📌 매주 월요일 17:00~20:00 · 일요일 포함 매일 1장씩!</div>
+          </article>
+
+          <article class="card" style="margin-top:10px">
+            <div class="card-head">
+              <span class="subj-tag tag-math">🎬 12/7 수업 진도 · [1과정 7권]</span>
+              <div class="meta">다음 주 도전·리뷰 문제 정리</div>
+            </div>
+            <p style="font-size:0.84rem;line-height:1.55;margin:0 0 8px"><strong>벤 다이어그램</strong> — 수직선으로 전체·부분 관계와 구간 거리 익히기, 조건 포함 관계 파악, 수형도 활용 문제</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <a href="https://youtu.be/eYlQQcHQM68" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.78rem;font-weight:700;text-decoration:none">▶ 벤 다이어그램 복습</a>
+              <a href="https://youtu.be/8jhojN5hcIo" style="display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.78rem;font-weight:700;text-decoration:none">▶ 도전문제 복습</a>
+            </div>
+            <div class="note-box">💬 과제 후 양식: <code>유이/요일/숙제 완료/질문없음</code> (또는 질문 페이지·번호)</div>
+          </article>
+
+          <article class="card" style="margin-top:10px">
+            <div class="card-head">
+              <span class="subj-tag tag-math">📖 엄마랑 함께 보는 영상 풀이 설명</span>
+              <div class="meta">데이지 비서 정리 · 눌러서 펼치기</div>
+            </div>
+            <details style="margin-bottom:8px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-soft,#faf8f5)">
+              <summary style="font-size:0.86rem;font-weight:700;cursor:pointer">1️⃣ 벤 다이어그램 (교재 99~105쪽)</summary>
+              <div style="font-size:0.81rem;line-height:1.6;margin-top:8px">
+                <p style="margin:0 0 6px"><strong>💡 유이에게 이렇게 설명해요</strong><br>
+                • <b>수직선 겹침</b>: 긴 막대 두 개를 포개면 가운데가 겹쳐 전체 길이가 줄어요. 그냥 더하면 겹친 부분이 두 번 들어가니 한 번 빼 줘요.<br>
+                • <b>동그라미 두 개</b>: 겹쳐 그리면 <b>① 왼쪽만(○) · ② 둘 다(△) · ③ 오른쪽만(□) · ④ 둘 다 아닌 바깥(♡)</b> 4칸으로 나뉘어요.<br>
+                • <b>쉬운 계산</b>: 전체에서 한쪽 동그라미를 통째로 빼면 반대쪽 '~만' 칸이 바로 나와요!</p>
+                <p style="margin:6px 0 0"><strong>📌 문제별 풀이 흐름</strong><br>
+                • <b>99쪽</b>: 17 - 13 = 4 → 9 - 4 = <b>5</b> (또는 13 + 9 - 17 = 5)<br>
+                • <b>100쪽</b>: 29 - 23 = 6 → 18 - 6 = <b>12</b> (또는 18 + 23 - 29 = 12)<br>
+                • <b>101쪽</b>: ① 13-8=5, 9-5=<b>4</b> / ② 16-9+21=<b>28</b> / ③ 29-18+33=<b>44</b><br>
+                • <b>102쪽</b>: 활동2 17-13=4, 9-4=<b>5명</b> / 활동3 16-11=5, 9-5=<b>4명</b><br>
+                • <b>103쪽</b>: 활동4 10+5+6=<b>21명</b> / 활동5 8+7+10=<b>25명</b><br>
+                • <b>104쪽 대표1</b>: 바깥 빼기(50-4=46) → 영어만(46-32=14) → 둘 다(25-14=<b>11명</b>)<br>
+                • <b>105쪽 확인1</b>: 귤만 11 + 둘다 7 + 포도만 5 = 23 → 바깥 35-23 = <b>12명</b><br>
+                • <b>105쪽 확인2</b>: 하나라도(40-5=35) → 물고기만(35-28=7) → 둘다(19-7=12) → 곤충만(28-12=16) → 한 가지만(16+7=<b>23명</b>)</p>
+              </div>
+            </details>
+            <details style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface-soft,#faf8f5)">
+              <summary style="font-size:0.86rem;font-weight:700;cursor:pointer">2️⃣ 도전문제 1~4번 (교재 106쪽~)</summary>
+              <div style="font-size:0.81rem;line-height:1.6;margin-top:8px">
+                <p style="margin:0 0 6px">• <b>도전 1 (세 자리 대칭수, 카드 0~5)</b>: 앞뒤가 같은 □△□ 모양에 앞자리 0 제외, 가운데는 1 차이 이웃 숫자만! 1□1(101,121)·2□2(212,232)·3□3(323,343)·4□4(434,454)·5□5(545) → <b>모두 9개</b></p>
+                <p style="margin:0 0 6px">• <b>도전 2 (동아리 학년별 합)</b>: 6학년 빼고(35) + 5학년 빼고(37) + 5·6학년(28) = 100명 → 1~6학년이 모두 2번씩 더해졌으니 100 ÷ 2 = <b>50명</b></p>
+                <p style="margin:0 0 6px">• <b>도전 3 (안경 표 문제)</b>: 여학생 23 중 안경O 15 → 안경X 여 8명 → 안경X 남(20-8=12명) + 안경O 남(22-15=7명) → 남학생 <b>19명</b></p>
+                <p style="margin:0">• <b>도전 4 (495 카프리카 규칙)</b>: 숫자 3개로 가장 큰 수 − 가장 작은 수를 반복하면 마술처럼 항상 <b>495</b>에 멈춰요! (594 → 954-459=495)</p>
+              </div>
+            </details>
+          </article>
+        </section>
+      </div>
+
+      <!-- WEEK 19 -->
+      <div class="week-panel" data-week="w19" hidden>
+        <section class="day-section">
+          <h2 class="day-title">12/21 (월) 17:00~20:00 제출 <span>필즈수학 더클래식 (12/14~12/20)</span></h2>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-math">📐 필즈수학 더클래식</span>
+              <div class="meta">매주 월 17:00~20:00<br>더클셈·문해길 매일 1장</div>
+            </div>
+            <div class="item-list" style="margin-bottom:10px">
+              <label class="check-item"><input type="checkbox" data-key="math_w19_classic_1"><span class="txt"><span class="book">더클래식 1/2</span>[1과정 8권] 연습문제 p.20~21 풀기</span></label>
+              <label class="check-item"><input type="checkbox" data-key="math_w19_classic_2"><span class="txt"><span class="book">더클래식 2/2</span>[1과정 8권] 연습문제 p.22~23 풀기</span></label>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">12/14(월)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_mon_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_mon_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/15(화)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_tue_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_tue_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/16(수)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_wed_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_wed_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/17(목)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_thu_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_thu_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/18(금)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_fri_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_fri_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/19(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_sat_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_sat_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/20(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_sun_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w19_sun_m"><span>문해길</span></label>
+              </div>
+            </div>
+            <div class="note-box">📌 매주 월요일 17:00~20:00 · 일요일 포함 매일 1장씩!</div>
+          </article>
+
+          <article class="card" style="margin-top:10px">
+            <div class="card-head">
+              <span class="subj-tag tag-math">🎬 12/19 수업 진도 · [1과정 8권]</span>
+              <div class="meta">묶음수와 덧셈 매트릭스 마무리<br>다음 주 1과정 6권 테스트</div>
+            </div>
+            <p style="font-size:0.84rem;line-height:1.55;margin:0 0 8px"><strong>묶음수와 덧셈 매트릭스</strong> — 같은 모양은 같은 수, 다른 모양은 서로 다른 수. 도형에 해당하는 수를 2개·3개씩 묶어 합을 나타내는 <strong>묶음수</strong>로 합과 차 구하기, 덧셈 매트릭스 풀기까지 마무리했어요.</p>
+            <div class="note-box" style="margin-top:0;margin-bottom:8px">💡 도형에 수를 무작정 대입하지 말고, <strong>묶어서 생각하는 방법</strong>을 충분히 활용해 체계적이고 논리적으로 문제를 풀어 보도록 지도해 주세요.</div>
+            <div class="note-box" style="margin-top:0;margin-bottom:10px;background:var(--pink-soft);color:var(--pink-deep)">📝 <strong>다음 주 1과정 6권 테스트</strong> 예정 — 아래 복습 동영상으로 배운 내용을 다시 점검하고 테스트에 대비해요. (숙제는 알림장 참고)</div>
+            <p style="font-size:0.82rem;font-weight:700;margin:0 0 6px">🎥 복습 동영상 9개 <span style="font-weight:600;color:var(--text-sub)">· 유효기간 2주 (~2027-01-02까지)</span></p>
+            <a href="https://youtu.be/v_35wzGxXEk" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.82rem;font-weight:700;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ [1과정 8권] 묶음수와 덧셈 매트릭스 복습</a>
+            <div style="font-size:0.78rem;font-weight:700;color:var(--text-sub);margin:0 0 6px">1-7 리뷰문제 복습 동영상 (120P~140P)</div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px">
+              <a href="https://youtu.be/xlvRgwSAxjQ" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 120P~121P</a>
+              <a href="https://youtu.be/l0BCSednPqs" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 122P~125P</a>
+              <a href="https://youtu.be/UtFQMMLN_X4" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 126P~127P</a>
+              <a href="https://youtu.be/XSbOMTOMCCY" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 128P~129P</a>
+              <a href="https://youtu.be/MoUEWVLFb4k" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 130P~132P</a>
+              <a href="https://youtu.be/7UPcSdaEZvU" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 133P~135P</a>
+              <a href="https://youtu.be/tYNPVMaY9mQ" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 136P~138P</a>
+              <a href="https://youtu.be/iUmCdZvPRoM" style="display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 10px;border-radius:12px;background:var(--math-bg,#fff0ec);color:var(--math,#c94b32);font-size:0.8rem;font-weight:700;text-decoration:none;box-sizing:border-box">▶ 139P~140P</a>
+            </div>
+            <div class="note-box" style="margin-top:0">💬 과제 후 양식: <code>유이/요일/숙제 완료/질문없음</code> (질문이 있으면 <code>유이/요일/숙제 완료/21페이지 3번 질문</code>)</div>
+          </article>
+        </section>
+      </div>
+
+      <!-- WEEK 20 -->
+      <div class="week-panel" data-week="w20" hidden>
+        <section class="day-section">
+          <h2 class="day-title">12/28 (월) 17:00~20:00 제출 <span>필즈수학 더클래식 (12/21~12/27)</span></h2>
+          <article class="card" style="border:1.5px solid var(--pink);margin-bottom:10px">
+            <div class="card-head">
+              <span class="subj-tag tag-math">✅ 1과정 6권 전권테스트 완료</span>
+              <div class="meta">12/21(월) 17:00~20:00 수업<br>12/21(월) 수업 후 안내</div>
+            </div>
+            <p style="font-size:0.84rem;line-height:1.55;margin:0 0 8px">12/21(월) 수업에서 <strong>1과정 6권 전권테스트</strong>를 진행했어요 ✅. 1과정 8권 「묶음수와 덧셈 매트릭스」 수업 피드백과 복습 동영상 9개는 <strong>Week 19</strong> 탭의 <strong>🎬 12/19 수업 진도</strong> 카드에 있어요.</p>
+            <div class="note-box" style="margin-top:0;background:var(--sci-bg);color:var(--sci)">📌 이번 주(12/21~27)는 <strong>새 교재 진도 숙제 없이 리뷰 숙제만</strong> 배부됐어요 — 배운 내용을 다시 한번 복습해요!</div>
+            <div class="note-box" style="margin-top:8px;background:var(--pink-soft);color:var(--pink-deep)">⏳ 복습 동영상 유효기간은 2주 — <strong>2027-01-02(토)까지</strong> 시청!</div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-math">📐 필즈수학 더클래식</span>
+              <div class="meta">매주 월 17:00~20:00<br>더클셈·문해길 매일 1장</div>
+            </div>
+            <div class="item-list" style="margin-bottom:10px">
+              <label class="check-item"><input type="checkbox" data-key="math_w20_review_1"><span class="txt"><span class="book">리뷰 숙제</span>이번 주 리뷰 숙제 풀기 (12/28 제출)</span></label>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">12/21(월)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_mon_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_mon_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/22(화)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_tue_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_tue_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/23(수)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_wed_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_wed_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/24(목)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_thu_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_thu_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/25(금)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_fri_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_fri_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/26(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_sat_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_sat_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">12/27(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_sun_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w20_sun_m"><span>문해길</span></label>
+              </div>
+            </div>
+            <div class="note-box">📌 매주 월요일 17:00~20:00 · 일요일 포함 매일 1장씩!</div>
+          </article>
+        </section>
+      </div>
+
+      <!-- WEEK 21 (1/6 수 · 1/8 금, 겨울방학 휴원 뒤 첫 수업) -->
+      <div class="week-panel" data-week="w21" hidden>
+        <section class="day-section">
+          <h2 class="day-title">1/11 (월) 17:00~20:00 제출 <span>필즈수학 더클래식 (1/4~1/10)</span></h2>
+          <article class="card">
+            <div class="card-head">
+              <span class="subj-tag tag-math">📐 필즈수학 더클래식</span>
+              <div class="meta">매주 월 17:00~20:00<br>더클셈·문해길 매일 1장</div>
+            </div>
+            <div class="note-box" style="background:var(--sci-bg);color:var(--sci)">🗓️ 1/4(월)은 <strong>겨울방학 휴원</strong> · 1/11(월) 수업 재개 — 12/28~1/3 주간 과제 제출일은 학원 알림장 확인이 필요해요.</div>
+            <div class="item-list" style="margin-bottom:10px">
+              <label class="check-item"><input type="checkbox" data-key="math_w21_classic_1"><span class="txt"><span class="book">더클래식 1/2</span>주간 숙제 반 풀기 (알림장 확인 후 페이지 입력)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="math_w21_classic_2"><span class="txt"><span class="book">더클래식 2/2</span>주간 숙제 나머지 반 풀기</span></label>
+            </div>
+            <div class="daily-grid">
+              <div class="daily-col">
+                <div class="d-name">1/4(월)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_mon_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_mon_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">1/5(화)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_tue_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_tue_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">1/6(수)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_wed_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_wed_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">1/7(목)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_thu_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_thu_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">1/8(금)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_fri_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_fri_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">1/9(토)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sat_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sat_m"><span>문해길</span></label>
+              </div>
+              <div class="daily-col">
+                <div class="d-name">1/10(일)</div>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sun_d"><span>더클셈</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sun_m"><span>문해길</span></label>
+              </div>
+            </div>
+            <div class="note-box">📌 매주 월요일 17:00~20:00 · 일요일 포함 매일 1장씩!</div>
+          </article>
+        </section>
+      </div>
+
+      <div class="week-panel" data-week="history" hidden></div>
+    </section>
+
+    <div class="book-notice" id="miBookNotice" role="note" aria-label="교재 구매 안내">
+      <div class="bn-title">📚 교재 구매 안내 (12/23 문자 · 1월 재공지 예정)</div>
+      <ul>
+        <li><strong>1월에 재공지 예정</strong>이에요. 아래는 12/23에 받은 기존 안내 내용이에요.</li>
+        <li><strong>모든 교재 자택 택배 배송 가능</strong> — 아래 링크로 구입. 배송 작업이 지체될 수 있으니 <strong>서둘러 구입</strong>해 주세요.</li>
+        <li><strong>학원 자체교재(Workbook)</strong>는 보내드린 구입 링크에서만 구입 가능</li>
+        <li><strong>외부 교재(Textbook·Novel 등)</strong> 개별 구매 시 교재리스트의 <strong>ISBN</strong> 번호 확인</li>
+        <li><strong>원내 판매·프린트 불가</strong> — 학원에서는 교재를 판매하지 않으며, 저작권 문제로 프린트도 할 수 없어요.</li>
+      </ul>
+      <div class="bn-excl">
+        <span class="bn-excl-title">🚫 구입 안 해도 되는 Novel 3권</span>
+        <ul>
+          <li>Dory Fantasmagory</li>
+          <li>Stink and the Incredible Super-Galactic Jawbreaker</li>
+          <li>Franny K. Stein Mad Scientist: The Frandidate</li>
+        </ul>
+      </div>
+      <div class="bn-links">
+        <a href="https://drive.google.com/file/d/1rn8Gsn6oXM4F9hiz-L67bZd1adwmEq8f/view?usp=drive_link" target="_blank" rel="noopener">📄 교재리스트 (Google Drive)</a>
+        <a class="bn-primary" href="https://embooks.kr/o/nFQh9d" target="_blank" rel="noopener">🛒 교재 구입 (embooks)</a>
+      </div>
+    </div>
+
+    <div class="footer-actions">
+      <div class="updated">마지막 동기화: 2026-12-24 18:07 KST · 무소와 문장 3분기 진단평가 반영 · 매일 18:00 자동 확인</div>
+    </div>
+  </div>
+
+  <script>
+    const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-key]'));
+    const weekBtns = Array.from(document.querySelectorAll('.tab-btn'));
+    const weekPanels = Array.from(document.querySelectorAll('.week-panel'));
+    const subjTabs = Array.from(document.querySelectorAll('.subj-tab'));
+    const subjects = Array.from(document.querySelectorAll('.subject'));
+    const progressBar = document.getElementById('progressBar');
+    const progressCount = document.getElementById('progressCount');
+    const progressLabel = document.getElementById('progressLabel');
+    const weekBadge = document.getElementById('weekBadge');
+    const cheerMsg = document.getElementById('cheerMsg');
+
+    const WEEK_KEY = 'mi_active_week';
+    const SUBJ_KEY = 'mi_view_subject';
+    const SUBJ_NAMES = { all: '전체', en: '영어', ko: '국어', math: '수학' };
+    const WEEKS = ['w18', 'w19', 'w20', 'w21', 'history'];
+    const WEEK_TITLES = {
+      w18: 'Week 18 · 12/9 · 12/11',
+      w19: 'Week 19 · 12/16 · 12/18',
+      w20: 'Week 20 · 12/23 · 월말평가',
+      w21: 'Week 21 · 1/6 · 1/8'
+    };
+    const WEEK_BADGES = { w18: '12/9 · 12/11', w19: '12/16 · 12/18', w20: '12/23 · 월말평가', w21: '1/6 · 1/8' };
+    const SUBJS = ['all', 'en', 'ko', 'math'];
+
+    // 오늘이 속한 주차를 기본으로 연다 (12/11까지 w18 · 12/18까지 w19 · 12/23까지 w20 · 그 뒤 w21)
+    function defaultWeekByDate() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dec = d => new Date(2026, 11, d);
+      if (today <= dec(11)) return 'w18';
+      if (today <= dec(18)) return 'w19';
+      if (today <= dec(23)) return 'w20';
+      return 'w21';
+    }
+    let currentWeek = sessionStorage.getItem(WEEK_KEY) || defaultWeekByDate();
+    if (!WEEKS.includes(currentWeek)) currentWeek = defaultWeekByDate();
+    let currentSubject = sessionStorage.getItem(SUBJ_KEY) || 'all';
+    if (!SUBJS.includes(currentSubject)) currentSubject = 'all';
+
+    function subjectOf(cb) {
+      const sec = cb.closest('.subject');
+      return sec ? sec.dataset.subject : 'all';
+    }
+
+    function inWeek(cb) {
+      if (currentWeek === 'history') return true;
+      const panel = cb.closest('.week-panel');
+      return panel ? panel.dataset.week === currentWeek : false;
+    }
+
+    function renderHistory() {
+      subjects.forEach(sec => {
+        const histPanel = sec.querySelector('.week-panel[data-week="history"]:not(.report-panel)');
+        if (!histPanel) return;
+        histPanel.innerHTML = '';
+        WEEKS.filter(w => w !== 'history').forEach(w => {
+          const wPanel = sec.querySelector(`.week-panel[data-week="${w}"]`);
+          if (!wPanel) return;
+          const items = Array.from(wPanel.querySelectorAll('input[type="checkbox"][data-key]'));
+          if (!items.length) return;
+          const done = items.filter(cb => cb.checked).length;
+          const card = document.createElement('div');
+          card.className = 'hist-group';
+          const rowsHtml = items.map(cb => {
+            const label = cb.closest('label');
+            const txtEl = label ? (label.querySelector('.txt') || label.querySelector('span')) : null;
+            const dCol = cb.closest('.daily-col');
+            const dPrefix = dCol && dCol.querySelector('.d-name') ? dCol.querySelector('.d-name').textContent.trim() + ' · ' : '';
+            const labelText = dPrefix + (txtEl ? txtEl.textContent.trim() : cb.dataset.key);
+            return `<div class="hist-row ${cb.checked ? 'done' : ''}"><span>${cb.checked ? '✅' : '⬜'}</span><span>${labelText}</span></div>`;
+          }).join('');
+          card.innerHTML = `
+            <div class="hist-group-head">
+              <span class="hist-group-title">${WEEK_TITLES[w] || w}</span>
+              <span class="hist-group-count">${done} / ${items.length}</span>
+            </div>
+            <div class="hist-list">${rowsHtml}</div>
+          `;
+          histPanel.appendChild(card);
+        });
+      });
+    }
+
+    function updateProgress() {
+      const items = checkboxes.filter(cb => inWeek(cb) && (currentSubject === 'all' || subjectOf(cb) === currentSubject));
+      const done = items.filter(cb => cb.checked).length;
+      const total = items.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      progressBar.style.width = pct + '%';
+      progressCount.textContent = `${done} / ${total} (${pct}%)`;
+      progressLabel.textContent = currentWeek === 'history' ? `${SUBJ_NAMES[currentSubject]} 누적 달성률` : `${SUBJ_NAMES[currentSubject]} 숙제 진행률`;
+      weekBadge.textContent = currentWeek === 'history' ? '누적 기록' : (WEEK_BADGES[currentWeek] || '');
+
+      subjects.forEach(sec => {
+        const key = sec.dataset.subject;
+        const list = checkboxes.filter(cb => subjectOf(cb) === key && inWeek(cb));
+        const el = sec.querySelector('.sec-count');
+        if (el) el.textContent = `${list.filter(cb => cb.checked).length} / ${list.length}`;
+      });
+
+      renderHistory();
+
+      if (currentWeek === 'history') cheerMsg.textContent = `📊 지금까지 총 ${done}개 완료했어! 차곡차곡 쌓이는 중~`;
+      else if (total === 0) cheerMsg.textContent = '🐘 이번 주는 체크할 숙제가 없어! 여유롭게 쉬자~';
+      else if (pct === 0) cheerMsg.textContent = '🐘 코끼리랑 하나씩 체크해 볼까?';
+      else if (pct < 50) cheerMsg.textContent = '🐘 잘하고 있어! 계속 쭉쭉 가보자!';
+      else if (pct < 100) cheerMsg.textContent = '🐘 절반 넘었어! 거의 다 끝나가!';
+      else cheerMsg.textContent = '🎉🐘 이번 주 숙제 전부 완료! 최고야!';
+    }
+
+    function setWeek(w) {
+      currentWeek = w;
+      sessionStorage.setItem(WEEK_KEY, w);
+      weekBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.week === w));
+      weekPanels.forEach(p => { p.hidden = p.dataset.week !== w; });
+      updateProgress();
+    }
+
+    function setSubject(s, scroll) {
+      currentSubject = s;
+      sessionStorage.setItem(SUBJ_KEY, s);
+      subjTabs.forEach(t => {
+        const on = t.dataset.filter === s;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      subjects.forEach(sec => { sec.hidden = !(s === 'all' || sec.dataset.subject === s); });
+      const miBookNotice = document.getElementById('miBookNotice');
+      if (miBookNotice) miBookNotice.hidden = !(s === 'all' || s === 'en');
+      updateProgress();
+      if (scroll) {
+        const activeTab = subjTabs.find(t => t.classList.contains('active'));
+        if (activeTab) activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      }
+    }
+
+    // 예전 단일 '더클래식' 체크(math_w18_classic)를 1/2·2/2 두 칸으로 옮겨 완료 기록 유지
+    if (localStorage.getItem('math_w18_classic') === '1') {
+      ['math_w18_classic_1', 'math_w18_classic_2'].forEach(k => {
+        if (localStorage.getItem(k) === null) localStorage.setItem(k, '1');
+      });
+    }
+
+    checkboxes.forEach(cb => {
+      const saved = localStorage.getItem(cb.dataset.key);
+      if (saved === '1') {
+        cb.checked = true;
+        cb.closest('.check-item').classList.add('done');
+      }
+      cb.addEventListener('change', () => {
+        localStorage.setItem(cb.dataset.key, cb.checked ? '1' : '0');
+        cb.closest('.check-item').classList.toggle('done', cb.checked);
+        if (cb.dataset.key === 'soc_261211_read_sat' || cb.dataset.key === 'soc_261211_read_sun') {
+          const sat = document.querySelector('input[data-key="soc_261211_read_sat"]');
+          const sun = document.querySelector('input[data-key="soc_261211_read_sun"]');
+          const target = document.querySelector('input[data-key="soc_261211_2"]');
+          if (sat && sun && target) {
+            const both = sat.checked && sun.checked;
+            target.checked = both;
+            localStorage.setItem('soc_261211_2', both ? '1' : '0');
+            target.closest('.check-item').classList.toggle('done', both);
+          }
+        }
+        updateProgress();
+      });
+    });
+
+    weekBtns.forEach(btn => {
+      btn.addEventListener('click', () => setWeek(btn.dataset.week));
+    });
+
+    subjTabs.forEach(t => {
+      t.addEventListener('click', () => setSubject(t.dataset.filter, true));
+    });
+
+    document.querySelectorAll('[data-goto-report]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setWeek('history');
+        setSubject('ko', true);
+      });
+    });
+
+    setWeek(currentWeek);
+    setSubject(currentSubject, false);
+  </script>
+
+
+<style id="yj-sync-style">
+  #yjSyncBadge {
+    position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 9999; max-width: 72vw; padding: 5px 10px; border-radius: 999px;
+    font: 600 11px/1.25 Pretendard, -apple-system, "Noto Sans KR", sans-serif;
+    color: #ffffff; background: rgba(31, 45, 39, 0.74);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); pointer-events: none; user-select: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #yjSyncBadge[data-state="pending"] { background: rgba(186, 118, 18, 0.9); }
+  #yjSyncBadge[data-state="offline"] { background: rgba(104, 111, 108, 0.85); }
+</style>
+<div id="yjSyncBadge" role="status" aria-live="polite" data-state="connecting">☁ 연결 중…</div>
+<script id="yj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"yihw-6a59b4cf0bdc4e76f79deed7","state":"./state.json","outbox":"https://jsonstorage.com/GKVqSO9ap-9Uux","outboxKey":"oJaKQW9ITV0KxsYOB6t37XWvGecUxEnE","wl":{"math_w18_classic":"b","math_w18_classic_1":"b","math_w18_classic_2":"b","math_w18_fri_d":"b","math_w18_fri_m":"b","math_w18_mon_d":"b","math_w18_mon_m":"b","math_w18_sat_d":"b","math_w18_sat_m":"b","math_w18_sun_d":"b","math_w18_sun_m":"b","math_w18_thu_d":"b","math_w18_thu_m":"b","math_w18_tue_d":"b","math_w18_tue_m":"b","math_w18_wed_d":"b","math_w18_wed_m":"b","math_w19_classic_1":"b","math_w19_classic_2":"b","math_w19_fri_d":"b","math_w19_fri_m":"b","math_w19_mon_d":"b","math_w19_mon_m":"b","math_w19_sat_d":"b","math_w19_sat_m":"b","math_w19_sun_d":"b","math_w19_sun_m":"b","math_w19_thu_d":"b","math_w19_thu_m":"b","math_w19_tue_d":"b","math_w19_tue_m":"b","math_w19_wed_d":"b","math_w19_wed_m":"b","math_w20_fri_d":"b","math_w20_fri_m":"b","math_w20_mon_d":"b","math_w20_mon_m":"b","math_w20_review_1":"b","math_w20_sat_d":"b","math_w20_sat_m":"b","math_w20_sun_d":"b","math_w20_sun_m":"b","math_w20_thu_d":"b","math_w20_thu_m":"b","math_w20_tue_d":"b","math_w20_tue_m":"b","math_w20_wed_d":"b","math_w20_wed_m":"b","math_w21_classic_1":"b","math_w21_classic_2":"b","math_w21_fri_d":"b","math_w21_fri_m":"b","math_w21_mon_d":"b","math_w21_mon_m":"b","math_w21_sat_d":"b","math_w21_sat_m":"b","math_w21_sun_d":"b","math_w21_sun_m":"b","math_w21_thu_d":"b","math_w21_thu_m":"b","math_w21_tue_d":"b","math_w21_tue_m":"b","math_w21_wed_d":"b","math_w21_wed_m":"b","mi_w18_fri_nov_1":"b","mi_w18_fri_nov_2":"b","mi_w18_fri_nov_3":"b","mi_w18_fri_wg_1":"b","mi_w18_fri_wg_2":"b","mi_w18_fri_wg_3":"b","mi_w18_fri_wg_4":"b","mi_w18_fri_wg_5":"b","mi_w18_wed_sci_1":"b","mi_w18_wed_tv_1":"b","mi_w18_wed_tv_2":"b","mi_w18_wed_tv_3":"b","mi_w18_wed_tv_4":"b","mi_w18_wed_tv_5":"b","mi_w18_wed_tv_6":"b","mi_w19_fri_nov_1":"b","mi_w19_fri_nov_2":"b","mi_w19_fri_nov_3":"b","mi_w19_fri_wg_1":"b","mi_w19_fri_wg_2":"b","mi_w19_fri_wg_3":"b","mi_w19_fri_wg_4":"b","mi_w19_fri_wg_5":"b","mi_w19_wed_tv_1":"b","mi_w19_wed_tv_2":"b","mi_w19_wed_tv_3":"b","mi_w19_wed_tv_4":"b","mi_w19_wed_tv_5":"b","mi_w19_wed_tv_6":"b","mi_w20_fri_nov_1":"b","mi_w20_fri_nov_2":"b","mi_w20_fri_wg_1":"b","mi_w20_fri_wg_2":"b","mi_w20_fri_wg_3":"b","mi_w20_fri_wg_4":"b","mi_w20_wed_sci_1":"b","mi_w20_wed_sci_2":"b","mi_w20_wed_sci_3":"b","mi_w20_wed_tv_1":"b","mi_w20_wed_tv_2":"b","mi_w20_wed_tv_3":"b","mi_w20_wed_tv_4":"b","mi_w20_wed_tv_5":"b","mi_w21_fri_wg_1":"b","mi_w21_fri_wg_2":"b","mi_w21_fri_wg_3":"b","mi_w21_fri_wg_4":"b","mi_w21_fri_wg_5":"b","mi_w21_fri_wg_6":"b","mi_w21_vocabart_draw":"b","mi_w21_vocabart_print":"b","mi_w21_vocabart_sign":"b","mi_w21_wed_tv_1":"b","mi_w21_wed_tv_2":"b","mi_w21_wed_tv_3":"b","mi_w21_wed_tv_4":"b","mi_w21_wed_tv_5":"b","mi_w21_wed_tv_6":"b","mi_wp_copy_packed":"b","mi_wp_copy_received":"b","mng2_err_1212_1":"b","mng2_err_1212_2":"b","mng2_err_1212_3":"b","mng2_err_1212_4":"b","mng2_err_1212_5":"b","mng2_w18_sat":"b","mng2_w18_sun":"b","mng2_w19_fri":"b","mng2_w19_mon":"b","mng2_w19_sat":"b","mng2_w19_sun":"b","mng2_w19_thu":"b","mng2_w19_tue":"b","mng2_w19_wed":"b","mng2_w20_fri":"b","mng2_w20_mon":"b","mng2_w20_sat":"b","mng2_w20_sun":"b","mng2_w20_thu":"b","mng2_w20_tue":"b","mng2_w20_wed":"b","soc_261211_1":"b","soc_261211_2":"b","soc_261211_3":"b","soc_261211_read_sat":"b","soc_261211_read_sun":"b","soc_261218_1":"b","soc_261218_2":"b","soc_261218_3":"b","soc_261218_read_sat":"b","soc_261218_read_sun":"b","soc_261225_1":"b","soc_261225_2":"b","soc_261225_3":"b","soc_261225_read_sat":"b","soc_261225_read_sun":"b","mi_wp_received_date":"d"}}</script>
+<script>
+(function () {
+  'use strict';
+  var cfgEl = document.getElementById('yj-sync-config');
+  if (!cfgEl) return;
+  var CFG;
+  try { CFG = JSON.parse(cfgEl.textContent); } catch (e) { return; }
+  var WL = CFG.wl || {};
+  var NTFY = CFG.ntfy, TOPIC = CFG.topic, STATE_URL = CFG.state;
+  var OUTBOX = CFG.outbox, OUTBOX_KEY = CFG.outboxKey;
+  var META_KEY = 'yj_sync_meta_v1', QUEUE_KEY = 'yj_sync_queue_v1', CID_KEY = 'yj_sync_cid_v1';
+  var badge = document.getElementById('yjSyncBadge');
+
+  var cbByKey = {};
+  Array.prototype.forEach.call(document.querySelectorAll('input[type="checkbox"][data-key]'), function (cb) {
+    cbByKey[cb.dataset.key] = cb;
+  });
+
+  var CID = '';
+  var lastMsgId = null;
+  var queueLen = 0;
+  var sseOpen = false;
+  var retry = 0;
+  var hadError = false;
+  var flushing = false;
+  var dirtyCounts = false;
+  var applying = false;
+  var es = null;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function readJSON(key, fallback) {
+    var raw = lsGet(key);
+    if (!raw) return fallback;
+    try { var v = JSON.parse(raw); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function writeJSON(key, obj) { lsSet(key, JSON.stringify(obj)); }
+
+  function sanitizeValue(kind, v) {
+    if (kind === 'b') {
+      if (v === '0' || v === '1') return v;
+      if (v === 0 || v === 1) return String(v);
+      return null;
+    }
+    if (kind === 'd') {
+      if (typeof v !== 'string') return null;
+      var s = v.replace(/^\s+|\s+$/g, '');
+      if (s === '') return '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+      var p = s.split('-');
+      var y = parseInt(p[0], 10), mo = parseInt(p[1], 10), da = parseInt(p[2], 10);
+      if (!(y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return null;
+      var dt = new Date(y, mo - 1, da);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) return null;
+      return s;
+    }
+    return null;
+  }
+
+  function loadMeta() {
+    var m = readJSON(META_KEY, {});
+    if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+    return m;
+  }
+  function saveMeta(m) { writeJSON(META_KEY, m); }
+
+  function loadQueue() {
+    var q = readJSON(QUEUE_KEY, []);
+    if (!Array.isArray(q)) q = [];
+    return q.filter(function (e) { return e && typeof e === 'object' && WL[e.k] && typeof e.ts === 'number'; });
+  }
+  function saveQueue(q) {
+    queueLen = q.length;
+    writeJSON(QUEUE_KEY, q);
+  }
+
+  function getCid() {
+    var c = lsGet(CID_KEY);
+    if (c && /^[a-f0-9]{8,32}$/.test(c)) return c;
+    var rnd = '';
+    try {
+      var a = new Uint8Array(8);
+      crypto.getRandomValues(a);
+      for (var i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) {}
+    if (!rnd) rnd = String(Date.now()).slice(-8) + Math.floor(Math.random() * 1e8).toString(16);
+    lsSet(CID_KEY, rnd);
+    return rnd;
+  }
+
+  function domValue(key) {
+    var kind = WL[key];
+    if (kind === 'b') {
+      var cb = cbByKey[key];
+      if (cb) return cb.checked ? '1' : '0';
+      return lsGet(key) === '1' ? '1' : '0';
+    }
+    if (kind === 'd') return lsGet(key) || '';
+    return null;
+  }
+
+  function applyToDom(key, v) {
+    var kind = WL[key];
+    applying = true;
+    try {
+      if (kind === 'b') {
+        var on = v === '1';
+        lsSet(key, on ? '1' : '0');
+        var cb = cbByKey[key];
+        if (cb) {
+          cb.checked = on;
+          var item = cb.closest('.check-item');
+          if (item) item.classList.toggle('done', on);
+        }
+        dirtyCounts = true;
+      } else if (kind === 'd') {
+        lsSet(key, v);
+      }
+    } finally {
+      applying = false;
+    }
+  }
+
+  function flushCounts() {
+    if (!dirtyCounts) return;
+    dirtyCounts = false;
+    try { if (typeof updateProgress === 'function') updateProgress(); } catch (e) {}
+  }
+
+  function considerRemoteInto(meta, key, rawV, rawTs) {
+    var kind = WL[key];
+    if (!kind) return false;
+    var v = sanitizeValue(kind, rawV);
+    if (v === null) return false;
+    var ts = Number(rawTs);
+    if (!isFinite(ts) || ts < 0) ts = 0;
+    ts = Math.floor(ts);
+    var cur = meta[key];
+    if (cur && typeof cur === 'object') {
+      var cts = Number(cur.ts) || 0;
+      if (cts >= ts) return false;
+    }
+    if (domValue(key) !== v) applyToDom(key, v);
+    meta[key] = { v: v, ts: ts };
+    return true;
+  }
+
+  function considerRemote(key, rawV, rawTs) {
+    var meta = loadMeta();
+    if (considerRemoteInto(meta, key, rawV, rawTs)) {
+      saveMeta(meta);
+      flushCounts();
+    }
+  }
+
+  function applyStateDoc(doc) {
+    if (!doc || typeof doc !== 'object' || !doc.values || typeof doc.values !== 'object') return 0;
+    var meta = loadMeta();
+    var n = 0;
+    Object.keys(doc.values).forEach(function (k) {
+      var e = doc.values[k];
+      if (!WL[k] || !e || typeof e !== 'object') return;
+      if (considerRemoteInto(meta, k, e.v, e.ts)) n++;
+    });
+    if (n) { saveMeta(meta); flushCounts(); }
+    return n;
+  }
+
+  function applyOutboxDoc(doc) {
+    if (!doc || typeof doc !== 'object' || !doc.pending || typeof doc.pending !== 'object') return 0;
+    var meta = loadMeta();
+    var n = 0;
+    Object.keys(doc.pending).forEach(function (k) {
+      var e = doc.pending[k];
+      if (!WL[k] || !e || typeof e !== 'object') return;
+      if (considerRemoteInto(meta, k, e.v, e.ts)) n++;
+    });
+    if (n) { saveMeta(meta); flushCounts(); }
+    return n;
+  }
+
+  function renderBadge() {
+    if (!badge) return;
+    var state, text;
+    if (queueLen > 0) { state = 'pending'; text = '⏳ 저장됨 · 동기화 대기 중'; }
+    else if (sseOpen) { state = 'live'; text = '☁ 실시간 연결됨'; }
+    else { state = 'offline'; text = '💾 저장됨 · 오프라인'; }
+    badge.setAttribute('data-state', state);
+    badge.textContent = text;
+  }
+
+  function outboxUrl() {
+    return OUTBOX + (OUTBOX.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  }
+
+  function enqueue(ev) {
+    var q = loadQueue().filter(function (e) { return e.k !== ev.k; });
+    q.push(ev);
+    if (q.length > 200) q = q.slice(-200);
+    saveQueue(q);
+    renderBadge();
+    flushOutbox();
+  }
+
+  function flushOutbox() {
+    if (flushing) return;
+    var sent = loadQueue();
+    if (!sent.length) { queueLen = 0; renderBadge(); return; }
+    flushing = true;
+    fetch(outboxUrl(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('outbox get ' + r.status); return r.json(); })
+      .then(function (doc) {
+        var base = (doc && typeof doc === 'object' && !Array.isArray(doc)) ? doc : {};
+        var pending = (base.pending && typeof base.pending === 'object' && !Array.isArray(base.pending)) ? base.pending : {};
+        var meta = loadMeta();
+        Object.keys(pending).forEach(function (k) {
+          var e = pending[k];
+          if (!WL[k] || !e || typeof e !== 'object' || typeof e.ts !== 'number') { delete pending[k]; return; }
+          var m = meta[k];
+          if (m && (Number(m.ts) || 0) > e.ts) delete pending[k];
+        });
+        sent.forEach(function (ev) {
+          var cur = pending[ev.k];
+          if (!cur || typeof cur.ts !== 'number' || ev.ts >= cur.ts) {
+            pending[ev.k] = { v: ev.v, ts: ev.ts, cid: ev.cid };
+          }
+        });
+        var out = { v: 1, pending: pending, touch: Date.now() };
+        return fetch(OUTBOX, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Bin-Key': OUTBOX_KEY },
+          body: JSON.stringify(out)
+        }).then(function (r) { if (!r.ok) throw new Error('outbox put ' + r.status); return true; });
+      })
+      .then(function () {
+        var rest = loadQueue().filter(function (e) {
+          return !sent.some(function (s) { return s.k === e.k && s.ts === e.ts && s.cid === e.cid; });
+        });
+        saveQueue(rest);
+        flushing = false;
+        renderBadge();
+        if (rest.length) setTimeout(flushOutbox, 200);
+      })
+      .catch(function () {
+        flushing = false;
+        renderBadge();
+        setTimeout(flushOutbox, 5000);
+      });
+  }
+
+  function mergeOutbox() {
+    return fetch(outboxUrl(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('outbox ' + r.status); return r.json(); })
+      .then(function (doc) { applyOutboxDoc(doc); })
+      .catch(function () {});
+  }
+
+  function recordUserChange(key, rawV) {
+    if (applying) return;
+    var kind = WL[key];
+    if (!kind) return;
+    var v = sanitizeValue(kind, rawV);
+    if (v === null) return;
+    var meta = loadMeta();
+    var cur = meta[key];
+    if (cur && cur.v === v) return;
+    var ts = Date.now();
+    meta[key] = { v: v, ts: ts };
+    saveMeta(meta);
+    enqueue({ k: key, v: v, ts: ts, src: 'web', cid: CID });
+  }
+
+  function handleEnvelope(env) {
+    if (!env || typeof env !== 'object') return;
+    if (env.event && env.event !== 'message') return;
+    if (typeof env.id === 'string' && env.id) {
+      if (lastMsgId === env.id) return;
+      lastMsgId = env.id;
+    }
+    var body;
+    try { body = JSON.parse(env.message); } catch (e) { return; }
+    if (!body || typeof body !== 'object') return;
+    if (body.src !== 'pickle' && body.src !== 'web') return;
+    if (body.src === 'web' && body.cid === CID) return;
+    if (typeof body.k !== 'string' || !WL[body.k]) return;
+    considerRemote(body.k, body.v, body.ts);
+  }
+
+  function pollSince(since) {
+    var url = NTFY + '/' + encodeURIComponent(TOPIC) + '/json?poll=1&since=' + encodeURIComponent(since);
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('poll ' + r.status); return r.text(); })
+      .then(function (txt) {
+        var lines = String(txt || '').split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
+          if (!line) continue;
+          var env;
+          try { env = JSON.parse(line); } catch (e) { continue; }
+          handleEnvelope(env);
+        }
+        flushCounts();
+        renderBadge();
+      });
+  }
+
+  function catchUp() {
+    return pollSince(lastMsgId ? lastMsgId : '12h').catch(function () {});
+  }
+
+  function connectSSE() {
+    try {
+      es = new EventSource(NTFY + '/' + encodeURIComponent(TOPIC) + '/sse');
+    } catch (e) {
+      scheduleReconnect();
+      return;
+    }
+    es.onopen = function () {
+      sseOpen = true;
+      retry = 0;
+      renderBadge();
+      if (hadError) { hadError = false; catchUp(); }
+    };
+    es.onmessage = function (e) {
+      if (!e.data) return;
+      var env;
+      try { env = JSON.parse(e.data); } catch (err) { return; }
+      if (env && env.event && env.event !== 'message') return;
+      handleEnvelope(env);
+      flushCounts();
+    };
+    es.onerror = function () {
+      sseOpen = false;
+      hadError = true;
+      renderBadge();
+      try { es.close(); } catch (err) {}
+      scheduleReconnect();
+    };
+  }
+
+  function scheduleReconnect() {
+    retry += 1;
+    var wait = Math.min(30000, 1000 * Math.pow(2, Math.min(retry, 5)));
+    setTimeout(connectSSE, wait);
+  }
+
+  function hookUserEvents() {
+    Object.keys(cbByKey).forEach(function (key) {
+      if (!WL[key]) return;
+      cbByKey[key].addEventListener('change', function () {
+        if (applying) return;
+        recordUserChange(key, cbByKey[key].checked ? '1' : '0');
+        if (key === 'soc_261211_read_sat' || key === 'soc_261211_read_sun') {
+          var target = document.querySelector('input[data-key="soc_261211_2"]');
+          if (target) recordUserChange('soc_261211_2', target.checked ? '1' : '0');
+        }
+      });
+    });
+  }
+
+  function boot() {
+    CID = getCid();
+    queueLen = loadQueue().length;
+    renderBadge();
+    hookUserEvents();
+    fetch(STATE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('state ' + r.status); return r.json(); })
+      .then(function (doc) { applyStateDoc(doc); })
+      .catch(function () {})
+      .then(function () { return mergeOutbox(); })
+      .then(function () { return pollSince('12h').catch(function () {}); })
+      .then(function () {
+        connectSSE();
+        flushOutbox();
+      });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        catchUp();
+        if (loadQueue().length) flushOutbox();
+      }
+    });
+    window.addEventListener('online', function () { if (loadQueue().length) flushOutbox(); });
+    window.__yjSync = {
+      applyStateDoc: applyStateDoc,
+      applyOutboxDoc: applyOutboxDoc,
+      pollSince: pollSince,
+      considerRemote: considerRemote,
+      flushOutbox: flushOutbox,
+      getState: function () { return { cid: CID, queue: loadQueue().length, sseOpen: sseOpen, meta: loadMeta() }; }
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "유이 숙제 체크표",
+  "short_name": "유이 숙제",
+  "description": "유이 숙제 체크표",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#6c8eef",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
