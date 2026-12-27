@@ -1,0 +1,19 @@
+{
+  "name": "산타 할아버지 우체통",
+  "short_name": "산타 우체통",
+  "description": "산타 할아버지 우체통",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1926",
+  "theme_color": "#16303d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
