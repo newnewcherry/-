@@ -7,7 +7,14 @@
   'use strict';
 
   /* ---------------- constants ---------------- */
-  const RELAY = 'https://ntfy.sh/';
+  // ntfy.sh는 2026-12-16부터 다른 웹페이지발 게시(POST)를 403으로 막고 구독(읽기)만 허용합니다.
+  // 그래서 읽기는 ntfy.sh + 브라우저 게시가 되는 공개 ntfy 미러에 모두 구독하고, 게시는 미러로 보냅니다.
+  // 암호화 방에서는 어느 릴레이로 나가든 본문은 AES-256-GCM 암호문 봉투뿐입니다(평문 0).
+  const RELAYS = [
+    { id: 'ntfy.sh', base: 'https://ntfy.sh/', publish: false },
+    { id: 'adminforge', base: 'https://ntfy.adminforge.de/', publish: true },
+    { id: 'mzte', base: 'https://ntfy.mzte.de/', publish: true }
+  ];
   const TOPIC_PREFIX = 'pickle221b-';
   const LS = {
     profile: 'po.profile.v1',
@@ -93,6 +100,150 @@
     return s;
   }
 
+  /* ============================================================
+     종단간 암호화 (Web Crypto · AES-256-GCM + PBKDF2-SHA256)
+     - 키: PBKDF2(방 코드 기반 salt · 200,000회 · SHA-256) → AES-256-GCM
+     - 메시지마다 랜덤 12바이트 IV · 파생 키는 이 페이지 메모리(Map)에만 캐시
+     - 와이어 포맷: {"v":2,"e2e":"aes-gcm-v1","iv":"...","ct":"..."} — 평문 필드 없음
+     - 비밀번호(패스프레이즈)는 URL·서버로 보내지 않습니다.
+     ============================================================ */
+  const E2E = {
+    wireV: 2,
+    algo: 'aes-gcm-v1',
+    iterations: 200000,
+    saltTag: 'pickle-office|e2e-aes-gcm-v1|',
+    minPass: 4,
+    maxPass: 128
+  };
+  const LS_E2E = {
+    encFlag: (r) => 'po.encflag.v1.' + r,   // 구버전 방을 UI에서 암호화 모드로 전환한 표시
+    pass: (r) => 'po.e2e.pass.v1.' + r      // 비밀번호 기억(기본 sessionStorage · 체크 시 localStorage)
+  };
+  const KEY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // O·0·I·1 제외(32자)
+  const keyCache = new Map();
+  let encMode = false;      // 현재 방이 필수 암호화 모드인지
+  let locked = false;       // 암호화 방이 잠겨 있는지
+  let sessionKey = null;    // 현재 세션의 AES-GCM CryptoKey (메모리에만)
+  let e2eStats = { failed: 0, plain: 0, ok: 0 };
+  let lockMode = 'unlock';  // unlock | change
+  let lockBusy = false;
+  let pendingNewRoom = null;
+  let unlockVerdict = 'empty'; // 이번 잠금 해제를 무엇으로 확인했는지: ok | empty
+  const seenWires = new Set(); // 여러 릴레이에서 같은 봉투가 중복 도착하는 것을 걸러 냄
+
+  function hasSubtle() {
+    return !!(window.isSecureContext !== false && window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder);
+  }
+
+  // 구버전 코드(221B76 같은 영숫자)와 새 암호화 방 코드(221B-XXXX-XXXX-XXXX / E-XXXXXXXX)를 구분해 정리합니다.
+  function normalizeRoom(raw) {
+    let s = String(raw || '').toUpperCase().trim().replace(/[^A-Z0-9-]/g, '');
+    s = s.replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+    if (/^E-/.test(s)) return s.slice(0, 20).replace(/-+$/, '');
+    const compact = s.replace(/-/g, '');
+    if (/^221B[A-Z0-9]{8,}$/.test(compact)) {
+      const body = compact.slice(4, 16);
+      if (body.length >= 12) return '221B-' + body.slice(0, 4) + '-' + body.slice(4, 8) + '-' + body.slice(8, 12);
+      return '221B-' + body;
+    }
+    return compact.slice(0, 12);
+  }
+
+  function isEncryptedRoom(room) {
+    const r = String(room || '').toUpperCase();
+    if (/^221B-/.test(r)) return /^[A-Z0-9]{8,}$/.test(r.slice(5).replace(/-/g, ''));
+    if (/^E-/.test(r)) return /^[A-Z0-9]{8,}$/.test(r.slice(2).replace(/-/g, ''));
+    return false;
+  }
+
+  function roomNeedsLock(room) {
+    return isEncryptedRoom(room) || !!readJSON(LS_E2E.encFlag(room), false);
+  }
+
+  // 221B-XXXX-XXXX-XXXX (12자, O/0/I/1 제외) · crypto.getRandomValues 사용
+  function newEncryptedRoomCode() {
+    if (!window.crypto || !crypto.getRandomValues) throw new Error('secure-random-unavailable');
+    const bytes = new Uint8Array(12);
+    crypto.getRandomValues(bytes);
+    let body = '';
+    for (let i = 0; i < 12; i++) body += KEY_CHARSET[bytes[i] & 31];
+    return '221B-' + body.slice(0, 4) + '-' + body.slice(4, 8) + '-' + body.slice(8, 12);
+  }
+
+  function toB64(buf) {
+    const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    let s = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < b.length; i += chunk) s += String.fromCharCode.apply(null, b.subarray(i, i + chunk));
+    return btoa(s);
+  }
+  function fromB64(str) {
+    const bin = atob(String(str || ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function deriveRoomKey(room, pass) {
+    if (!hasSubtle()) throw new Error('crypto-subtle-unavailable');
+    const te = new TextEncoder();
+    const salt = te.encode(E2E.saltTag + room);
+    const raw = String(pass).normalize ? String(pass).normalize('NFC') : String(pass);
+    const base = await crypto.subtle.importKey('raw', te.encode(raw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: E2E.iterations, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function getRoomKey(room, pass) {
+    const cid = room + '\u0000' + pass;
+    if (keyCache.has(cid)) return keyCache.get(cid);
+    const key = await deriveRoomKey(room, pass);
+    keyCache.set(cid, key);
+    return key;
+  }
+
+  async function aesEncryptText(key, text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(text));
+    return { v: E2E.wireV, e2e: E2E.algo, iv: toB64(iv), ct: toB64(ct) };
+  }
+  async function encryptWithKey(key, obj) {
+    return JSON.stringify(await aesEncryptText(key, JSON.stringify(obj)));
+  }
+  async function aesDecryptToString(key, env) {
+    const iv = fromB64(env.iv);
+    const ct = fromB64(env.ct);
+    if (iv.length !== 12 || !ct.length) throw new Error('bad-envelope');
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+    return new TextDecoder().decode(pt);
+  }
+  function isEnvelope(o) {
+    return !!(o && typeof o === 'object' && o.v === E2E.wireV && o.e2e === E2E.algo && typeof o.iv === 'string' && typeof o.ct === 'string');
+  }
+
+  /* ---------------- 비밀번호 기억 (기본 sessionStorage · 체크 시에만 localStorage) ---------------- */
+  function readStoredPass(room) {
+    try { const s = sessionStorage.getItem(LS_E2E.pass(room)); if (s) return { pass: s, where: 'session' }; } catch (e) {}
+    try { const l = localStorage.getItem(LS_E2E.pass(room)); if (l) return { pass: l, where: 'local' }; } catch (e) {}
+    return null;
+  }
+  function storePass(room, pass, remember) {
+    forgetPass(room);
+    try {
+      if (remember) localStorage.setItem(LS_E2E.pass(room), pass);
+      else sessionStorage.setItem(LS_E2E.pass(room), pass);
+    } catch (e) { /* private mode */ }
+  }
+  function forgetPass(room) {
+    try { sessionStorage.removeItem(LS_E2E.pass(room)); } catch (e) {}
+    try { localStorage.removeItem(LS_E2E.pass(room)); } catch (e) {}
+  }
+
   /* ---------------- state ---------------- */
   const S = { room: '', chars: {}, gone: {}, chat: [], cases: [], notes: [], tasks: [] };
   const seen = new Set();
@@ -108,6 +259,9 @@
     status: 'off',       // on | connecting | off
     url: '',
     es: null,
+    esList: [],
+    openHosts: 0,
+    helloSent: false,
     bc: null,
     tries: 0,
     pollTimer: null
@@ -175,9 +329,7 @@
     };
   }
 
-  function loadRoom(room) {
-    const saved = readJSON(LS.state(room), null);
-    const next = saved && saved.chars ? saved : seedState(room);
+  function applyLoadedState(room, next) {
     S.room = room;
     S.chars = next.chars || {};
     S.gone = next.gone && typeof next.gone === 'object' ? next.gone : {};
@@ -190,12 +342,47 @@
     Object.keys(S.chars).forEach((id) => { const c = S.chars[id]; if (c) fixLegacyChar(c); });
   }
 
+  function loadRoom(room) {
+    const saved = readJSON(LS.state(room), null);
+    const next = saved && saved.chars ? saved : seedState(room);
+    applyLoadedState(room, next);
+  }
+
+  // 암호화 방: 로컬 캐시가 암호문 봉투면 풀어서 읽고, 아니면 씨앗 상태로 시작합니다.
+  async function loadEncryptedRoom(room, key) {
+    let saved = readJSON(LS.state(room), null);
+    if (saved && isEnvelope(saved)) {
+      try { saved = JSON.parse(await aesDecryptToString(key, saved)); }
+      catch (e) { saved = null; }
+    } else if (saved && typeof saved === 'object' && saved.v === E2E.wireV) {
+      saved = null;
+    }
+    const next = saved && saved.chars ? saved : seedState(room);
+    applyLoadedState(room, next);
+  }
+
   function saveSoon() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      writeJSON(LS.state(S.room), S);
-      writeJSON(LS.room, S.room);
-    }, 350);
+    saveTimer = setTimeout(() => { persistState(); }, 350);
+  }
+
+  let persistBusy = false, persistAgain = false;
+  async function persistState() {
+    if (encMode) {
+      if (!sessionKey || locked) return;        // 잠긴 동안에는 평문을 저장하지 않습니다.
+      if (persistBusy) { persistAgain = true; return; }
+      persistBusy = true;
+      try {
+        const wire = await encryptWithKey(sessionKey, S);
+        try { localStorage.setItem(LS.state(S.room), wire); } catch (e) { /* private mode */ }
+        try { localStorage.setItem(LS.room, JSON.stringify(S.room)); } catch (e) {}
+      } catch (e) { /* ignore */ }
+      persistBusy = false;
+      if (persistAgain) { persistAgain = false; persistState(); }
+      return;
+    }
+    writeJSON(LS.state(S.room), S);
+    writeJSON(LS.room, S.room);
   }
 
   /* ---------------- sync ---------------- */
@@ -203,16 +390,42 @@
     return TOPIC_PREFIX + room.toLowerCase().replace(/[^a-z0-9]/g, '');
   }
 
-  function transmit(ev) {
-    const payload = JSON.stringify(ev);
-    if (conn.bc) { try { conn.bc.postMessage(ev); } catch (e) { /* noop */ } }
-    if (conn.mode === 'relay') {
-      fetch(RELAY + topicFor(S.room), {
+  function activeConnMode() {
+    // 암호화 방은 기존 '내 DB 주소'의 평문 GET 상태를 쓸 수 없어 공용 릴레이로 동작합니다.
+    if (encMode && conn.mode === 'custom') return 'relay';
+    return conn.mode;
+  }
+
+  // 구독할 릴레이: ntfy.sh(구독은 가능 · 구버전 방 읽기 호환 · 평문 메시지도 차단 카운트에 잡힘) + 게시 미러.
+  function subRelays() {
+    return RELAYS;
+  }
+
+  // 게시 가능한 릴레이(미러)로 순서대로 시도하고, 실패하면 다음 릴레이로 넘깁니다.
+  function postRelay(payload) {
+    const hosts = RELAYS.filter((h) => h.publish);
+    let idx = 0;
+    const next = () => {
+      if (idx >= hosts.length) { setConn('off', '끊김'); return; }
+      const h = hosts[idx++];
+      fetch(h.base + topicFor(S.room), {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: payload
-      }).catch(() => setConn('off', '끊김'));
-    } else if (conn.mode === 'custom' && conn.url) {
+      }).then((res) => {
+        if (!res.ok) throw new Error('relay ' + res.status);
+      }).catch(() => { next(); });
+    };
+    next();
+  }
+
+  // 와이어(이미 암호화된 봉투 문자열 또는 구버전 평문 JSON 문자열)를 bc·릴레이·커스텀으로 보냅니다.
+  function wireSend(payload) {
+    if (conn.bc) { try { conn.bc.postMessage(payload); } catch (e) { /* noop */ } }
+    const mode = activeConnMode();
+    if (mode === 'relay') {
+      postRelay(payload);
+    } else if (mode === 'custom' && conn.url) {
       fetch(conn.url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -221,7 +434,19 @@
     }
   }
 
+  function transmit(ev) {
+    if (encMode) {
+      if (!sessionKey || locked) return;
+      // 암호화 모드: 평문으로 절대 나가지 않습니다. 봉투(JSON) 한 덩어리만 전송합니다.
+      const key = sessionKey;
+      encryptWithKey(key, ev).then((wire) => wireSend(wire)).catch(() => { toast('암호화 전송에 실패했습니다.'); });
+      return;
+    }
+    wireSend(JSON.stringify(ev));
+  }
+
   function commit(ev) {
+    if (encMode && (locked || !sessionKey)) return;
     ev.v = 1;
     ev.id = ev.id || uid();
     ev.ts = ev.ts || now();
@@ -336,6 +561,92 @@
     render();
   }
 
+  function parseWire(data) {
+    if (typeof data === 'string') {
+      try { return JSON.parse(data); } catch (e) { return null; }
+    }
+    return data;
+  }
+
+  function rememberWire(k) {
+    if (seenWires.has(k)) return false;
+    seenWires.add(k);
+    if (seenWires.size > 4000) { const first = seenWires.values().next().value; seenWires.delete(first); }
+    return true;
+  }
+
+  // 받은 와이어를 처리합니다. 암호화 방에서는 봉투(aes-gcm-v1)만 복호화해 반영하고
+  // 평문 JSON은 절대 렌더하지 않고 차단 카운트만 올립니다.
+  function onWire(data) {
+    const o = parseWire(data);
+    if (!o) return;
+    if (encMode) {
+      if (locked || !sessionKey) return;
+      if (!isEnvelope(o)) {
+        const pk = 'p|' + String(o.id || JSON.stringify(o)).slice(0, 200);
+        if (!rememberWire(pk)) return;
+        e2eStats.plain++;
+        renderE2eStatus();
+        return;
+      }
+      const wk = 'e|' + o.iv + '|' + o.ct.slice(0, 40);
+      if (!rememberWire(wk)) return;               // 같은 암호문이 릴레이 여러 곳에서 와도 한 번만
+      const key = sessionKey;
+      aesDecryptToString(key, o).then((pt) => {
+        let ev = null;
+        try { ev = JSON.parse(pt); } catch (e) { ev = null; }
+        if (!ev) { e2eStats.failed++; renderE2eStatus(); scheduleRelockCheck(); return; }
+        e2eStats.ok++;
+        unlockVerdict = 'ok';
+        renderE2eStatus();
+        if (ev.v === 1) onIncoming(ev);
+      }).catch(() => {
+        e2eStats.failed++;
+        renderE2eStatus();
+        scheduleRelockCheck();
+      });
+      return;
+    }
+    onIncoming(o);
+  }
+
+  // 잠금 해제 때 확인하지 못한(빈 방) 상태로 들어왔는데 기존 암호문이 하나도 안 풀리면 → 비밀번호가 틀린 것.
+  // (같은 키로 풀리는 암호문이 곧바로 올 수 있으므로 잠깐 기다렸다가 판단합니다.)
+  let relockTimer = null;
+  function scheduleRelockCheck() {
+    if (relockTimer || unlockVerdict === 'ok' || locked) return;
+    relockTimer = setTimeout(() => {
+      relockTimer = null;
+      if (locked || unlockVerdict === 'ok') return;
+      if (e2eStats.failed > 0 && e2eStats.ok === 0) relockWrongPassword();
+    }, 1800);
+  }
+  function relockWrongPassword() {
+    if (!encMode || locked) return;
+    if (relockTimer) { clearTimeout(relockTimer); relockTimer = null; }
+    sessionKey = null;
+    locked = true;
+    disconnect();
+    forgetPass(S.room);
+    showLock('unlock');
+    lockFail('비밀번호가 맞지 않습니다');
+  }
+
+  // 암호화 다이얼로그/배지 문구를 갱신합니다(잠금 중에도 안전).
+  function renderE2eStatus() {
+    const statsEl = $('#e2eStats');
+    if (statsEl) {
+      statsEl.textContent = encMode
+        ? '🔐 AES-256-GCM · 복호화 실패 ' + e2eStats.failed + '건 · 평문 차단 ' + e2eStats.plain + '건'
+        : '⚠️ 비암호화 구버전 방입니다 — 새 암호화 방 코드와 비밀번호를 사용해 주세요.';
+    }
+    const dbBadge = $('#dbE2eBadge');
+    if (dbBadge) {
+      dbBadge.textContent = encMode ? '🔐 AES-256 암호화됨' : '⚠️ 비암호화 구버전';
+      dbBadge.className = 'e2e-badge ' + (encMode ? 'is-enc' : 'is-legacy');
+    }
+  }
+
   function publishSnapshot() {
     const mk = (part, data) => commit({ t: 'snap', part: part, data: data });
     mk('chars', { chars: Object.values(S.chars) });
@@ -355,6 +666,11 @@
   }
 
   function disconnect() {
+    if (conn.esList && conn.esList.length) {
+      conn.esList.forEach((es) => { try { es.close(); } catch (e) {} });
+    }
+    conn.esList = [];
+    conn.openHosts = 0;
     if (conn.es) { try { conn.es.close(); } catch (e) {} conn.es = null; }
     if (conn.pollTimer) { clearInterval(conn.pollTimer); conn.pollTimer = null; }
   }
@@ -364,13 +680,14 @@
     if (!conn.bc) {
       try {
         conn.bc = new BroadcastChannel('po-' + S.room);
-        conn.bc.onmessage = (e) => onIncoming(e.data);
+        conn.bc.onmessage = (e) => onWire(e.data);
       } catch (e) { conn.bc = null; }
     }
 
-    if (conn.mode === 'local') { setConn('on', '이 브라우저에서만'); return; }
+    const mode = activeConnMode();
+    if (mode === 'local') { setConn('on', '이 브라우저에서만'); return; }
 
-    if (conn.mode === 'custom') {
+    if (mode === 'custom') {
       if (!conn.url) { setConn('off', '주소 필요'); return; }
       setConn('connecting', '연결 확인 중');
       const pull = () => {
@@ -398,42 +715,51 @@
       return;
     }
 
-    // relay
+    // relay: 릴레이에 동시에 구독합니다(암호화 방은 게시 미러만, 구버전 방은 ntfy.sh까지).
     setConn('connecting', '연결 중');
-    // since=all: ntfy.sh에 남아 있는 최근 기록(약 12시간)을 모두 불러와, 창을 닫았던 피클의 자리도 그대로 보이게 합니다.
-    const url = RELAY + topicFor(S.room) + '/sse?since=all';
-    try {
-      const es = new EventSource(url);
-      conn.es = es;
-      es.onopen = () => {
-        setConn('on', '실시간 연결됨');
-        conn.tries = 0;
-        joinedAt = now();
-        if (meId) setTimeout(() => commit({ t: 'hello' }), 500);
-      };
-      es.onmessage = (e) => {
-        if (!e.data) return;
-        let msg;
-        try { msg = JSON.parse(e.data); } catch (err) { return; }
-        // ntfy 봉투: {id,event,message,...}
-        if (msg && msg.event && msg.event !== 'message') {
-          if (msg.event === 'open') setConn('on', '실시간 연결됨');
-          return;
-        }
-        const body = msg && msg.message ? msg.message : null;
-        if (!body) return;
-        let ev;
-        try { ev = JSON.parse(body); } catch (err) { return; }
-        onIncoming(ev);
-      };
-      es.onerror = () => {
-        conn.tries++;
-        setConn('connecting', '다시 연결 중');
-        if (conn.tries > 6) { setConn('off', '오프라인'); }
-      };
-    } catch (e) {
-      setConn('off', '오프라인');
-    }
+    conn.esList = [];
+    conn.openHosts = 0;
+    conn.helloSent = false;
+    conn.tries = 0;
+    // since=all: 릴레이에 남아 있는 최근 기록(약 12시간)을 모두 불러와, 창을 닫았던 피클의 자리도 그대로 보이게 합니다.
+    subRelays().forEach((host) => {
+      try {
+        const es = new EventSource(host.base + topicFor(S.room) + '/sse?since=all');
+        conn.esList.push(es);
+        es.onopen = () => {
+          conn.openHosts++;
+          conn.tries = 0;
+          joinedAt = now();
+          setConn('on', '실시간 연결됨');
+          if (meId && !conn.helloSent) {
+            conn.helloSent = true;
+            setTimeout(() => { if (!locked && meId) commit({ t: 'hello' }); }, 500);
+          }
+        };
+        es.onmessage = (e) => {
+          if (!e.data) return;
+          let msg;
+          try { msg = JSON.parse(e.data); } catch (err) { return; }
+          // ntfy 봉투: {id,event,message,...}
+          if (msg && msg.event && msg.event !== 'message') {
+            if (msg.event === 'open') { conn.tries = 0; setConn('on', '실시간 연결됨'); }
+            return;
+          }
+          const body = msg && msg.message ? msg.message : null;
+          if (!body) return;
+          onWire(body);
+        };
+        es.onerror = () => {
+          const anyOpen = conn.esList.some((x) => x.readyState === 1);
+          if (!anyOpen) {
+            conn.tries++;
+            setConn('connecting', '다시 연결 중');
+            if (conn.tries > 18) setConn('off', '오프라인');
+          }
+        };
+      } catch (e) { /* 이 릴레이는 건넘 */ }
+    });
+    if (!conn.esList.length) setConn('off', '오프라인');
   }
 
   /* ---------------- character art ---------------- */
@@ -869,7 +1195,14 @@
     S.chars[me.id] = me;
     selectedId = me.id;
     render();
-    connect();
+    // 이미 같은 방에 실시간 연결이 살아 있으면 다시 붙지 않고, 새로 들어온 인사(hello)만 보냅니다(요청 수 절약).
+    const live = conn.bc && conn.esList && conn.esList.some((x) => x.readyState === 1);
+    const liveLocal = conn.bc && conn.mode === 'local';
+    if (!live && !liveLocal) connect();
+    else if (!conn.helloSent) {
+      conn.helloSent = true;
+      setTimeout(() => { if (!locked && meId) commit({ t: 'hello' }); }, 300);
+    }
     commit({ t: 'char', char: me });
     toast(name + ' 님의 자리가 생겼습니다.');
   }
@@ -897,7 +1230,7 @@
     toast('내 피클을 저장했습니다.');
   }
 
-  /* ---------------- dialogs: db ---------------- */
+  /* ---------------- dialogs: db (방 입장 · 관리) ---------------- */
   function openDb() {
     $('#roomInput').value = S.room;
     const radios = $$('input[name="mode"]');
@@ -905,47 +1238,156 @@
     $('#customBox').hidden = conn.mode !== 'custom';
     $('#customUrl').value = conn.url || '';
     $('#customTestOut').textContent = '';
+    updateDbE2eUi();
     $('#dbDlg').showModal();
+  }
+
+  function updateDbE2eUi() {
+    const hint = $('#dbE2eHint');
+    const actions = $('#dbE2eActions');
+    const stored = $('#dbStoredPass');
+    const legacyBox = $('#legacyEncryptBox');
+    if (encMode) {
+      if (hint) hint.textContent = '이 방은 AES-256-GCM으로 종단간 암호화됩니다. 메시지·명부·업무 카드는 암호문으로만 전송되고, 비밀번호는 서버로 보내지 않습니다.';
+      if (actions) actions.hidden = false;
+      if (stored) {
+        stored.hidden = false;
+        const st = readStoredPass(S.room);
+        stored.textContent = st
+          ? (st.where === 'local' ? '기억된 비밀번호: 이 기기에 보관됨(자동 잠금 해제)' : '기억된 비밀번호: 이 탭에 보관됨')
+          : '기억된 비밀번호: 저장 안 함(새로고침하면 다시 입력)';
+      }
+      if (legacyBox) legacyBox.hidden = true;
+      const cp = $('#btnChangePass'); if (cp) cp.disabled = false;
+      const fp = $('#btnForgetPass'); if (fp) fp.disabled = !readStoredPass(S.room);
+    } else {
+      if (hint) hint.textContent = '이 방은 구버전 비암호화 방입니다. 새 암호화 방을 만들거나, 아래에서 비밀번호를 정해 이 방을 암호화 모드로 전환할 수 있습니다.';
+      if (actions) actions.hidden = true;
+      if (stored) stored.hidden = true;
+      if (legacyBox) legacyBox.hidden = false;
+    }
+    renderE2eStatus();
   }
 
   function applyDb() {
     const mode = ($$('input[name="mode"]').find((r) => r.checked) || {}).value || 'relay';
     const url = $('#customUrl').value.trim();
-    const room = ($('#roomInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    const room = normalizeRoom($('#roomInput').value || '');
     conn.mode = mode;
     conn.url = url;
     writeJSON(LS.conn, { mode: mode, url: url });
     const roomChanged = room && room !== S.room;
     if (roomChanged) {
-      S.room = room;
-      loadRoom(room);
-      if (meId && !S.chars[meId]) {
-        const p = readJSON(LS.profile, null);
-        S.chars[meId] = mkChar({
-          id: meId, name: (p && p.name) || '피클', initial: (p && p.initial) || 'ㅇ',
-          color: (p && p.color) || 'lilac', x: 40, y: 82, status: 'idle', owner: meId
-        });
-      }
-      history.replaceState(null, '', location.pathname + '?room=' + encodeURIComponent(room));
+      // 다른 방(특히 암호화 방)으로는 새로 불러와 잠금 화면부터 거칩니다.
+      writeJSON(LS.room, room);
+      location.href = location.pathname + '?room=' + encodeURIComponent(room);
+      return;
     }
     if (conn.bc) { try { conn.bc.close(); } catch (e) {} conn.bc = null; }
     render();
     connect();
     if (meId && S.chars[meId]) commit({ t: 'char', char: S.chars[meId] });
-    toast(roomChanged ? '방 ' + room + ' 으로 옮겼습니다.' : '연결 방식을 적용했습니다.');
+    toast('연결 방식을 적용했습니다.');
   }
 
   function inviteUrl() {
     return location.origin + location.pathname + '?room=' + encodeURIComponent(S.room);
   }
 
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => { window.prompt('이 링크를 복사해 보내세요', text); });
+    } else {
+      window.prompt('이 링크를 복사해 보내세요', text);
+    }
+  }
+
   function copyInvite() {
     const url = inviteUrl();
-    const done = () => toast('초대 링크를 복사했습니다 · 방 ' + S.room);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done).catch(() => { window.prompt('이 링크를 복사해 보내세요', url); });
-    } else {
-      window.prompt('이 링크를 복사해 보내세요', url);
+    // 비밀번호는 링크에 절대 포함하지 않습니다.
+    const msg = encMode
+      ? '초대 링크를 복사했습니다 · 비밀번호는 비공개로 따로 전달하세요'
+      : '초대 링크를 복사했습니다 · 방 ' + S.room;
+    copyText(url, msg);
+  }
+
+  /* ---------------- 새 암호화 방 · 비밀번호 관리 ---------------- */
+  function createEncryptedRoom() {
+    let code;
+    try { code = newEncryptedRoomCode(); }
+    catch (e) { toast('안전한 난수(crypto.getRandomValues)를 쓸 수 없습니다.'); return; }
+    if (!isEncryptedRoom(code)) { toast('새 방 코드를 만들지 못했습니다.'); return; }
+    pendingNewRoom = code;
+    const url = location.origin + location.pathname + '?room=' + encodeURIComponent(code);
+    $('#newRoomOut').hidden = false;
+    $('#newRoomCode').textContent = code;
+    $('#newRoomUrl').textContent = url;
+    $('#btnCopyNewInvite').hidden = false;
+    toast('새 암호화 방 코드를 만들었습니다.');
+  }
+
+  function copyNewInvite() {
+    if (!pendingNewRoom) return;
+    const url = location.origin + location.pathname + '?room=' + encodeURIComponent(pendingNewRoom);
+    // 비밀번호는 링크에 절대 포함하지 않습니다.
+    copyText(url, '초대 링크를 복사했습니다 · 비밀번호는 비공개로 따로 전달하세요');
+  }
+
+  function goNewRoom() {
+    if (!pendingNewRoom) return;
+    writeJSON(LS.room, pendingNewRoom);
+    location.href = location.pathname + '?room=' + encodeURIComponent(pendingNewRoom);
+  }
+
+  function forgetRememberedPass() {
+    forgetPass(S.room);
+    keyCache.clear();
+    updateDbE2eUi();
+    toast('기억된 비밀번호를 지웠습니다. 새로고침하면 다시 물어봅니다.');
+  }
+
+  function openChangePassword() {
+    if (!encMode || !sessionKey) return;
+    if ($('#dbDlg').open) $('#dbDlg').close('close');
+    showLock('change');
+  }
+
+  async function enableLegacyEncryption() {
+    if (encMode) return;
+    const inp = $('#legacyPass');
+    const pass = inp ? inp.value : '';
+    if (pass.length < E2E.minPass) { toast('비밀번호는 ' + E2E.minPass + '자 이상으로 정해 주세요.'); return; }
+    if (pass.length > E2E.maxPass) { toast('비밀번호는 ' + E2E.maxPass + '자 이하로 정해 주세요.'); return; }
+    if (!hasSubtle()) { toast('HTTPS 연결에서만 암호화를 켤 수 있습니다.'); return; }
+    const btn = $('#btnEnableEnc');
+    if (btn) btn.disabled = true;
+    try {
+      const key = await getRoomKey(S.room, pass);
+      encMode = true;
+      locked = false;
+      sessionKey = key;
+      writeJSON(LS_E2E.encFlag(S.room), true);
+      const rem = $('#legacyRemember');
+      storePass(S.room, pass, !!(rem && rem.checked));
+      if (inp) inp.value = '';
+      unlockVerdict = 'ok';
+      if (relockTimer) { clearTimeout(relockTimer); relockTimer = null; }
+      seenWires.clear();
+      e2eStats = { failed: 0, plain: 0, ok: 0 };
+      if ($('#dbDlg').open) $('#dbDlg').close('close');
+      applyRoomModeUi();
+      await persistState();
+      // 새 연결: 이제부터 들어오는 평문은 차단하고, 나가는 메시지는 암호문으로만 보냅니다.
+      if (conn.bc) { try { conn.bc.close(); } catch (e) {} conn.bc = null; }
+      connect();
+      if (meId && S.chars[meId]) commit({ t: 'char', char: Object.assign({}, S.chars[meId], { seen: now(), ts: now() }) });
+      render();
+      toast('이 방을 암호화 모드로 전환했습니다. 함께 쓰는 피클에게 비밀번호를 비공개로 전달하세요.');
+    } catch (err) {
+      encMode = false; sessionKey = null;
+      toast('암호화 전환에 실패했습니다.');
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -1165,6 +1607,18 @@
     });
 
     $('#btnCopyInvite').addEventListener('click', copyInvite);
+    $('#e2eBadge').addEventListener('click', openDb);
+    $('#btnLegacyNewRoom').addEventListener('click', () => { openDb(); createEncryptedRoom(); });
+    $('#btnNewEncRoom').addEventListener('click', createEncryptedRoom);
+    $('#btnCopyNewInvite').addEventListener('click', copyNewInvite);
+    $('#btnGoNewRoom').addEventListener('click', goNewRoom);
+    $('#btnChangePass').addEventListener('click', openChangePassword);
+    $('#btnForgetPass').addEventListener('click', forgetRememberedPass);
+    $('#btnEnableEnc').addEventListener('click', enableLegacyEncryption);
+    const legacyPass = $('#legacyPass');
+    if (legacyPass) legacyPass.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); enableLegacyEncryption(); }
+    });
 
     // keyboard: Esc closes selection
     document.addEventListener('keydown', (e) => {
@@ -1178,62 +1632,450 @@
     }
   }
 
-  /* ---------------- boot ---------------- */
-  function init() {
-    const savedConn = readJSON(LS.conn, null);
-    if (savedConn && savedConn.mode) { conn.mode = savedConn.mode; conn.url = savedConn.url || ''; }
+  /* ---------------- 방 모드 UI (잠금 화면 · 배지 · 구버전 경고) ---------------- */
+  let bound = false;
+  let loopsStarted = false;
 
-    const qs = new URLSearchParams(location.search);
-    let room = (qs.get('room') || readJSON(LS.room, '') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!room) room = code6();
-    loadRoom(room);
-    writeJSON(LS.room, room);
+  function bindOnce() { if (bound) return; bound = true; bind(); }
 
+  function applyRoomModeUi() {
+    document.body.dataset.roomMode = encMode ? 'enc' : 'legacy';
+    const lb = $('#legacyBanner');
+    if (lb) lb.hidden = !!encMode;
+    const badge = $('#e2eBadge');
+    if (badge) {
+      badge.hidden = false;
+      if (encMode) {
+        badge.className = 'e2e-badge is-enc';
+        badge.innerHTML = '<span aria-hidden="true">🔐</span> AES-256 암호화됨';
+        badge.title = 'AES-256-GCM 종단간 암호화 방 · 눌러서 방 관리';
+      } else {
+        badge.className = 'e2e-badge is-legacy';
+        badge.innerHTML = '<span aria-hidden="true">⚠️</span> 비암호화 구버전';
+        badge.title = '암호화 적용 전 구버전 방 · 눌러서 방 관리';
+      }
+    }
+    const re = $('#roomEncState');
+    if (re) re.textContent = encMode ? '🔐 AES-256-GCM' : '⚠️ 비암호화 구버전';
+    updateDbE2eUi();
+  }
+
+  function setLockStatus(msg) {
+    const el = $('#lockStatus');
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.hidden = false; } else { el.textContent = ''; el.hidden = true; }
+  }
+  function clearLockError() {
+    const el = $('#lockError');
+    if (!el) return;
+    el.textContent = ''; el.hidden = true;
+  }
+  function lockFail(msg) {
+    const el = $('#lockError');
+    if (el) { el.textContent = msg; el.hidden = false; }
+    const scr = $('#lockScreen');
+    if (scr) { scr.classList.remove('shake'); void scr.offsetWidth; scr.classList.add('shake'); }
+    const inp = $('#lockPass');
+    if (inp && !inp.disabled) { try { inp.focus(); inp.select(); } catch (e) {} }
+  }
+  function setLockBusy(b) {
+    lockBusy = !!b;
+    const btn = $('#lockSubmit');
+    if (!btn) return;
+    btn.disabled = !!b;
+    btn.textContent = b ? '확인 중…' : (lockMode === 'change' ? '비밀번호 바꾸고 다시 잠그기' : '사무실 열기');
+  }
+
+  function showLock(mode) {
+    lockMode = mode === 'change' ? 'change' : 'unlock';
+    const scr = $('#lockScreen');
+    document.documentElement.classList.remove('prelock');
+    document.body.classList.add('is-locked');
+    if (scr) scr.hidden = false;
+    const isChange = lockMode === 'change';
+    const title = $('#lockTitle');
+    if (title) title.textContent = isChange ? '비밀번호 변경 · 재잠금' : '합동 비서실 · 잠긴 방';
+    const desc = $('#lockDesc');
+    if (desc) desc.textContent = isChange
+      ? '현재 비밀번호를 확인한 뒤 새 비밀번호를 정합니다. 바꾸면 사무실이 다시 잠깁니다.'
+      : '종단간 암호화된 방입니다. 비밀번호를 확인해야 대화와 명부가 보입니다.';
+    const lbl = $('#lockPassLabel');
+    if (lbl) lbl.textContent = isChange ? '현재 비밀번호' : '비밀번호';
+    const pass = $('#lockPass');
+    if (pass) { pass.value = ''; pass.type = 'password'; pass.placeholder = isChange ? '지금 쓰는 비밀번호' : '방 비밀번호'; }
+    const cf = $('#lockChangeFields'); if (cf) cf.hidden = !isChange;
+    const np = $('#lockNewPass'); if (np) { np.value = ''; np.type = 'password'; }
+    const np2 = $('#lockNewPass2'); if (np2) { np2.value = ''; np2.type = 'password'; }
+    const eye = $('#lockEye');
+    if (eye) { eye.textContent = '👁'; eye.setAttribute('aria-pressed', 'false'); eye.setAttribute('aria-label', '비밀번호 보이기'); }
+    const rr = $('#lockRememberRow'); if (rr) rr.hidden = isChange;
+    const rh = $('#lockRememberHint'); if (rh) rh.hidden = isChange;
+    const rrInput = $('#lockRemember');
+    if (rrInput && !isChange) {
+      const stored = readStoredPass(S.room);
+      rrInput.checked = !!(stored && stored.where === 'local');
+    }
+    const cancel = $('#lockCancel'); if (cancel) cancel.hidden = !isChange;
+    const lrc = $('#lockRoomCode'); if (lrc) lrc.textContent = S.room || '——————';
+    clearLockError();
+    setLockStatus('');
+    setLockBusy(false);
+    setTimeout(() => { try { const inp = $('#lockPass'); if (inp && !lockBusy) inp.focus(); } catch (e) {} }, 80);
+  }
+
+  function hideLock() {
+    const scr = $('#lockScreen');
+    if (scr) scr.hidden = true;
+    document.body.classList.remove('is-locked');
+    document.documentElement.classList.remove('prelock');
+  }
+
+  function bindLockScreen() {
+    const form = $('#lockForm');
+    if (!form) return;
+    form.addEventListener('submit', onLockSubmit);
+    const eye = $('#lockEye');
+    if (eye) eye.addEventListener('click', () => {
+      const inputs = $$('.lock-pass', form);
+      const show = inputs.some((i) => i.type === 'password');
+      inputs.forEach((i) => { i.type = show ? 'text' : 'password'; });
+      eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+      eye.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보이기');
+      eye.textContent = show ? '🙈' : '👁';
+    });
+    const cancel = $('#lockCancel');
+    if (cancel) cancel.addEventListener('click', cancelPasswordChange);
+  }
+
+  /* ---------------- 잠금 해제 · 비밀번호 확인 ---------------- */
+  // 각 릴레이에 잠깐 SSE(since=all)로 붙어 남아 있는 최근 메시지 본문을 모아 봅니다.
+  // (JSON poll은 복제 지연·호스트별 500 오류가 있어 잠금 확인에는 SSE를 씁니다.)
+  // 반환: 본문 객체 배열, 어느 릴레이에도 연결하지 못하면 null
+  function fetchRelaySnapshot(room, timeoutMs) {
+    return new Promise((resolve) => {
+      const bodies = [];
+      const streams = [];
+      let opened = 0, done = false, quietTimer = null;
+      const finish = () => {
+        if (done) return; done = true;
+        clearTimeout(hardTimer); clearTimeout(quietTimer);
+        streams.forEach((es) => { try { es.close(); } catch (e) {} });
+        resolve(opened > 0 || bodies.length > 0 ? bodies : null);
+      };
+      const hardTimer = setTimeout(finish, timeoutMs || 2400);
+      const armQuiet = (ms) => {
+        clearTimeout(quietTimer);
+        quietTimer = setTimeout(finish, ms);
+      };
+      const hosts = subRelays();
+      hosts.forEach((host) => {
+        try {
+          const es = new EventSource(host.base + topicFor(room) + '/sse?since=all');
+          streams.push(es);
+          es.onopen = () => {
+            opened++;
+            // 모든 릴레이에 붙었는데 아직 아무 메시지도 없으면 곧 빈 방으로 판단합니다.
+            if (bodies.length === 0 && opened >= hosts.length) { clearTimeout(quietTimer); quietTimer = setTimeout(finish, 650); }
+          };
+          es.onmessage = (e) => {
+            if (!e.data) return;
+            let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+            if (!m || m.event !== 'message' || typeof m.message !== 'string') return;
+            const body = parseWire(m.message);
+            if (!body) return;
+            bodies.push(body);
+            armQuiet(350);   // 캐시된 메시지가 다 온 뒤 350ms 조용하면 끝 (최신 암호문까지 봐야 함)
+          };
+        } catch (e) { /* 이 릴레이는 건넘 */ }
+      });
+    });
+  }
+
+  // ① 이 기기의 암호화 캐시 → ② 릴레이의 기존 암호문(처음·중간·마지막) 순으로 시험합니다.
+  // → 'ok' | 'mismatch' | 'empty'(기존 암호문이 없는 빈 방)
+  async function verifyKeyForRoom(room, key) {
+    const localSaved = readJSON(LS.state(room), null);
+    let localChecked = false, localOk = false;
+    if (localSaved && isEnvelope(localSaved)) {
+      localChecked = true;
+      try { await aesDecryptToString(key, localSaved); localOk = true; } catch (e) { localOk = false; }
+    }
+    if (localOk) return 'ok';
+    const wires = await fetchRelaySnapshot(room);
+    const envs = [];
+    const envSeen = {};
+    (wires || []).forEach((w) => {
+      if (!isEnvelope(w)) return;
+      const k = w.iv + '|' + w.ct.slice(0, 40);
+      if (envSeen[k]) return;
+      envSeen[k] = true;
+      envs.push(w);
+    });
+    if (envs.length) {
+      // 같은 키로 만든 암호문이면 어느 것이든 풀립니다. 비밀번호를 바꾼 방은 옛 키·새 키가 섞여 있으므로
+      // 처음·마지막·중간·끝에서 두 번째까지 몇 개를 골고루 시험합니다.
+      const idxs = [0, envs.length - 1, Math.floor(envs.length / 2), envs.length - 2, 1];
+      const tried = {};
+      for (let i = 0; i < idxs.length; i++) {
+        const idx = idxs[i];
+        if (idx < 0 || idx >= envs.length || tried[idx]) continue;
+        tried[idx] = true;
+        try { await aesDecryptToString(key, envs[idx]); return 'ok'; } catch (e) { /* 다음 시험 */ }
+      }
+      return 'mismatch';
+    }
+    if (localChecked) return 'mismatch';
+    return 'empty';
+  }
+
+  async function onLockSubmit(e) {
+    if (e) e.preventDefault();
+    if (lockBusy) return;
+    if (lockMode === 'change') { await submitPasswordChange(); return; }
+    const inp = $('#lockPass');
+    const pass = inp ? inp.value : '';
+    if (!pass) { lockFail('비밀번호를 입력해 주세요'); return; }
+    await unlockWithPass(pass, { silent: false });
+  }
+
+  async function unlockWithPass(pass, opts) {
+    opts = opts || {};
+    clearLockError();
+    if (!hasSubtle()) {
+      lockFail('이 연결에서는 암호화(crypto.subtle)를 쓸 수 없습니다. HTTPS 주소로 열어 주세요. 평문으로 자동 전환하지 않습니다.');
+      return false;
+    }
+    setLockBusy(true);
+    setLockStatus(opts.silent ? '기억된 비밀번호로 여는 중…' : '비밀번호를 확인하는 중…');
+    try {
+      const key = await getRoomKey(S.room, pass);
+      const verdict = await verifyKeyForRoom(S.room, key);
+      if (verdict === 'mismatch') {
+        keyCache.delete(S.room + '\u0000' + pass);
+        setLockBusy(false);
+        setLockStatus('');
+        if (opts.silent) forgetPass(S.room);
+        lockFail(opts.silent
+          ? '비밀번호가 맞지 않습니다 — 기억된 비밀번호를 지웠습니다. 다시 입력해 주세요'
+          : '비밀번호가 맞지 않습니다');
+        return false;
+      }
+      if (!opts.silent) {
+        const rem = $('#lockRemember');
+        storePass(S.room, pass, !!(rem && rem.checked));
+      } else {
+        const stored = readStoredPass(S.room);
+        const rem = $('#lockRemember');
+        if (rem) rem.checked = !!(stored && stored.where === 'local');
+      }
+      setLockBusy(false);
+      setLockStatus('');
+      await finishUnlock(key, verdict);
+      return true;
+    } catch (err) {
+      setLockBusy(false);
+      setLockStatus('');
+      lockFail('암호화 처리 중 오류가 났습니다: ' + (err && err.message ? err.message : err));
+      return false;
+    }
+  }
+
+  async function finishUnlock(key, verdict) {
+    sessionKey = key;
+    locked = false;
+    unlockVerdict = verdict === 'ok' ? 'ok' : 'empty';
+    if (relockTimer) { clearTimeout(relockTimer); relockTimer = null; }
+    seenWires.clear();
+    e2eStats = { failed: 0, plain: 0, ok: 0 };
+    const lp = $('#lockPass'); if (lp) lp.value = '';
+    const np1 = $('#lockNewPass'); if (np1) np1.value = '';
+    const np2 = $('#lockNewPass2'); if (np2) np2.value = '';
+    hideLock();
+    await loadEncryptedRoom(S.room, key);
     const profile = readJSON(LS.profile, null);
     if (profile && profile.id && S.chars[profile.id]) {
       meId = profile.id;
       S.chars[meId].seen = now();
       selectedId = meId;
     }
-    if (!location.search.includes('room=')) {
-      history.replaceState(null, '', location.pathname + '?room=' + encodeURIComponent(room));
-    }
-
-    bind();
+    bindOnce();
+    applyRoomModeUi();
     render();
     connect();
-
+    startLoops();
+    persistState();   // 로컬 캐시를 바로 암호문 봉투로 저장
     if (meId) {
       commit({ t: 'char', char: Object.assign({}, S.chars[meId], { seen: now(), ts: now() }) });
     } else {
-      setTimeout(() => openJoin(), 260);
+      setTimeout(() => { if (!locked) openJoin(); }, 260);
     }
+    toast('🔐 암호화된 사무실을 열었습니다.');
+  }
+
+  async function submitPasswordChange() {
+    if (!sessionKey) { showLock('unlock'); return; }
+    const cur = ($('#lockPass') && $('#lockPass').value) || '';
+    const p1 = ($('#lockNewPass') && $('#lockNewPass').value) || '';
+    const p2 = ($('#lockNewPass2') && $('#lockNewPass2').value) || '';
+    if (!cur) { lockFail('현재 비밀번호를 입력해 주세요'); return; }
+    if (p1.length < E2E.minPass) { lockFail('새 비밀번호는 ' + E2E.minPass + '자 이상으로 정해 주세요'); return; }
+    if (p1.length > E2E.maxPass) { lockFail('새 비밀번호는 ' + E2E.maxPass + '자 이하로 정해 주세요'); return; }
+    if (p1 !== p2) { lockFail('새 비밀번호가 서로 다릅니다'); return; }
+    setLockBusy(true);
+    setLockStatus('현재 비밀번호를 확인하는 중…');
+    try {
+      // 지금 세션 키로 시험 암호문을 만들어, 입력한 현재 비밀번호로 풀리는지로 확인합니다.
+      const probe = await aesEncryptText(sessionKey, 'pickle-office-probe');
+      let curOk = false;
+      try {
+        const cand = await getRoomKey(S.room, cur);
+        const t = await aesDecryptToString(cand, probe);
+        curOk = (t === 'pickle-office-probe');
+      } catch (e) { curOk = false; }
+      if (!curOk) {
+        keyCache.delete(S.room + '\u0000' + cur);
+        setLockBusy(false);
+        setLockStatus('');
+        lockFail('현재 비밀번호가 맞지 않습니다');
+        return;
+      }
+      const newKey = await deriveRoomKey(S.room, p1);
+      keyCache.clear();
+      keyCache.set(S.room + '\u0000' + p1, newKey);
+      sessionKey = newKey;
+      locked = false;
+      unlockVerdict = 'ok';
+      await persistState();            // 지금 상태를 새 키로 암호화해 로컬에 다시 저장
+      // 다시 잠금
+      sessionKey = null;
+      locked = true;
+      disconnect();
+      forgetPass(S.room);
+      showLock('unlock');
+      setLockStatus('비밀번호를 바꿨습니다. 새 비밀번호로 사무실을 다시 열어 주세요.');
+    } catch (err) {
+      setLockBusy(false);
+      setLockStatus('');
+      lockFail('비밀번호를 바꾸지 못했습니다: ' + (err && err.message ? err.message : err));
+    }
+  }
+
+  function cancelPasswordChange() {
+    if (lockMode !== 'change') return;
+    if (encMode && sessionKey && !locked) {
+      // 아직 비밀번호를 바꾸기 전 → 사무실로 복귀
+      hideLock();
+      render();
+    } else {
+      showLock('unlock');
+    }
+  }
+
+  /* ---------------- 부팅 · 반복 타이머 ---------------- */
+  function startLoops() {
+    if (loopsStarted) return;
+    loopsStarted = true;
 
     // presence heartbeat
     setInterval(() => {
-      if (!meId || !S.chars[meId]) return;
+      if (locked || !meId || !S.chars[meId]) return;
+      if (encMode && (!sessionKey || locked)) return;
       const c = Object.assign({}, S.chars[meId], { seen: now(), ts: now() });
       commit({ t: 'char', char: c });
     }, 30000);
 
     // repaint presence freshness (입력 중인 칸을 지우지 않도록 피클 표시만 갱신)
-    setInterval(() => { renderChars(); renderRoster(); }, 20000);
+    setInterval(() => { if (locked) return; renderChars(); renderRoster(); }, 20000);
 
     // flush flash bubbles
     setInterval(() => {
       let dirty = false;
       flashes.forEach((v, k) => { if (v.until <= now()) { flashes.delete(k); dirty = true; } });
-      if (dirty) renderChars();
+      if (dirty && !locked) renderChars();
     }, 1000);
 
     window.addEventListener('beforeunload', () => {
-      writeJSON(LS.state(S.room), S);
+      if (!encMode) writeJSON(LS.state(S.room), S);
+      else if (sessionKey && !locked) persistState();
+      disconnect();
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && conn.mode === 'relay' && (!conn.es || conn.es.readyState === 2)) {
+      if (locked) return;
+      if (document.visibilityState === 'visible' && activeConnMode() === 'relay' && (!conn.esList.length || conn.esList.every((x) => x.readyState === 2))) {
         connect();
       }
     });
+  }
+
+  function bootLegacyRoom(room) {
+    encMode = false;
+    locked = false;
+    sessionKey = null;
+    document.documentElement.classList.remove('prelock');
+    document.body.classList.remove('is-locked');
+    const scr = $('#lockScreen'); if (scr) scr.hidden = true;
+    S.room = room;
+    writeJSON(LS.room, room);
+    loadRoom(room);
+    const profile = readJSON(LS.profile, null);
+    if (profile && profile.id && S.chars[profile.id]) {
+      meId = profile.id;
+      S.chars[meId].seen = now();
+      selectedId = meId;
+    }
+    bindOnce();
+    applyRoomModeUi();
+    render();
+    connect();
+    startLoops();
+    if (meId) {
+      commit({ t: 'char', char: Object.assign({}, S.chars[meId], { seen: now(), ts: now() }) });
+    } else {
+      setTimeout(() => openJoin(), 260);
+    }
+  }
+
+  async function bootEncryptedRoom(room) {
+    encMode = true;
+    locked = true;
+    sessionKey = null;
+    S.room = room;
+    S.chars = {}; S.gone = {}; S.chat = []; S.cases = []; S.notes = []; S.tasks = [];
+    e2eStats = { failed: 0, plain: 0, ok: 0 };
+    writeJSON(LS.room, room);
+    showLock('unlock');
+    if (!hasSubtle()) {
+      lockFail('이 연결에서는 암호화(crypto.subtle)를 쓸 수 없습니다. HTTPS 주소로 열어 주세요. 평문으로 자동 전환하지 않습니다.');
+      const sb = $('#lockSubmit');
+      if (sb) { sb.disabled = true; sb.textContent = '암호화 사용 불가'; }
+      return;
+    }
+    const stored = readStoredPass(room);
+    if (stored && stored.pass) {
+      setLockStatus('기억된 비밀번호로 여는 중…');
+      const ok = await unlockWithPass(stored.pass, { silent: true });
+      if (!ok) {
+        const el = $('#lockError');
+        if (el && el.hidden) lockFail('비밀번호가 맞지 않습니다');
+      }
+    }
+  }
+
+  /* ---------------- boot ---------------- */
+  function init() {
+    const savedConn = readJSON(LS.conn, null);
+    if (savedConn && savedConn.mode) { conn.mode = savedConn.mode; conn.url = savedConn.url || ''; }
+
+    const qs = new URLSearchParams(location.search);
+    const qRoom = normalizeRoom(qs.get('room') || '');
+    const storedRoom = normalizeRoom(readJSON(LS.room, ''));
+    let room = qRoom || storedRoom || code6();
+    if (!qs.get('room')) {
+      history.replaceState(null, '', location.pathname + '?room=' + encodeURIComponent(room));
+    }
+    bindLockScreen();
+    if (roomNeedsLock(room)) bootEncryptedRoom(room);
+    else bootLegacyRoom(room);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

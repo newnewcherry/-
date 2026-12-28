@@ -24,6 +24,7 @@
 }
 
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{height:100%}
 body{
   margin:0;
@@ -61,7 +62,7 @@ body{
 }
 .pill:hover{background:rgba(201,162,74,.17); border-color:rgba(201,162,74,.5)}
 .pill-label{font-size:9px; letter-spacing:.2em; color:rgba(240,229,207,.45)}
-.pill b{font-family:var(--serif); letter-spacing:.14em; font-size:13px; color:var(--brass-hi)}
+.pill b{font-family:var(--serif); letter-spacing:.08em; font-size:13px; color:var(--brass-hi)}
 
 .icon-btn{
   display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
@@ -300,7 +301,7 @@ body{
 .live-tag .dot{width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px rgba(143,196,122,.8); animation:pulse 2.4s infinite}
 .aside-note{font-size:11px; line-height:1.65; color:rgba(240,229,207,.36); margin:10px 4px 0}
 
-input[type=text],input[type=url],textarea,select{
+input[type=text],input[type=url],input[type=password],textarea,select{
   width:100%; font-family:var(--sans); font-size:13px; color:var(--cream);
   background:rgba(12,7,4,.55); border:1px solid rgba(240,229,207,.16); border-radius:9px; padding:10px 12px;
   outline:none; transition:.16s;
@@ -448,4 +449,106 @@ select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,v
   .char-bubble{font-size:9.5px; padding:4px 7px}
   .map-stage{aspect-ratio:4/3}
   .map-hint{display:none}
+}
+
+/* ============================================================
+   종단간 암호화 — 잠금 화면 · 배지 · 구버전 경고
+   ============================================================ */
+html.prelock .app, html.prelock .grain{visibility:hidden}
+body.is-locked{overflow:hidden}
+body.is-locked .app{display:none}
+body.is-locked .grain{display:none}
+
+.lock{
+  position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center;
+  padding:28px 16px; overflow-y:auto; overflow-x:hidden;
+  background:
+    radial-gradient(760px 460px at 18% -4%, rgba(255,150,70,.15), transparent 70%),
+    radial-gradient(700px 520px at 94% 6%, rgba(160,190,230,.08), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255,226,180,.018) 0 2px, transparent 2px 118px),
+    linear-gradient(180deg,#1a0f09 0%, #120a06 55%, #0b0604 100%);
+}
+.lock-card{
+  position:relative; width:min(440px,100%); border-radius:22px; padding:32px 28px 22px;
+  background:linear-gradient(180deg, rgba(56,34,23,.97), rgba(27,16,10,.99));
+  border:1px solid rgba(201,162,74,.42);
+  box-shadow:0 40px 90px -30px #000, 0 0 0 1px rgba(255,226,180,.05) inset, 0 0 80px -24px rgba(255,160,70,.28);
+  text-align:center;
+}
+.lock-card::after{content:""; position:absolute; inset:9px; border:1px solid rgba(201,162,74,.15); border-radius:16px; pointer-events:none}
+.lock-eyebrow{margin:0 0 14px; font-family:var(--serif); font-size:9.5px; letter-spacing:.3em; color:rgba(201,162,74,.72)}
+.lock-emblem{
+  width:66px; height:66px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; font-size:28px;
+  background:radial-gradient(circle at 35% 30%, rgba(240,215,154,.3), rgba(201,162,74,.08) 70%);
+  border:1px solid rgba(201,162,74,.55); box-shadow:0 0 32px -6px rgba(201,162,74,.55), inset 0 0 18px rgba(0,0,0,.4);
+}
+.lock-title{margin:0; font-family:var(--serif); font-size:23px; color:var(--brass-hi); letter-spacing:.02em; line-height:1.3}
+.lock-room{margin:8px 0 0; font-size:11.5px; color:rgba(240,229,207,.55)}
+.lock-room b{font-family:var(--serif); letter-spacing:.08em; color:var(--brass-hi); font-size:13px; word-break:break-all}
+.lock-desc{margin:9px 0 18px; font-size:12px; line-height:1.65; color:rgba(240,229,207,.55)}
+.lock-form{text-align:left}
+.lock-field{display:block; margin-bottom:12px}
+.lock-field > span{display:block; font-size:10.5px; letter-spacing:.12em; color:rgba(240,229,207,.55); margin-bottom:6px}
+.lock-input-row{position:relative; display:flex}
+.lock-input-row input{padding-right:46px}
+.lock-eye{
+  position:absolute; right:6px; top:50%; transform:translateY(-50%); width:34px; height:34px; border-radius:8px;
+  border:1px solid transparent; background:transparent; color:var(--cream-dim); font-size:15px; cursor:pointer; line-height:1;
+}
+.lock-eye:hover{background:rgba(201,162,74,.12); border-color:rgba(201,162,74,.35)}
+.lock-remember{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--cream-dim); margin:4px 0 2px; cursor:pointer}
+.lock-remember input{accent-color:#c9a24a; width:15px; height:15px; margin:0}
+.lock-remember-hint{margin:0 0 12px; font-size:10.5px; line-height:1.55; color:rgba(240,229,207,.38)}
+.lock-error{margin:0 0 10px; padding:8px 11px; border-radius:9px; font-size:12px; line-height:1.5; color:#ffd4cc; background:rgba(190,62,44,.22); border:1px solid rgba(226,120,100,.45)}
+.lock-status{margin:0 0 10px; font-size:11.5px; line-height:1.5; color:var(--brass-hi)}
+.lock-actions{display:flex; gap:9px; margin-top:4px}
+.lock-submit{flex:1; padding:12px 16px; font-size:13.5px}
+.lock-submit:disabled{opacity:.6; cursor:wait}
+.lock-cancel{flex:none}
+.lock-warn{margin:0 0 12px; padding:8px 11px; border-radius:9px; font-size:11px; line-height:1.55; color:#f0d2a0; background:rgba(201,162,74,.1); border:1px dashed rgba(201,162,74,.35)}
+.lock-crypto{margin:16px 0 0; font-size:9.5px; letter-spacing:.05em; color:rgba(240,229,207,.32); line-height:1.6}
+.lock-foot{margin:10px 0 0; font-size:10.5px}
+.lock-foot a{color:rgba(201,162,74,.62); text-decoration:none}
+.lock-foot a:hover{color:var(--brass-hi); text-decoration:underline}
+.lock.shake .lock-card{animation:lockShake .34s ease}
+@keyframes lockShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+.e2e-badge{
+  display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px;
+  font-family:var(--sans); font-size:11.5px; font-weight:600; letter-spacing:.02em; cursor:pointer; transition:.16s; white-space:nowrap;
+}
+.e2e-badge.is-enc{color:#d9f0c8; background:rgba(110,170,90,.14); border:1px solid rgba(143,196,122,.5); box-shadow:0 0 18px -8px rgba(143,196,122,.5)}
+.e2e-badge.is-enc:hover{background:rgba(143,196,122,.22)}
+.e2e-badge.is-legacy{color:#ffdba8; background:rgba(224,169,90,.14); border:1px solid rgba(224,169,90,.5)}
+.e2e-badge.is-legacy:hover{background:rgba(224,169,90,.24)}
+
+.legacy-banner{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin:0 0 10px; padding:11px 14px; border-radius:12px;
+  background:linear-gradient(180deg, rgba(120,72,20,.55), rgba(70,40,12,.6));
+  border:1px solid rgba(240,176,74,.65); color:#ffe3b0; font-size:12.5px; font-weight:600; line-height:1.5;
+  box-shadow:0 0 26px -12px rgba(255,170,60,.55);
+}
+.legacy-banner .lb-text{flex:1; min-width:200px}
+.legacy-banner .btn{flex:none}
+.e2e-stats{margin:8px 0 0; font-size:10.5px; line-height:1.55; color:rgba(240,229,207,.42)}
+
+.e2e-panel .e2e-badge{margin-bottom:4px; cursor:default}
+.e2e-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.e2e-actions .btn:disabled{opacity:.4; cursor:not-allowed}
+.mini-check{display:inline-flex; align-items:center; gap:7px; margin-top:8px; font-size:11.5px; color:var(--cream-dim); cursor:pointer}
+.mini-check input{accent-color:#c9a24a; width:14px; height:14px; margin:0}
+.new-room-box .room-row{flex-wrap:wrap}
+.new-room-out{margin-top:10px; padding:11px 12px; border-radius:10px; background:rgba(12,7,4,.45); border:1px dashed rgba(201,162,74,.35)}
+.new-room-out p{margin:0 0 6px; font-size:12px}
+.new-room-out .nr-code b{font-family:var(--serif); letter-spacing:.08em; color:var(--brass-hi); font-size:14px; word-break:break-all}
+.new-room-out .nr-url{font-size:11px; color:rgba(240,229,207,.6); word-break:break-all; font-family:ui-monospace,Menlo,Consolas,monospace}
+.new-room-out .nr-note{margin:0 0 9px; color:#f0d79a}
+
+@media (max-width:520px){
+  .lock{padding:18px 12px; align-items:flex-start}
+  .lock-card{padding:26px 18px 18px; margin:auto 0}
+  .lock-title{font-size:20px}
+  .top-actions{row-gap:7px}
+  .e2e-badge{padding:6px 10px; font-size:10.5px}
 }

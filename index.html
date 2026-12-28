@@ -9,7 +9,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Noto+Serif+KR:wght@400;600;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=221b14" />
+<link rel="stylesheet" href="styles.css?v=221b15" />
+<script>
+  /* 암호화 방(?room=221B-… / E-…)은 첫 그림부터 사무실을 가리고 잠금 화면만 보여 줍니다. */
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('room') || '';
+      var s = q.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      var compact = s.replace(/-/g, '');
+      if (/^E-/.test(s) || /^221B[A-Z0-9]{8,}$/.test(compact)) document.documentElement.classList.add('prelock');
+    } catch (e) {}
+  })();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231410'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23c9a24a' font-family='Georgia,serif'%3E%EC%B0%BE%3C/text%3E%3C/svg%3E" />
 </head>
 <body data-tab="map">
@@ -32,6 +43,7 @@
         <span class="pill-label">ROOM</span>
         <b id="roomCode">——————</b>
       </button>
+      <button class="e2e-badge is-legacy" id="e2eBadge" type="button" title="방 암호화 상태 · 방 관리" hidden>⚠️ 비암호화 구버전</button>
       <button class="icon-btn" id="btnDb" type="button" title="실시간 연결 설정" aria-label="실시간 연결 설정">
         <span class="conn-dot" id="connDot" data-state="off"></span>
         <span class="conn-text" id="connText">연결 중</span>
@@ -42,6 +54,11 @@
       </button>
     </div>
   </header>
+
+  <div class="legacy-banner" id="legacyBanner" role="alert" hidden>
+    <span class="lb-text">⚠️ 암호화 적용 전 구버전 방입니다 — 보안 강화를 위해 새 암호화 방 코드와 비밀번호를 사용해 주세요</span>
+    <button class="btn brass sm" id="btnLegacyNewRoom" type="button">새 암호화 방 만들기</button>
+  </div>
 
   <nav class="tabs" role="tablist" aria-label="비서실 구역">
     <button class="tab is-active" data-go="map" role="tab" aria-selected="true"><i>①</i> 오피스 맵</button>
@@ -471,9 +488,11 @@
           <div class="panel room-panel">
             <h3 class="panel-title">방 정보</h3>
             <div class="kv"><span>방 코드</span><b id="roomCode2">——————</b></div>
+            <div class="kv"><span>암호화</span><b id="roomEncState">—</b></div>
             <div class="kv"><span>지금 접속</span><b id="connText2">연결 중</b></div>
             <div class="kv"><span>지금 함께 있는 피클</span><b id="peopleCount">1</b></div>
             <p class="hint">한 번 들어온 피클은 창을 닫아도 자리를 지킵니다. 같은 방 코드를 쓰는 피클은 자리·상태·브리핑을 함께 봅니다.</p>
+            <p class="e2e-stats" id="e2eStats"></p>
             <button class="btn ghost wide" id="btnDb2" type="button">실시간 연결 설정</button>
             <button class="btn ghost wide" id="btnSweep" type="button" data-sweep="1">오래된 자리 정리</button>
           </div>
@@ -546,6 +565,56 @@
   </footer>
 </div>
 
+<!-- ============ LOCK SCREEN (E2E ENCRYPTED ROOM) ============ -->
+<div class="lock" id="lockScreen" hidden>
+  <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <p class="lock-eyebrow">221B BAKER STREET · SECRETARIAT</p>
+    <div class="lock-emblem" aria-hidden="true"><span>🔐</span></div>
+    <h1 class="lock-title" id="lockTitle">합동 비서실 · 잠긴 방</h1>
+    <p class="lock-room">방 코드 <b id="lockRoomCode">——————</b></p>
+    <p class="lock-desc" id="lockDesc">종단간 암호화된 방입니다. 비밀번호를 확인해야 대화와 명부가 보입니다.</p>
+
+    <form class="lock-form" id="lockForm" autocomplete="off" novalidate>
+      <label class="lock-field">
+        <span id="lockPassLabel">비밀번호</span>
+        <div class="lock-input-row">
+          <input type="password" class="lock-pass" id="lockPass" maxlength="128" placeholder="방 비밀번호" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          <button type="button" class="lock-eye" id="lockEye" aria-label="비밀번호 보이기" aria-pressed="false" title="비밀번호 보이기/숨기기">👁</button>
+        </div>
+      </label>
+
+      <div id="lockChangeFields" hidden>
+        <label class="lock-field">
+          <span>새 비밀번호</span>
+          <input type="password" class="lock-pass" id="lockNewPass" maxlength="128" placeholder="새 비밀번호 (4자 이상)" autocomplete="new-password" />
+        </label>
+        <label class="lock-field">
+          <span>새 비밀번호 확인</span>
+          <input type="password" class="lock-pass" id="lockNewPass2" maxlength="128" placeholder="새 비밀번호 다시 입력" autocomplete="new-password" />
+        </label>
+        <p class="lock-warn">바꾼 비밀번호는 이 기기에서 주고받는 새 메시지부터 적용됩니다. 함께 쓰는 피클에게 새 비밀번호를 <b>비공개로 따로</b> 알려 주세요.</p>
+      </div>
+
+      <label class="lock-remember" id="lockRememberRow">
+        <input type="checkbox" id="lockRemember" />
+        <span>이 기기에서 비밀번호 기억하기</span>
+      </label>
+      <p class="lock-remember-hint" id="lockRememberHint">체크하지 않으면 이 탭을 닫을 때 지워집니다. 체크하면 이 브라우저에만 보관합니다.</p>
+
+      <p class="lock-error" id="lockError" role="alert" hidden></p>
+      <p class="lock-status" id="lockStatus" aria-live="polite" hidden></p>
+
+      <div class="lock-actions">
+        <button type="button" class="btn ghost lock-cancel" id="lockCancel" hidden>취소</button>
+        <button type="submit" class="btn brass lock-submit" id="lockSubmit">사무실 열기</button>
+      </div>
+    </form>
+
+    <p class="lock-crypto">AES-256-GCM · PBKDF2-SHA256 200,000회 · 비밀번호는 서버로 전송되지 않습니다</p>
+    <p class="lock-foot"><a href="?room=221B76">구버전 방(221B76)은 여기로</a></p>
+  </div>
+</div>
+
 <!-- ============ JOIN DIALOG ============ -->
 <dialog class="dlg" id="joinDlg">
   <form method="dialog" class="dlg-inner" id="joinForm">
@@ -583,7 +652,7 @@
 <!-- ============ DB / CONNECTION DIALOG ============ -->
 <dialog class="dlg" id="dbDlg">
   <form method="dialog" class="dlg-inner">
-    <p class="dlg-eyebrow">실시간 연결</p>
+    <p class="dlg-eyebrow">실시간 연결 · 방 관리</p>
     <h2 class="dlg-title">같은 사무실을 함께 쓰는 방법</h2>
     <p class="dlg-sub">페이지는 연결 없이도 바로 동작합니다. 다른 피클과 자리·상태·대화를 나누려면 아래 연결을 쓰세요.</p>
 
@@ -626,10 +695,46 @@
     <div class="field">
       <span>방 코드</span>
       <div class="room-row">
-        <input type="text" id="roomInput" maxlength="12" inputmode="latin" autocomplete="off" />
+        <input type="text" id="roomInput" maxlength="24" inputmode="latin" autocomplete="off" placeholder="221B-XXXX-XXXX-XXXX" />
         <button class="btn ghost sm" id="btnCopyInvite" type="button">초대 링크</button>
       </div>
-      <p class="hint">영문·숫자 4~12자. 다른 피클에게 이 코드나 초대 링크를 보내면 같은 사무실로 들어옵니다.</p>
+      <p class="hint">구버전 코드(예: 221B76) 또는 암호화 방 코드(221B-XXXX-XXXX-XXXX). 다른 피클에게 방 코드나 초대 링크를 보내면 같은 사무실로 들어옵니다. 비밀번호는 링크에 포함되지 않습니다.</p>
+    </div>
+
+    <div class="field e2e-panel" id="e2ePanel">
+      <span>방 암호화 상태</span>
+      <div class="e2e-badge is-legacy" id="dbE2eBadge">⚠️ 비암호화 구버전</div>
+      <p class="hint" id="dbE2eHint"></p>
+      <div class="e2e-actions" id="dbE2eActions">
+        <button type="button" class="btn ghost sm" id="btnChangePass">비밀번호 변경(재잠금)</button>
+        <button type="button" class="btn ghost sm" id="btnForgetPass">기억된 비밀번호 지우기</button>
+      </div>
+      <p class="hint" id="dbStoredPass"></p>
+    </div>
+
+    <div class="field legacy-encrypt" id="legacyEncryptBox" hidden>
+      <span>이 구버전 방을 암호화 모드로 전환</span>
+      <div class="room-row">
+        <input type="password" id="legacyPass" maxlength="128" autocomplete="new-password" placeholder="이 방에서 쓸 비밀번호 (4자 이상)" />
+        <button type="button" class="btn brass sm" id="btnEnableEnc">암호화 모드로 전환</button>
+      </div>
+      <label class="mini-check"><input type="checkbox" id="legacyRemember" /> <span>이 기기에서 비밀번호 기억하기</span></label>
+      <p class="hint">비밀번호를 정하면 이 방의 새 메시지부터 AES-256-GCM으로 암호화됩니다. 함께 쓰는 피클도 같은 비밀번호를 입력해야 읽을 수 있습니다.</p>
+    </div>
+
+    <div class="field new-room-box" id="newRoomBox">
+      <span>새 암호화 방</span>
+      <div class="room-row">
+        <button type="button" class="btn brass sm" id="btnNewEncRoom">새 암호화 방 만들기</button>
+        <button type="button" class="btn ghost sm" id="btnCopyNewInvite" hidden>초대 링크 복사</button>
+      </div>
+      <div class="new-room-out" id="newRoomOut" hidden>
+        <p class="nr-code">새 방 코드 <b id="newRoomCode">—</b></p>
+        <p class="nr-url" id="newRoomUrl">—</p>
+        <p class="hint nr-note">비밀번호는 링크에 포함되지 않습니다. 비밀번호는 비공개로 따로 전달하세요.</p>
+        <button type="button" class="btn ghost sm" id="btnGoNewRoom">이 방으로 이동해 비밀번호 정하기</button>
+      </div>
+      <p class="hint">방 코드와 비밀번호는 따로 전달하세요. 공개된 곳에는 비밀번호를 남기지 않습니다.</p>
     </div>
 
     <div class="dlg-actions">
@@ -695,6 +800,6 @@
     window.__errs.push('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
   });
 </script>
-<script src="app.js?v=221b14"></script>
+<script src="app.js?v=221b15"></script>
 </body>
 </html>
