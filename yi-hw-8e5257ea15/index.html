@@ -364,7 +364,7 @@
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 580px) {
       .daily-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .daily-col {
@@ -379,27 +379,32 @@
       color: var(--text-sub);
       margin-bottom: 6px;
     }
-    .daily-mini {
-      display: flex;
+    .check-item.daily-mini {
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      font-size: 0.74rem;
-      padding: 5px 4px;
+      gap: 3px;
+      font-size: 0.72rem;
+      padding: 6px 2px;
       margin-top: 4px;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       cursor: pointer;
     }
-    .daily-mini input {
-      width: 14px;
-      height: 14px;
+    .check-item.daily-mini input {
+      width: 18px;
+      height: 18px;
       accent-color: var(--sci);
       margin: 0;
       cursor: pointer;
     }
-    .daily-mini.done {
+    .check-item.daily-mini span {
+      white-space: nowrap;
+      word-break: keep-all;
+      line-height: 1.2;
+    }
+    .check-item.daily-mini.done {
       opacity: 0.58;
       text-decoration: line-through;
     }
@@ -2816,7 +2821,7 @@
           <article class="card">
             <div class="card-head">
               <span class="subj-tag tag-math">📐 필즈수학 더클래식</span>
-              <div class="meta">매주 월 17:00~20:00<br>더클셈·문해길 매일 1장</div>
+              <div class="meta">매주 월 17:00~20:00<br>더클셈·문해길·빨강도형 매일 1장</div>
             </div>
             <div class="note-box" style="background:var(--sci-bg);color:var(--sci)">🗓️ <strong>1/4(월)은 겨울방학 휴원</strong> → 이번 주 과제 <strong>제출일 1/11(월)</strong> (12/28 알림장 기준).</div>
             <div class="item-list" style="margin-bottom:10px">
@@ -2828,36 +2833,43 @@
                 <div class="d-name">1/4(월)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_mon_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_mon_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_mon_r"><span>빨강도형</span></label>
               </div>
               <div class="daily-col">
                 <div class="d-name">1/5(화)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_tue_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_tue_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_tue_r"><span>빨강도형</span></label>
               </div>
               <div class="daily-col">
                 <div class="d-name">1/6(수)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_wed_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_wed_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_wed_r"><span>빨강도형</span></label>
               </div>
               <div class="daily-col">
                 <div class="d-name">1/7(목)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_thu_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_thu_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_thu_r"><span>빨강도형</span></label>
               </div>
               <div class="daily-col">
                 <div class="d-name">1/8(금)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_fri_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_fri_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_fri_r"><span>빨강도형</span></label>
               </div>
               <div class="daily-col">
                 <div class="d-name">1/9(토)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sat_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sat_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sat_r"><span>빨강도형</span></label>
               </div>
               <div class="daily-col">
                 <div class="d-name">1/10(일)</div>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sun_d"><span>더클셈</span></label>
                 <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sun_m"><span>문해길</span></label>
+                <label class="check-item daily-mini"><input type="checkbox" data-key="math_w21_sun_r"><span>빨강도형</span></label>
               </div>
             </div>
             <div class="note-box">📌 매주 월요일 17:00~20:00 · 일요일 포함 매일 1장씩!</div>
@@ -3098,7 +3110,7 @@
   #yjSyncBadge[data-state="offline"] { background: rgba(104, 111, 108, 0.85); }
 </style>
 <div id="yjSyncBadge" role="status" aria-live="polite" data-state="connecting">☁ 연결 중…</div>
-<script id="yj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"yihw-6a59b4cf0bdc4e76f79deed7","state":"./state.json","outbox":"https://jsonstorage.com/GKVqSO9ap-9Uux","outboxKey":"oJaKQW9ITV0KxsYOB6t37XWvGecUxEnE","wl":{"math_w18_classic":"b","math_w18_classic_1":"b","math_w18_classic_2":"b","math_w18_fri_d":"b","math_w18_fri_m":"b","math_w18_mon_d":"b","math_w18_mon_m":"b","math_w18_sat_d":"b","math_w18_sat_m":"b","math_w18_sun_d":"b","math_w18_sun_m":"b","math_w18_thu_d":"b","math_w18_thu_m":"b","math_w18_tue_d":"b","math_w18_tue_m":"b","math_w18_wed_d":"b","math_w18_wed_m":"b","math_w19_classic_1":"b","math_w19_classic_2":"b","math_w19_fri_d":"b","math_w19_fri_m":"b","math_w19_mon_d":"b","math_w19_mon_m":"b","math_w19_sat_d":"b","math_w19_sat_m":"b","math_w19_sun_d":"b","math_w19_sun_m":"b","math_w19_thu_d":"b","math_w19_thu_m":"b","math_w19_tue_d":"b","math_w19_tue_m":"b","math_w19_wed_d":"b","math_w19_wed_m":"b","math_w20_fri_d":"b","math_w20_fri_m":"b","math_w20_mon_d":"b","math_w20_mon_m":"b","math_w20_review_1":"b","math_w20_sat_d":"b","math_w20_sat_m":"b","math_w20_sun_d":"b","math_w20_sun_m":"b","math_w20_thu_d":"b","math_w20_thu_m":"b","math_w20_tue_d":"b","math_w20_tue_m":"b","math_w20_wed_d":"b","math_w20_wed_m":"b","math_w21_classic_1":"b","math_w21_classic_2":"b","math_w21_fri_d":"b","math_w21_fri_m":"b","math_w21_mon_d":"b","math_w21_mon_m":"b","math_w21_sat_d":"b","math_w21_sat_m":"b","math_w21_sun_d":"b","math_w21_sun_m":"b","math_w21_thu_d":"b","math_w21_thu_m":"b","math_w21_tue_d":"b","math_w21_tue_m":"b","math_w21_wed_d":"b","math_w21_wed_m":"b","mi_w18_fri_nov_1":"b","mi_w18_fri_nov_2":"b","mi_w18_fri_nov_3":"b","mi_w18_fri_wg_1":"b","mi_w18_fri_wg_2":"b","mi_w18_fri_wg_3":"b","mi_w18_fri_wg_4":"b","mi_w18_fri_wg_5":"b","mi_w18_wed_sci_1":"b","mi_w18_wed_tv_1":"b","mi_w18_wed_tv_2":"b","mi_w18_wed_tv_3":"b","mi_w18_wed_tv_4":"b","mi_w18_wed_tv_5":"b","mi_w18_wed_tv_6":"b","mi_w19_fri_nov_1":"b","mi_w19_fri_nov_2":"b","mi_w19_fri_nov_3":"b","mi_w19_fri_wg_1":"b","mi_w19_fri_wg_2":"b","mi_w19_fri_wg_3":"b","mi_w19_fri_wg_4":"b","mi_w19_fri_wg_5":"b","mi_w19_wed_tv_1":"b","mi_w19_wed_tv_2":"b","mi_w19_wed_tv_3":"b","mi_w19_wed_tv_4":"b","mi_w19_wed_tv_5":"b","mi_w19_wed_tv_6":"b","mi_w20_fri_nov_1":"b","mi_w20_fri_nov_2":"b","mi_w20_fri_wg_1":"b","mi_w20_fri_wg_2":"b","mi_w20_fri_wg_3":"b","mi_w20_fri_wg_4":"b","mi_w20_wed_sci_1":"b","mi_w20_wed_sci_2":"b","mi_w20_wed_sci_3":"b","mi_w20_wed_tv_1":"b","mi_w20_wed_tv_2":"b","mi_w20_wed_tv_3":"b","mi_w20_wed_tv_4":"b","mi_w20_wed_tv_5":"b","mi_w21_fri_wg_1":"b","mi_w21_fri_wg_2":"b","mi_w21_fri_wg_3":"b","mi_w21_fri_wg_4":"b","mi_w21_fri_wg_5":"b","mi_w21_fri_wg_6":"b","mi_w21_vocabart_draw":"b","mi_w21_vocabart_print":"b","mi_w21_vocabart_sign":"b","mi_w21_wed_tv_1":"b","mi_w21_wed_tv_2":"b","mi_w21_wed_tv_3":"b","mi_w21_wed_tv_4":"b","mi_w21_wed_tv_5":"b","mi_w21_wed_tv_6":"b","mi_wp_copy_packed":"b","mi_wp_copy_received":"b","mng2_err_1212_1":"b","mng2_err_1212_2":"b","mng2_err_1212_3":"b","mng2_err_1212_4":"b","mng2_err_1212_5":"b","mng2_w18_sat":"b","mng2_w18_sun":"b","mng2_w19_fri":"b","mng2_w19_mon":"b","mng2_w19_sat":"b","mng2_w19_sun":"b","mng2_w19_thu":"b","mng2_w19_tue":"b","mng2_w19_wed":"b","mng2_w20_fri":"b","mng2_w20_mon":"b","mng2_w20_sat":"b","mng2_w20_sun":"b","mng2_w20_thu":"b","mng2_w20_tue":"b","mng2_w20_wed":"b","soc_261211_1":"b","soc_261211_2":"b","soc_261211_3":"b","soc_261211_read_sat":"b","soc_261211_read_sun":"b","soc_261218_1":"b","soc_261218_2":"b","soc_261218_3":"b","soc_261218_read_sat":"b","soc_261218_read_sun":"b","soc_261225_1":"b","soc_261225_2":"b","soc_261225_3":"b","soc_261225_read_sat":"b","soc_261225_read_sun":"b","mi_wp_received_date":"d"}}</script>
+<script id="yj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"yihw-6a59b4cf0bdc4e76f79deed7","state":"./state.json","outbox":"https://jsonstorage.com/GKVqSO9ap-9Uux","outboxKey":"oJaKQW9ITV0KxsYOB6t37XWvGecUxEnE","wl":{"math_w18_classic":"b","math_w18_classic_1":"b","math_w18_classic_2":"b","math_w18_fri_d":"b","math_w18_fri_m":"b","math_w18_mon_d":"b","math_w18_mon_m":"b","math_w18_sat_d":"b","math_w18_sat_m":"b","math_w18_sun_d":"b","math_w18_sun_m":"b","math_w18_thu_d":"b","math_w18_thu_m":"b","math_w18_tue_d":"b","math_w18_tue_m":"b","math_w18_wed_d":"b","math_w18_wed_m":"b","math_w19_classic_1":"b","math_w19_classic_2":"b","math_w19_fri_d":"b","math_w19_fri_m":"b","math_w19_mon_d":"b","math_w19_mon_m":"b","math_w19_sat_d":"b","math_w19_sat_m":"b","math_w19_sun_d":"b","math_w19_sun_m":"b","math_w19_thu_d":"b","math_w19_thu_m":"b","math_w19_tue_d":"b","math_w19_tue_m":"b","math_w19_wed_d":"b","math_w19_wed_m":"b","math_w20_fri_d":"b","math_w20_fri_m":"b","math_w20_mon_d":"b","math_w20_mon_m":"b","math_w20_review_1":"b","math_w20_sat_d":"b","math_w20_sat_m":"b","math_w20_sun_d":"b","math_w20_sun_m":"b","math_w20_thu_d":"b","math_w20_thu_m":"b","math_w20_tue_d":"b","math_w20_tue_m":"b","math_w20_wed_d":"b","math_w20_wed_m":"b","math_w21_classic_1":"b","math_w21_classic_2":"b","math_w21_fri_d":"b","math_w21_fri_m":"b","math_w21_fri_r":"b","math_w21_mon_d":"b","math_w21_mon_m":"b","math_w21_mon_r":"b","math_w21_sat_d":"b","math_w21_sat_m":"b","math_w21_sat_r":"b","math_w21_sun_d":"b","math_w21_sun_m":"b","math_w21_sun_r":"b","math_w21_thu_d":"b","math_w21_thu_m":"b","math_w21_thu_r":"b","math_w21_tue_d":"b","math_w21_tue_m":"b","math_w21_tue_r":"b","math_w21_wed_d":"b","math_w21_wed_m":"b","math_w21_wed_r":"b","mi_w18_fri_nov_1":"b","mi_w18_fri_nov_2":"b","mi_w18_fri_nov_3":"b","mi_w18_fri_wg_1":"b","mi_w18_fri_wg_2":"b","mi_w18_fri_wg_3":"b","mi_w18_fri_wg_4":"b","mi_w18_fri_wg_5":"b","mi_w18_wed_sci_1":"b","mi_w18_wed_tv_1":"b","mi_w18_wed_tv_2":"b","mi_w18_wed_tv_3":"b","mi_w18_wed_tv_4":"b","mi_w18_wed_tv_5":"b","mi_w18_wed_tv_6":"b","mi_w19_fri_nov_1":"b","mi_w19_fri_nov_2":"b","mi_w19_fri_nov_3":"b","mi_w19_fri_wg_1":"b","mi_w19_fri_wg_2":"b","mi_w19_fri_wg_3":"b","mi_w19_fri_wg_4":"b","mi_w19_fri_wg_5":"b","mi_w19_wed_tv_1":"b","mi_w19_wed_tv_2":"b","mi_w19_wed_tv_3":"b","mi_w19_wed_tv_4":"b","mi_w19_wed_tv_5":"b","mi_w19_wed_tv_6":"b","mi_w20_fri_nov_1":"b","mi_w20_fri_nov_2":"b","mi_w20_fri_wg_1":"b","mi_w20_fri_wg_2":"b","mi_w20_fri_wg_3":"b","mi_w20_fri_wg_4":"b","mi_w20_wed_sci_1":"b","mi_w20_wed_sci_2":"b","mi_w20_wed_sci_3":"b","mi_w20_wed_tv_1":"b","mi_w20_wed_tv_2":"b","mi_w20_wed_tv_3":"b","mi_w20_wed_tv_4":"b","mi_w20_wed_tv_5":"b","mi_w21_fri_wg_1":"b","mi_w21_fri_wg_2":"b","mi_w21_fri_wg_3":"b","mi_w21_fri_wg_4":"b","mi_w21_fri_wg_5":"b","mi_w21_fri_wg_6":"b","mi_w21_vocabart_draw":"b","mi_w21_vocabart_print":"b","mi_w21_vocabart_sign":"b","mi_w21_wed_tv_1":"b","mi_w21_wed_tv_2":"b","mi_w21_wed_tv_3":"b","mi_w21_wed_tv_4":"b","mi_w21_wed_tv_5":"b","mi_w21_wed_tv_6":"b","mi_wp_copy_packed":"b","mi_wp_copy_received":"b","mng2_err_1212_1":"b","mng2_err_1212_2":"b","mng2_err_1212_3":"b","mng2_err_1212_4":"b","mng2_err_1212_5":"b","mng2_w18_sat":"b","mng2_w18_sun":"b","mng2_w19_fri":"b","mng2_w19_mon":"b","mng2_w19_sat":"b","mng2_w19_sun":"b","mng2_w19_thu":"b","mng2_w19_tue":"b","mng2_w19_wed":"b","mng2_w20_fri":"b","mng2_w20_mon":"b","mng2_w20_sat":"b","mng2_w20_sun":"b","mng2_w20_thu":"b","mng2_w20_tue":"b","mng2_w20_wed":"b","soc_261211_1":"b","soc_261211_2":"b","soc_261211_3":"b","soc_261211_read_sat":"b","soc_261211_read_sun":"b","soc_261218_1":"b","soc_261218_2":"b","soc_261218_3":"b","soc_261218_read_sat":"b","soc_261218_read_sun":"b","soc_261225_1":"b","soc_261225_2":"b","soc_261225_3":"b","soc_261225_read_sat":"b","soc_261225_read_sun":"b","mi_wp_received_date":"d"}}</script>
 <script>
 (function () {
   'use strict';
