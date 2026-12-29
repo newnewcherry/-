@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="우진 용돈 기입장" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
 <meta name="theme-color" content="#182252" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1024" media="(prefers-color-scheme: dark)">
 <title>우진 용돈 기입장</title>
@@ -1598,5 +1604,567 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   }
 })();
 </script>
+
+<style id="wa-sync-style">
+  #waSyncBadge {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    top: max(6px, env(safe-area-inset-top, 0px));
+    z-index: 9999; max-width: 74vw; padding: 3px 10px; border-radius: 999px;
+    font: 600 10.5px/1.4 Pretendard, -apple-system, "Noto Sans KR", sans-serif;
+    color: #eef2ff; background: rgba(16, 22, 52, 0.78);
+    border: 1px solid rgba(143, 168, 255, 0.32);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); pointer-events: none; user-select: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #waSyncBadge[data-state="pending"] { background: rgba(186, 118, 18, 0.92); border-color: transparent; }
+  #waSyncBadge[data-state="offline"] { background: rgba(86, 97, 128, 0.88); border-color: transparent; }
+</style>
+<div id="waSyncBadge" role="status" aria-live="polite" data-state="connecting">☁ 연결 중…</div>
+<script id="wa-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"wjallow-b4ba6a3d8df0f9c316a3e23b","state":"./state.json","outbox":"https://jsonstorage.com/UYc5CsP1R1Rx2i","outboxKey":"J_OvRozsDDy5xTkDjQz0R4EVW3GGAVC9","kEntries":"wj_allowance_entries_v1","kInit":"wj_allowance_init_v1","lim":{"maxEntries":300,"maxTitle":40,"maxAmount":999999999,"maxDeleted":200,"maxEntriesJson":60000}}</script>
+<script>
+(function () {
+  'use strict';
+  var cfgEl = document.getElementById('wa-sync-config');
+  if (!cfgEl) return;
+  var CFG;
+  try { CFG = JSON.parse(cfgEl.textContent); } catch (e) { return; }
+  var K_ENTRIES = CFG.kEntries, K_INIT = CFG.kInit;
+  var NTFY = CFG.ntfy, TOPIC = CFG.topic, STATE_URL = CFG.state;
+  var OUTBOX = CFG.outbox, OUTBOX_KEY = CFG.outboxKey;
+  var LIM = CFG.lim || {};
+  var MAX_ENTRIES = LIM.maxEntries || 300;
+  var MAX_TITLE = LIM.maxTitle || 40;
+  var MAX_AMOUNT = LIM.maxAmount || 999999999;
+  var MAX_DELETED = LIM.maxDeleted || 200;
+  var MAX_JSON = LIM.maxEntriesJson || 60000;
+  var META_KEY = 'wa_sync_meta_v1', QUEUE_KEY = 'wa_sync_queue_v1', CID_KEY = 'wa_sync_cid_v1';
+  var badge = document.getElementById('waSyncBadge');
+  var ID_RE = /^[A-Za-z0-9_-]{3,40}$/;
+  var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  var CID = '';
+  var lastMsgId = null;
+  var queueLen = 0;
+  var sseOpen = false;
+  var retry = 0;
+  var hadError = false;
+  var flushing = false;
+  var applying = false;
+  var es = null;
+  var refreshing = false;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function readJSON(key, fallback) {
+    var raw = lsGet(key);
+    if (!raw) return fallback;
+    try { var v = JSON.parse(raw); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function writeJSON(key, obj) { lsSet(key, JSON.stringify(obj)); }
+  function kindOf(k) { if (k === K_ENTRIES) return 'entries'; if (k === K_INIT) return 'init'; return null; }
+  function keyOf(kind) { return kind === 'entries' ? K_ENTRIES : K_INIT; }
+  function isInt(n) { return typeof n === 'number' && isFinite(n) && Math.floor(n) === n; }
+
+  function validDate(s) {
+    if (typeof s !== 'string' || !DATE_RE.test(s)) return false;
+    var y = Number(s.slice(0, 4)), m = Number(s.slice(5, 7)), d = Number(s.slice(8, 10));
+    if (y < 2000 || y > 2100) return false;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  function cleanTitle(s) {
+    if (typeof s !== 'string') return null;
+    var t = s.replace(/[\u0000-\u001f\u007f]/g, '').replace(/^\s+|\s+$/g, '');
+    if (!t || Array.from(t).length > MAX_TITLE) return null;
+    return t;
+  }
+  function sanitizeEntry(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    if (typeof o.id !== 'string' || !ID_RE.test(o.id)) return null;
+    if (!validDate(o.date)) return null;
+    if (o.type !== 'income' && o.type !== 'expense') return null;
+    if (o.method !== 'card' && o.method !== 'cash') return null;
+    var title = cleanTitle(o.title);
+    if (title === null) return null;
+    if (!isInt(o.amount) || o.amount < 1 || o.amount > MAX_AMOUNT) return null;
+    if (!isInt(o.createdAt) || o.createdAt < 1 || o.createdAt > 9999999999999) return null;
+    var e = { amount: o.amount, createdAt: o.createdAt, date: o.date, id: o.id, method: o.method, title: title, type: o.type };
+    if (o.updatedAt !== undefined) {
+      if (!isInt(o.updatedAt) || o.updatedAt < 1 || o.updatedAt > 9999999999999) return null;
+      e.updatedAt = o.updatedAt;
+    }
+    return e;
+  }
+  function parseArr(raw) {
+    if (raw === null || raw === undefined) return [];
+    var arr = raw;
+    if (typeof raw === 'string') {
+      if (!raw.replace(/^\s+|\s+$/g, '')) return [];
+      try { arr = JSON.parse(raw); } catch (e) { return null; }
+    }
+    if (!Array.isArray(arr)) return null;
+    return arr;
+  }
+  function canonArr(arr) {
+    if (!Array.isArray(arr) || arr.length > MAX_ENTRIES) return null;
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var e = sanitizeEntry(arr[i]);
+      if (!e) return null;
+      out.push(e);
+    }
+    out.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      if (a.createdAt !== b.createdAt) return a.createdAt - b.createdAt;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    var s = JSON.stringify(out);
+    if (s.length > MAX_JSON) return null;
+    return s;
+  }
+  function canonEntries(raw) {
+    var arr = parseArr(raw);
+    if (arr === null) return null;
+    return canonArr(arr);
+  }
+  function canonInit(raw) {
+    var o = raw;
+    if (typeof raw === 'string') {
+      if (!raw.replace(/^\s+|\s+$/g, '')) return null;
+      try { o = JSON.parse(raw); } catch (e) { return null; }
+    }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    var keys = Object.keys(o);
+    for (var i = 0; i < keys.length; i++) { if (keys[i] !== 'card' && keys[i] !== 'cash') return null; }
+    var card = o.card === undefined ? 0 : o.card;
+    var cash = o.cash === undefined ? 0 : o.cash;
+    if (!isInt(card) || !isInt(cash)) return null;
+    if (card < 0 || cash < 0 || card > MAX_AMOUNT || cash > MAX_AMOUNT) return null;
+    return JSON.stringify({ card: card, cash: cash });
+  }
+  function domValue(kind) {
+    if (kind === 'entries') { var c = canonEntries(lsGet(K_ENTRIES)); return c === null ? '' : c; }
+    var ci = canonInit(lsGet(K_INIT)); return ci === null ? '' : ci;
+  }
+  function mtime(e) { return Number(e.updatedAt || e.createdAt || 0) || 0; }
+
+  function loadMeta() {
+    var m = readJSON(META_KEY, {});
+    if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
+    if (!m.tombstones || typeof m.tombstones !== 'object' || Array.isArray(m.tombstones)) m.tombstones = {};
+    return m;
+  }
+  function saveMeta(m) { writeJSON(META_KEY, m); }
+
+  function pruneTombstones(t) {
+    var ids = Object.keys(t);
+    if (ids.length <= MAX_DELETED) return t;
+    ids.sort(function (a, b) { return (Number(t[b]) || 0) - (Number(t[a]) || 0); });
+    var out = {};
+    for (var i = 0; i < MAX_DELETED; i++) out[ids[i]] = t[ids[i]];
+    return out;
+  }
+  function recentTombstones(meta) {
+    var t = meta.tombstones || {};
+    var ids = Object.keys(t);
+    ids.sort(function (a, b) { return (Number(t[b]) || 0) - (Number(t[a]) || 0); });
+    return ids.slice(0, MAX_DELETED);
+  }
+
+  function loadQueue() {
+    var q = readJSON(QUEUE_KEY, []);
+    if (!Array.isArray(q)) q = [];
+    return q.filter(function (e) {
+      return e && typeof e === 'object' && kindOf(e.k) !== null && typeof e.ts === 'number' && typeof e.v === 'string';
+    });
+  }
+  function saveQueue(q) { queueLen = q.length; writeJSON(QUEUE_KEY, q); }
+
+  function getCid() {
+    var c = lsGet(CID_KEY);
+    if (c && /^[a-f0-9]{8,32}$/.test(c)) return c;
+    var rnd = '';
+    try {
+      var a = new Uint8Array(8);
+      crypto.getRandomValues(a);
+      for (var i = 0; i < a.length; i++) rnd += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) {}
+    if (!rnd) rnd = String(Date.now()).slice(-8) + Math.floor(Math.random() * 1e8).toString(16);
+    lsSet(CID_KEY, rnd);
+    return rnd;
+  }
+
+  function applyKeyToStorage(kind, v) {
+    var k = keyOf(kind);
+    applying = true;
+    try { localStorage.setItem(k, v); } catch (e) {}
+    applying = false;
+    try {
+      var ev;
+      try { ev = new StorageEvent('storage', { key: k, newValue: v }); }
+      catch (e2) { ev = document.createEvent('Event'); ev.initEvent('storage', false, false); ev.key = k; }
+      window.dispatchEvent(ev);
+    } catch (e3) {}
+  }
+
+  function considerRemote(k, rawV, rawTs) {
+    var kind = kindOf(k);
+    if (!kind) return false;
+    var v = kind === 'entries' ? canonEntries(rawV) : canonInit(rawV);
+    if (v === null) return false;
+    var ts = Number(rawTs);
+    if (!isFinite(ts) || ts <= 0) return false;
+    ts = Math.floor(ts);
+    var meta = loadMeta();
+    var cur = meta[kind];
+    if (cur && typeof cur === 'object' && (Number(cur.ts) || 0) >= ts) return false;
+    if (kind === 'entries') {
+      var arr = parseArr(v) || [];
+      var ids = {};
+      arr.forEach(function (e) { ids[e.id] = 1; });
+      Object.keys(meta.tombstones).forEach(function (id) { if (ids[id]) delete meta.tombstones[id]; });
+    }
+    if (domValue(kind) !== v) applyKeyToStorage(kind, v);
+    meta[kind] = { v: v, ts: ts };
+    saveMeta(meta);
+    return true;
+  }
+
+  function applyStateDoc(doc) {
+    if (!doc || typeof doc !== 'object' || !doc.values || typeof doc.values !== 'object') return 0;
+    var n = 0;
+    Object.keys(doc.values).forEach(function (k) {
+      var e = doc.values[k];
+      if (!e || typeof e !== 'object') return;
+      if (considerRemote(k, e.v, e.ts)) n++;
+    });
+    return n;
+  }
+
+  function mergeLocalWithRemoteEntries(remoteV, deletedIds) {
+    var localArr = parseArr(lsGet(K_ENTRIES)) || [];
+    var remArr = parseArr(remoteV) || [];
+    var map = {};
+    var i;
+    for (i = 0; i < localArr.length; i++) { var le = sanitizeEntry(localArr[i]); if (le) map[le.id] = le; }
+    var del = {};
+    (Array.isArray(deletedIds) ? deletedIds : []).forEach(function (id) {
+      if (typeof id === 'string' && ID_RE.test(id)) del[id] = 1;
+    });
+    for (i = 0; i < remArr.length; i++) {
+      var re = sanitizeEntry(remArr[i]);
+      if (!re) continue;
+      delete del[re.id];
+      var cur = map[re.id];
+      if (!cur || mtime(re) > mtime(cur)) map[re.id] = re;
+    }
+    Object.keys(del).forEach(function (id) { delete map[id]; });
+    var merged = Object.keys(map).map(function (id) { return map[id]; });
+    return canonArr(merged);
+  }
+
+  function applyOutboxDoc(doc) {
+    if (!doc || typeof doc !== 'object' || !doc.pending || typeof doc.pending !== 'object') return 0;
+    var meta = loadMeta();
+    var n = 0;
+    Object.keys(doc.pending).forEach(function (k) {
+      var kind = kindOf(k);
+      if (!kind) return;
+      var e = doc.pending[k];
+      if (!e || typeof e !== 'object' || typeof e.v !== 'string') return;
+      var ts = Math.floor(Number(e.ts));
+      if (!isFinite(ts) || ts <= 0) return;
+      var cur = meta[kind];
+      if (cur && (Number(cur.ts) || 0) >= ts) return;
+      if (kind === 'entries') {
+        var v = mergeLocalWithRemoteEntries(e.v, e.deletedIds);
+        if (v === null) return;
+        var arr = parseArr(v) || [];
+        var ids = {};
+        arr.forEach(function (x) { ids[x.id] = 1; });
+        Object.keys(meta.tombstones).forEach(function (id) { if (ids[id]) delete meta.tombstones[id]; });
+        if (domValue('entries') !== v) applyKeyToStorage('entries', v);
+        meta.entries = { v: v, ts: ts };
+      } else {
+        var iv = canonInit(e.v);
+        if (iv === null) return;
+        if (domValue('init') !== iv) applyKeyToStorage('init', iv);
+        meta.init = { v: iv, ts: ts };
+      }
+      n++;
+    });
+    if (n) saveMeta(meta);
+    return n;
+  }
+
+  function renderBadge() {
+    if (!badge) return;
+    var st, text;
+    if (queueLen > 0) { st = 'pending'; text = '⏳ 저장됨 · 동기화 대기 중'; }
+    else if (sseOpen) { st = 'live'; text = '☁ 실시간 연결됨'; }
+    else { st = 'offline'; text = '💾 저장됨 · 오프라인'; }
+    badge.setAttribute('data-state', st);
+    badge.textContent = text;
+  }
+
+  function outboxUrl() {
+    return OUTBOX + (OUTBOX.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now();
+  }
+
+  function enqueueEvent(ev) {
+    var q = loadQueue().filter(function (e) { return e.k !== ev.k; });
+    q.push(ev);
+    if (q.length > 100) q = q.slice(-100);
+    saveQueue(q);
+    renderBadge();
+    flushOutbox();
+  }
+
+  function flushOutbox() {
+    if (flushing) return;
+    var sent = loadQueue();
+    if (!sent.length) { queueLen = 0; renderBadge(); return; }
+    flushing = true;
+    fetch(outboxUrl(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('outbox get ' + r.status); return r.json(); })
+      .then(function (doc) {
+        var base = (doc && typeof doc === 'object' && !Array.isArray(doc)) ? doc : {};
+        var pending = (base.pending && typeof base.pending === 'object' && !Array.isArray(base.pending)) ? base.pending : {};
+        var meta = loadMeta();
+        Object.keys(pending).forEach(function (k) {
+          var kind = kindOf(k);
+          if (!kind) { delete pending[k]; return; }
+          var e = pending[k];
+          if (!e || typeof e !== 'object' || typeof e.v !== 'string' || typeof e.ts !== 'number') { delete pending[k]; return; }
+          var m = meta[kind];
+          if (m && (Number(m.ts) || 0) > e.ts) { delete pending[k]; return; }
+          if (k === K_ENTRIES) {
+            e.deletedIds = Array.isArray(e.deletedIds)
+              ? e.deletedIds.filter(function (id) { return typeof id === 'string' && ID_RE.test(id); }).slice(0, MAX_DELETED)
+              : [];
+          }
+        });
+        sent.forEach(function (ev) {
+          var cur = pending[ev.k];
+          if (!cur || typeof cur.ts !== 'number' || ev.ts >= cur.ts) {
+            var item = { v: ev.v, ts: ev.ts, cid: ev.cid };
+            if (ev.k === K_ENTRIES) item.deletedIds = Array.isArray(ev.deletedIds) ? ev.deletedIds : [];
+            pending[ev.k] = item;
+          }
+        });
+        var out = { v: 1, pending: pending, touch: Date.now() };
+        return fetch(OUTBOX, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Bin-Key': OUTBOX_KEY },
+          body: JSON.stringify(out)
+        }).then(function (r) { if (!r.ok) throw new Error('outbox put ' + r.status); return true; });
+      })
+      .then(function () {
+        var rest = loadQueue().filter(function (e) {
+          return !sent.some(function (s) { return s.k === e.k && s.ts === e.ts && s.cid === e.cid; });
+        });
+        saveQueue(rest);
+        flushing = false;
+        renderBadge();
+        if (rest.length) setTimeout(flushOutbox, 200);
+      })
+      .catch(function () {
+        flushing = false;
+        renderBadge();
+        setTimeout(flushOutbox, 5000);
+      });
+  }
+
+  function mergeOutbox() {
+    return fetch(outboxUrl(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('outbox ' + r.status); return r.json(); })
+      .then(function (doc) { applyOutboxDoc(doc); })
+      .catch(function () {});
+  }
+
+  function handleLocalWrite(k, newRaw, oldRaw) {
+    if (!CID) return;
+    var kind = kindOf(k);
+    if (!kind) return;
+    var meta = loadMeta();
+    var ts = Date.now();
+    var v;
+    if (kind === 'entries') {
+      v = canonEntries(newRaw);
+      if (v === null) return;
+      var oldArr = parseArr(oldRaw) || [];
+      var newArr = parseArr(newRaw) || [];
+      var newIds = {};
+      newArr.forEach(function (e) { if (e && typeof e.id === 'string') newIds[e.id] = 1; });
+      var tomb = meta.tombstones || {};
+      oldArr.forEach(function (e) {
+        if (e && typeof e.id === 'string' && ID_RE.test(e.id) && !newIds[e.id]) tomb[e.id] = ts;
+      });
+      Object.keys(newIds).forEach(function (id) { delete tomb[id]; });
+      meta.tombstones = pruneTombstones(tomb);
+    } else {
+      v = canonInit(newRaw);
+      if (v === null) return;
+    }
+    if (meta[kind] && typeof meta[kind] === 'object' && meta[kind].v === v) { saveMeta(meta); return; }
+    if (meta[kind] && typeof meta[kind] === 'object' && (Number(meta[kind].ts) || 0) > ts) ts = Number(meta[kind].ts) + 1;
+    meta[kind] = { v: v, ts: ts };
+    saveMeta(meta);
+    var ev = { k: k, v: v, ts: ts, src: 'web', cid: CID };
+    if (kind === 'entries') ev.deletedIds = recentTombstones(meta);
+    enqueueEvent(ev);
+  }
+
+  function installStorageHook() {
+    try {
+      var proto = window.Storage && window.Storage.prototype;
+      if (!proto || proto.setItem.__waHook) return;
+      var orig = proto.setItem;
+      var wrapped = function (k, v) {
+        var old = null;
+        try { old = this.getItem(k); } catch (e) {}
+        orig.call(this, k, v);
+        try {
+          if (this === window.localStorage && !applying) handleLocalWrite(String(k), String(v), old);
+        } catch (e) {}
+      };
+      wrapped.__waHook = true;
+      proto.setItem = wrapped;
+    } catch (e) {}
+  }
+
+  function refreshStateUntil(k, minTs) {
+    if (refreshing) return;
+    refreshing = true;
+    var tries = 0;
+    function attempt() {
+      tries += 1;
+      fetch(STATE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('state ' + r.status); return r.json(); })
+        .then(function (doc) {
+          applyStateDoc(doc);
+          var e = doc && doc.values && doc.values[k];
+          var ok = !e || (Number(e.ts) || 0) >= minTs;
+          if (ok || tries >= 5) { refreshing = false; return; }
+          setTimeout(attempt, 3000 * tries);
+        })
+        .catch(function () {
+          if (tries >= 5) { refreshing = false; return; }
+          setTimeout(attempt, 3000 * tries);
+        });
+    }
+    attempt();
+  }
+
+  function handleEnvelope(env) {
+    if (!env || typeof env !== 'object') return;
+    if (env.event && env.event !== 'message') return;
+    if (typeof env.id === 'string' && env.id) {
+      if (lastMsgId === env.id) return;
+      lastMsgId = env.id;
+    }
+    var body;
+    try { body = JSON.parse(env.message); } catch (e) { return; }
+    if (!body || typeof body !== 'object') return;
+    if (body.src !== 'pickle') return;
+    if (kindOf(body.k) === null) return;
+    if (typeof body.v !== 'string') { refreshStateUntil(body.k, Number(body.ts) || 0); return; }
+    considerRemote(body.k, body.v, body.ts);
+  }
+
+  function pollSince(since) {
+    var url = NTFY + '/' + encodeURIComponent(TOPIC) + '/json?poll=1&since=' + encodeURIComponent(since);
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('poll ' + r.status); return r.text(); })
+      .then(function (txt) {
+        var lines = String(txt || '').split('\n');
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
+          if (!line) continue;
+          var env;
+          try { env = JSON.parse(line); } catch (e) { continue; }
+          handleEnvelope(env);
+        }
+        renderBadge();
+      });
+  }
+
+  function catchUp() {
+    return pollSince(lastMsgId ? lastMsgId : '12h').catch(function () {});
+  }
+
+  function connectSSE() {
+    try {
+      es = new EventSource(NTFY + '/' + encodeURIComponent(TOPIC) + '/sse');
+    } catch (e) {
+      scheduleReconnect();
+      return;
+    }
+    es.onopen = function () {
+      sseOpen = true;
+      retry = 0;
+      renderBadge();
+      if (hadError) { hadError = false; catchUp(); }
+    };
+    es.onmessage = function (e) {
+      if (!e.data) return;
+      var env;
+      try { env = JSON.parse(e.data); } catch (err) { return; }
+      if (env && env.event && env.event !== 'message') return;
+      handleEnvelope(env);
+    };
+    es.onerror = function () {
+      sseOpen = false;
+      hadError = true;
+      renderBadge();
+      try { es.close(); } catch (err) {}
+      scheduleReconnect();
+    };
+  }
+
+  function scheduleReconnect() {
+    retry += 1;
+    var wait = Math.min(30000, 1000 * Math.pow(2, Math.min(retry, 5)));
+    setTimeout(connectSSE, wait);
+  }
+
+  function boot() {
+    CID = getCid();
+    queueLen = loadQueue().length;
+    renderBadge();
+    installStorageHook();
+    fetch(STATE_URL + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('state ' + r.status); return r.json(); })
+      .then(function (doc) { applyStateDoc(doc); })
+      .catch(function () {})
+      .then(function () { return mergeOutbox(); })
+      .then(function () { return pollSince('12h').catch(function () {}); })
+      .then(function () {
+        connectSSE();
+        flushOutbox();
+      });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        catchUp();
+        if (loadQueue().length) flushOutbox();
+      }
+    });
+    window.addEventListener('online', function () { if (loadQueue().length) flushOutbox(); });
+    window.__waSync = {
+      applyStateDoc: applyStateDoc,
+      applyOutboxDoc: applyOutboxDoc,
+      considerRemote: considerRemote,
+      canonEntries: canonEntries,
+      canonInit: canonInit,
+      flushOutbox: flushOutbox,
+      getState: function () { return { cid: CID, queue: loadQueue().length, sseOpen: sseOpen, meta: loadMeta() }; }
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>

@@ -1,0 +1,19 @@
+{
+  "name": "우진 용돈 기입장",
+  "short_name": "우진 용돈",
+  "description": "우진 용돈 기입장",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF1FA",
+  "theme_color": "#182252",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
