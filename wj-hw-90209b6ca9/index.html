@@ -1731,6 +1731,161 @@
       font-size: 0.8rem; font-weight: 700; line-height: 1.5; word-break: keep-all;
     }
     .past-week.jan-full > summary { margin-bottom: 10px; }
+
+    /* ── 📌 수학 참고자료 · 초등→중등 단원 연계도 ── */
+    .mr-jump {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 46px;
+      margin: 0 0 14px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: var(--mon-bg);
+      border: 1px solid var(--mon-line);
+      color: var(--mon);
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.4;
+      text-decoration: none;
+      word-break: keep-all;
+    }
+    .mr-jump:active { filter: brightness(0.96); }
+    .mr-jump-go { flex: 0 0 auto; font-size: 0.78rem; }
+    .math-ref-card {
+      border: 1.5px solid var(--mon-line);
+      background: linear-gradient(170deg, var(--mon-bg), var(--surface) 42%);
+      scroll-margin-top: 64px;
+    }
+    .mr-kicker {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--mon-line);
+      color: var(--mon);
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .mr-title {
+      margin: 8px 0 3px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.4;
+      word-break: keep-all;
+      color: var(--text);
+    }
+    .mr-sub {
+      margin: 0 0 11px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .mr-shot {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      background: #ffffff;
+      cursor: zoom-in;
+      -webkit-appearance: none;
+      appearance: none;
+      font: inherit;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(31, 68, 52, 0.08);
+      transition: transform 0.12s ease;
+    }
+    .mr-shot:active { transform: scale(0.985); }
+    .mr-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 28px;
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--mon);
+    }
+    /* 확대 보기 라이트박스 */
+    .mr-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      background: #0a100d;
+      color: #ffffff;
+    }
+    .mr-lightbox[hidden] { display: none; }
+    .mr-lb-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(8px + env(safe-area-inset-top)) 10px 8px 14px;
+    }
+    .mr-lb-head { min-width: 0; }
+    .mr-lb-name {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mr-lb-sub {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.35;
+    }
+    .mr-lb-tools { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+    .mr-lb-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .mr-lb-btn.on { background: #ffffff; color: #1f2d27; border-color: #ffffff; }
+    .mr-lb-btn:active { opacity: 0.8; }
+    .mr-lb-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: auto;
+      padding: 4px 10px calc(20px + env(safe-area-inset-bottom));
+      background: #0a100d;
+    }
+    .mr-lb-stage { width: 100%; margin: 0 auto; }
+    .mr-lb-stage img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    .mr-lb-scroll.zoomed .mr-lb-stage { width: 230%; }
   </style>
 </head>
 <body>
@@ -2743,6 +2898,9 @@
 
       <div class="notice-bar">⚠️ 개념노트는 영상 보고 그대로 베끼지 말고, 자기가 이해한 내용을 정리해서 노트에 작성하기</div>
 
+      <!-- 📌 수학 참고자료 바로가기 (카드로 스크롤) -->
+      <a class="mr-jump" href="#mathRefCard"><span>📌 수학 참고자료 · 초등→중등 단원 연계도</span><span class="mr-jump-go" aria-hidden="true">보기 ↓</span></a>
+
       <!-- 💌 담임 선생님 감사 및 학습 안내 편지 (2026-12-24) -->
       <details class="fold-card letter-card" id="u2mLetterCard">
         <summary>
@@ -2819,6 +2977,17 @@
           <label class="check-item"><input type="checkbox" data-key="u2m_261229_1"><span class="txt"><span class="due-tag due-all">공통</span><strong>4-2 (상) 3단원 단원마무리</strong> 풀어오기</span></label>
         </div>
       </div>
+
+      <!-- 📌 참고자료 · 초등→중등 수학 단원 연계도 (2026-12-30 추가 · 이미지 탭하면 크게 보기) -->
+      <article class="card math-ref-card" id="mathRefCard">
+        <span class="mr-kicker">📌 참고자료 · 초등→중등 수학 단원 연계도</span>
+        <h3 class="mr-title">중학교 수학에서 막히면 돌아갈 초등 단원</h3>
+        <p class="mr-sub">초5~중3 연계도 · 탭하면 크게 보기 · 출처: @youngjaego.sunbae</p>
+        <button type="button" class="mr-shot" id="mathRefOpen" aria-label="중학교 수학에서 막히면 돌아갈 초등 단원 연계도 크게 보기">
+          <img src="math-curriculum-map.jpg" alt="중학교 수학에서 막히면 돌아갈 초등 단원 (초5~중3 연계도)" style="width:100%; height:auto; display:block; border-radius:12px;">
+        </button>
+        <p class="mr-hint" aria-hidden="true">🔍 이미지를 탭하면 크게 볼 수 있어요</p>
+      </article>
 
       <details class="past-week">
         <summary>📝 지난 알림장 숙제 (12/24) <span class="pw-count">· 완료 3/3</span></summary>
@@ -2993,6 +3162,25 @@
         </article>
       </div>
     </section>
+
+    <!-- 📌 수학 참고자료 확대 보기 라이트박스 (mathRefOpen 버튼으로 열림 · 배경/닫기 버튼/ESC로 닫힘) -->
+    <div class="mr-lightbox" id="mathRefLightbox" hidden role="dialog" aria-modal="true" aria-label="중학교 수학에서 막히면 돌아갈 초등 단원 연계도 크게 보기">
+      <div class="mr-lb-bar">
+        <div class="mr-lb-head">
+          <span class="mr-lb-name">초등→중등 수학 단원 연계도</span>
+          <span class="mr-lb-sub">핀치 줌 가능 · 빈 곳을 탭하면 닫혀요</span>
+        </div>
+        <div class="mr-lb-tools">
+          <button type="button" class="mr-lb-btn" id="mathRefZoom" aria-pressed="false">＋ 크게 보기</button>
+          <button type="button" class="mr-lb-btn" id="mathRefClose" aria-label="확대 보기 닫기">✕ 닫기</button>
+        </div>
+      </div>
+      <div class="mr-lb-scroll" id="mathRefScroll">
+        <div class="mr-lb-stage">
+          <img src="math-curriculum-map.jpg" alt="중학교 수학에서 막히면 돌아갈 초등 단원 (초5~중3 연계도) 크게 보기">
+        </div>
+      </div>
+    </div>
 
     <!-- ✏️ ACE 우진 · 생각하는 황소 대비 -->
     <section id="hwangsoSection" hidden>
@@ -3252,7 +3440,7 @@
     </section>
 
     <div class="footer-actions">
-      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 + 12/28 1월 스케줄표(S3 2026-2 · Week 19~22) 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-30 01:02 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-29 담임 선생님 · 2026-12-29 18:10 확인 · 12/29 새 알림장 등록 · 3STAR 24위 (종료 12일 전) · 진도 2026-12-29 18:10 study.u2math.co.kr 반영(초4-2실력 8/30·52점·콩알 114개 · 성적통계 성취도 79.03%·완성도 26.67%) · 원리셈 이번 주 12/21~12/25 유지 · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산 · 2026-12-28 폴리 탭 맨 위 주별 자동 전환(12/28~1/1 · W19~22) · 12/21~25·12월 MT·1월 전체 스케줄표는 접이식 · 2026-12-29 이번 주 원서 읽기(12/28~1/2 · 주 15권) 열린 카드 추가(매주 월요일 01:00 자동 갱신)<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
+      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 + 12/28 1월 스케줄표(S3 2026-2 · Week 19~22) 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-30 01:02 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-29 담임 선생님 · 2026-12-29 18:10 확인 · 12/29 새 알림장 등록 · 3STAR 24위 (종료 12일 전) · 진도 2026-12-29 18:10 study.u2math.co.kr 반영(초4-2실력 8/30·52점·콩알 114개 · 성적통계 성취도 79.03%·완성도 26.67%) · 원리셈 이번 주 12/21~12/25 유지 · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산 · 2026-12-28 폴리 탭 맨 위 주별 자동 전환(12/28~1/1 · W19~22) · 12/21~25·12월 MT·1월 전체 스케줄표는 접이식 · 2026-12-29 이번 주 원서 읽기(12/28~1/2 · 주 15권) 열린 카드 추가(매주 월요일 01:00 자동 갱신)<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>📌 참고자료 추가: 2026-12-30 중학교 수학에서 막히면 돌아갈 초등 단원 (초5~중3 연계도)<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
     </div>
   </div>
 
@@ -3649,6 +3837,53 @@
         localStorage.setItem(k, inp.value);
       });
     });
+
+    // 📌 수학 참고자료 — 초등→중등 단원 연계도 확대 보기 (라이트박스 · 저장값 없음)
+    (function initMathRefLightbox() {
+      const openBtn = document.getElementById('mathRefOpen');
+      const box = document.getElementById('mathRefLightbox');
+      const scroll = document.getElementById('mathRefScroll');
+      const zoomBtn = document.getElementById('mathRefZoom');
+      const closeBtn = document.getElementById('mathRefClose');
+      if (!openBtn || !box || !scroll || !zoomBtn || !closeBtn) return;
+      let lastFocus = null;
+
+      function setZoom(on) {
+        const cx = scroll.scrollWidth ? (scroll.scrollLeft + scroll.clientWidth / 2) / scroll.scrollWidth : 0.5;
+        scroll.classList.toggle('zoomed', on);
+        zoomBtn.classList.toggle('on', on);
+        zoomBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        zoomBtn.textContent = on ? '－ 원래 크기' : '＋ 크게 보기';
+        scroll.scrollLeft = Math.max(0, cx * scroll.scrollWidth - scroll.clientWidth / 2);
+      }
+
+      function openBox() {
+        lastFocus = document.activeElement;
+        box.hidden = false;
+        document.body.style.overflow = 'hidden';
+        scroll.scrollTop = 0;
+        scroll.scrollLeft = 0;
+        setZoom(false);
+        closeBtn.focus({ preventScroll: true });
+      }
+
+      function closeBox() {
+        if (box.hidden) return;
+        box.hidden = true;
+        document.body.style.overflow = '';
+        if (lastFocus && typeof lastFocus.focus === 'function') {
+          lastFocus.focus({ preventScroll: true });
+        }
+      }
+
+      openBtn.addEventListener('click', openBox);
+      closeBtn.addEventListener('click', closeBox);
+      zoomBtn.addEventListener('click', () => setZoom(!scroll.classList.contains('zoomed')));
+      scroll.addEventListener('click', (e) => { if (e.target === scroll) closeBox(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !box.hidden) closeBox();
+      });
+    })();
   </script>
 
 <style id="wj-sync-style">
