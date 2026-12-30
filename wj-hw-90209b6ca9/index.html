@@ -1716,6 +1716,16 @@
       line-height: 1.5; word-break: keep-all;
     }
     .week-keyline b { font-weight: 800; }
+    .poly-alert {
+      margin: 0 0 8px; padding: 9px 11px; border-radius: 11px;
+      background: var(--warn-soft); border: 1px solid var(--warn);
+      color: var(--jan-orange); font-size: 0.79rem; font-weight: 700;
+      line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .poly-alert p { margin: 0; }
+    .poly-alert p + p { margin-top: 5px; }
+    .poly-alert b { font-weight: 800; }
+    .poly-alert.ev-read { background: var(--accent-soft); border-color: var(--accent); color: var(--jan-green); }
     .week-card .jan-week { border: 0; padding: 0; background: transparent; }
     .week-epoly-head { margin-bottom: 6px; font-size: 0.8rem; font-weight: 800; color: var(--jan-green); }
     .week-next {
@@ -2001,7 +2011,45 @@
               <span class="week-head-title">Week 19</span>
               <span class="week-head-dates">1/4(월) · 1/6(수) · 1/8(금)</span>
             </div>
-            <p class="week-keyline">⭐ 챙길 것: <b>1/6(수) Vocabulary Quiz Ch.16</b></p>
+            <p class="week-keyline">⚠️ 이번 주는 <b>숙제 4건</b> — 주말 중에 완료하고 월요일 확인! · ⭐ <b>1/6(수) Vocabulary Quiz Ch.16</b></p>
+            <div class="poly-alert">
+              <p>★ <b>이번 주는 숙제가 많아요!</b> 주말 중에 꼭 다 할 수 있도록 한 번 더 확인해 주세요.</p>
+              <p>📱 <b>1/4(월) 오전 확인</b> 시 <b>e-Poly 미학습</b>이 있으면 → 월요일 수업 끝나고 나머지 학습 후 <b>개별 하원</b> 예정</p>
+            </div>
+            <div class="poly-alert ev-read">
+              <p>📖 <b>1/4(월)부터 4주간 방학 중 독서 이벤트</b> 시작 (1/4~1/31 무렵) · 상세 안내는 추후 문자 예정</p>
+            </div>
+            <div class="week-epoly-head">✅ 이번 주 숙제 · 주말 중 완료 → 월요일 확인</div>
+            <div class="item-list">
+              <label class="check-item"><input type="checkbox" data-key="poly_0104_hw_1"><span class="txt"><span class="due-tag due-mon">1/4 월요일 확인</span><strong>Debate WB</strong> (p21-22): Con Arguments and Opener</span></label>
+              <label class="check-item"><input type="checkbox" data-key="poly_0104_hw_2"><span class="txt"><span class="due-tag due-mon">1/4 월요일 확인</span><strong>Pathfinders: Turn and Talks</strong> (p82-87)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="poly_0104_hw_3"><span class="txt"><span class="due-tag due-wed">1/6 수요일 확인</span><strong>Vocabulary Companion</strong> (p34-35)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="poly_0104_hw_4"><span class="txt"><span class="due-tag due-wed">1/6 수요일 확인</span><strong>Grammar</strong> (p107)</span></label>
+              <label class="check-item"><input type="checkbox" data-key="poly_0104_hw_5"><span class="txt"><span class="due-tag due-mon">1/4 월요일 오전 확인</span><strong>e-Poly 미학습</strong> 정리 (있으면 수업 후 나머지 학습 · 개별 하원)</span></label>
+            </div>
+            <p class="note-line" style="margin-top:8px;font-size:12px;color:#64748b">📌 12/30(수) 17:55 [폴리-S3] Monica 안내 문자 반영</p>
+          </div>
+          <div class="week-epoly-head" style="margin:2px 2px 8px">📚 요일별 교재 · 시험 · 1/4~1/8</div>
+          <div class="books-grid" style="margin-bottom:12px">
+            <div class="day-card">
+              <div class="day-head"><span>월요일 (1/4) · 16:15 / 17:06</span><span class="due-tag due-mon">총 3권</span></div>
+              <p class="book-line">• Pathfinders Mariner Worktext (TB)</p>
+              <p class="book-line">• Power to Debate (SB / WB)</p>
+            </div>
+            <div class="day-card">
+              <div class="day-head"><span>수요일 (1/6) · 16:15 / 17:06</span><span class="due-tag due-wed">총 2권</span></div>
+              <p class="book-line">• Grammar Points</p>
+              <p class="book-line">• Pathfinders Mariner Vocabulary Companion (VC) U2</p>
+              <div class="quiz-badge">★ Vocabulary Quiz (Chapter 16) · 1/6(수) 시험</div>
+            </div>
+            <div class="day-card">
+              <div class="day-head"><span>금요일 (1/8) · 16:15</span><span class="due-tag due-fri">총 2권</span></div>
+              <p class="book-line">• Pathfinders Mariner Worktext (TB) U2</p>
+              <p class="book-line">• Essay Engineers</p>
+            </div>
+          </div>
+          <div class="card week-card">
+            <div class="week-epoly-head">📖 수업 진도 · Week 19 (1월 스케줄표)</div>
           <div class="jan-week">
             <div class="jan-days">
               <div class="jan-day">
@@ -3463,7 +3511,7 @@
     </section>
 
     <div class="footer-actions">
-      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 + 12/28 1월 스케줄표(S3 2026-2 · Week 19~22) 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-30 01:02 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-29 담임 선생님 · 2026-12-29 18:10 확인 · 12/29 새 알림장 등록 · 3STAR 24위 (종료 12일 전) · 진도 2026-12-29 18:10 study.u2math.co.kr 반영(초4-2실력 8/30·52점·콩알 114개 · 성적통계 성취도 79.03%·완성도 26.67%) · 연산교재 큐브연산 5-1 전환(12/30 · 이번 주 12/28~1/3 · 월·수·금·토·일, 화·목 제외) · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산 · 2026-12-28 폴리 탭 맨 위 주별 자동 전환(12/28~1/1 · W19~22) · 12/21~25·12월 MT·1월 전체 스케줄표는 접이식 · 2026-12-29 이번 주 원서 읽기(12/28~1/2 · 주 15권) 열린 카드 추가(매주 월요일 01:00 자동 갱신)<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>📌 참고자료 추가: 2026-12-30 중학교 수학에서 막히면 돌아갈 초등 단원 (초5~중3 연계도)<br>✏️ 연산교재 변경: 2026-12-30 원리셈 → 큐브연산 5-1 (이번 주 12/28~1/3 · 월·수·금·토·일 카드, 화·목 제외 · 12/21~25 원리셈 접힘 이동)<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
+      <div class="updated">폴리 숙제 기준: 2026-12-04 18:30 안내 + 홈페이지 시간표 + 12/16 Weekly Quiz 결과·오답 숙제 문자 반영 + 12/18 다음 주(12/21~12/25) 안내 문자 반영 + 12/21 Weekly Quiz(S3-L) 17/20 통과·12/23 MT 범위(Week 14~17, Grammar는 Week 14~15) 문자 반영 + 12/23 다음 주(12/28~1/1) 숙제·일정·1월 스케줄표 전달 문자 반영 + 12/28 1월 스케줄표(S3 2026-2 · Week 19~22) 반영 + 2026.12.30 17:55 [폴리-S3] Monica 다음 주(1/4~1/8) 숙제·일정·독서이벤트 문자 반영 · 아리스토텔레스 12월 3주 과제(12/26 제출) 12/18 반영 · 무소와 문장 크리스마스·신정 수업 안내 12/19 반영 · AR 집계: 2026-12-30 01:02 기준 (매일 01:00 자동 업데이트) · 무소와 문장 2026 3분기 진단평가(80.0점·백분위 88.5%) 12/24 반영<br>유투엠 기준: 알림장 최신 2026-12-29 담임 선생님 · 2026-12-29 18:10 확인 · 12/29 새 알림장 등록 · 3STAR 24위 (종료 12일 전) · 진도 2026-12-29 18:10 study.u2math.co.kr 반영(초4-2실력 8/30·52점·콩알 114개 · 성적통계 성취도 79.03%·완성도 26.67%) · 연산교재 큐브연산 5-1 전환(12/30 · 이번 주 12/28~1/3 · 월·수·금·토·일, 화·목 제외) · 12/24 담임 선생님 편지 반영(1월 담임 변경·☆ 큐브연산 5-1 주문 완료 12/29 도착 예정)<br>🧹 정리: 2026-12-20 지난 주(12/14 이전) 숙제·원서 읽기·알림장은 접힌 토글로 이동 · 이번 주(12/21~12/27) 숙제 중심 · 진행률은 이번 주(접히지 않은) 항목만 계산 · 2026-12-28 폴리 탭 맨 위 주별 자동 전환(12/28~1/1 · W19~22) · 12/21~25·12월 MT·1월 전체 스케줄표는 접이식 · 2026-12-29 이번 주 원서 읽기(12/28~1/2 · 주 15권) 열린 카드 추가(매주 월요일 01:00 자동 갱신)<br>✏️ ACE 우진: 2026-12-19 생각하는 황소 1월 신입학시험 안내 문자 + 점프 왕수학 최상위 4-1 목차 반영<br>📌 참고자료 추가: 2026-12-30 중학교 수학에서 막히면 돌아갈 초등 단원 (초5~중3 연계도)<br>✏️ 연산교재 변경: 2026-12-30 원리셈 → 큐브연산 5-1 (이번 주 12/28~1/3 · 월·수·금·토·일 카드, 화·목 제외 · 12/21~25 원리셈 접힘 이동)<br>금·토 20:00 업데이트 · 매일 19:00 리마인드</div>
     </div>
   </div>
 
@@ -3496,9 +3544,13 @@
       return section ? section.dataset.subject : 'all';
     }
 
-    // 지난 주 접힌 <details class="past-week"> 안의 항목은 이번 주 진행률에서 제외
+    // 지난 주 접힌 <details class="past-week"> 안의 항목과, 이번 주가 아닌 주차 탭(week-panel)의 항목은 이번 주 진행률에서 제외
+    var polyNowWeekId = '';
     function inPastWeek(cb) {
-      return !!cb.closest('details.past-week');
+      if (cb.closest('details.past-week')) return true;
+      const weekPanel = cb.closest('.week-panel[data-week-panel]');
+      if (weekPanel && polyNowWeekId && weekPanel.dataset.weekPanel !== polyNowWeekId) return true;
+      return false;
     }
 
     function renderHistory() {
@@ -3521,6 +3573,7 @@
         { title: '📅 폴리 · 지난 주 숙제 (12/14~12/18)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1214_') || cb.dataset.key === 'poly_1216_quiz_hw') },
         { title: '📅 폴리 · 이번 주 숙제 (12/21~12/25)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1221_')) },
         { title: '📅 폴리 · 다음 주 숙제 (12/28~1/1)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_1228_')) },
+        { title: '📅 폴리 · 다음 주 숙제 (1/4~1/8)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_0104_')) },
         { title: '📝 폴리 · 12월 Monthly Test (12/23 수)', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_mt_2612_')) },
         { title: '📚 폴리 · Book Report 일정', items: checkboxes.filter(cb => cb.dataset.key.startsWith('poly_br_')) },
         // 원서 읽기: data-read-week 블록(이번 주 열린 카드 + 지난 주 접힌 카드)을 그대로 주차별 섹션으로 집계
@@ -3730,7 +3783,7 @@
       { id: 'w22', start: '2027-01-23', end: '2027-01-29' }
     ];
     const POLY_WEEK_NEXT = {
-      w0:  { to: 'w19', text: '다음 주 W19: 1/6(수) Quiz Ch.16' },
+      w0:  { to: 'w19', text: '다음 주 W19 (1/4~1/8): 숙제 4건 — 주말 중 완료! · 1/6(수) Quiz Ch.16' },
       w19: { to: 'w20', text: '다음 주 W20: 1/11(월) Book Report 2 마감 · 1/13(수) Quiz Ch.17' },
       w20: { to: 'w21', text: '다음 주 W21: 1/20(수) Quiz Ch.18' },
       w21: { to: 'w22', text: '다음 주 W22: 1/25(월) Quiz Ch.19 · 1/27(수) Monthly Test' }
@@ -3782,6 +3835,7 @@
       const root = document.getElementById('polyWeek');
       if (!root) return;
       polyWeekState.now = polyWeekForDate(polyWeekState.today);
+      polyNowWeekId = polyWeekState.now;
       polyWeekState.selected = polyWeekState.now;
       root.querySelectorAll('[data-week-pill]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3923,7 +3977,7 @@
   #wjSyncBadge[data-state="offline"] { background: rgba(104, 111, 108, 0.85); }
 </style>
 <div id="wjSyncBadge" role="status" aria-live="polite" data-state="connecting">☁ 연결 중…</div>
-<script id="wj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"wjhw-44795624452f3e34fbd5fa1a","state":"./state.json","outbox":"https://jsonstorage.com/rPGdlAdP4-FMh0","outboxKey":"0yBUQl7XG7YLBZuDhXq_zDQ24nQ7vD8e","wl":{"poly_1228_hw_1":"b","poly_read_261228_1":"b","poly_read_261228_2":"b","poly_read_261228_3":"b","poly_read_261229_1":"b","poly_read_261229_2":"b","poly_read_261230_1":"b","poly_read_261230_2":"b","poly_read_261230_3":"b","poly_read_261231_1":"b","poly_read_261231_2":"b","poly_read_270101_1":"b","poly_read_270101_2":"b","poly_read_270102_1":"b","poly_read_270102_2":"b","poly_read_270102_3":"b","poly_1221_hw_1":"b","poly_1221_hw_2":"b","poly_1221_hw_3":"b","poly_1221_hw_4":"b","poly_mt_2612_1":"b","poly_mt_2612_2":"b","poly_mt_2612_3":"b","poly_mt_2612_4":"b","poly_1214_hw_1":"b","poly_1214_hw_2":"b","poly_1214_hw_3":"b","poly_1214_hw_4":"b","poly_1216_quiz_hw":"b","poly_1214_hw_5":"b","poly_read_261214_1":"b","poly_read_261214_2":"b","poly_read_261214_3":"b","poly_read_261215_1":"b","poly_read_261215_2":"b","poly_read_261216_1":"b","poly_read_261216_2":"b","poly_read_261216_3":"b","poly_read_261217_1":"b","poly_read_261217_2":"b","poly_read_261218_1":"b","poly_read_261218_2":"b","poly_read_261219_1":"b","poly_read_261219_2":"b","poly_read_261219_3":"b","poly_read_261207_1":"b","poly_read_261207_2":"b","poly_read_261207_3":"b","poly_read_261208_1":"b","poly_read_261208_2":"b","poly_read_261209_1":"b","poly_read_261209_2":"b","poly_read_261209_3":"b","poly_read_261210_1":"b","poly_read_261210_2":"b","poly_read_261211_1":"b","poly_read_261211_2":"b","poly_read_261212_1":"b","poly_read_261212_2":"b","poly_read_261212_3":"b","poly_1207_hw_1":"b","poly_1207_hw_2":"b","poly_1207_hw_3":"b","poly_1207_hw_4":"b","poly_1207_hw_5":"b","poly_1207_hw_6":"b","poly_br_1":"b","poly_br_2":"b","poly_br_3":"b","poly_ari_261226_1":"b","poly_ari_261226_2":"b","poly_ari_261226_3":"b","poly_ari_261226_4":"b","poly_ari_261219_1":"b","poly_ari_261219_2":"b","poly_ari_261219_3":"b","poly_ari_261219_4":"b","poly_ari_261212_1":"b","poly_ari_261212_2":"b","poly_ari_261212_3":"b","poly_ari_261212_4":"b","u2m_cube_261228":"b","u2m_cube_261230":"b","u2m_cube_270101":"b","u2m_cube_270102":"b","u2m_cube_270103":"b","u2m_261229_1":"b","u2m_261224_1":"b","u2m_261224_2":"b","u2m_261224_3":"b","u2m_261222_1":"b","u2m_261222_2":"b","u2m_261217_1":"b","u2m_261217_2":"b","u2m_261217_3":"b","u2m_261215_1":"b","u2m_261210_1":"b","u2m_261210_2":"b","u2m_261210_3":"b","u2m_wonri_261221":"b","u2m_wonri_261222":"b","u2m_wonri_261223":"b","u2m_wonri_261224":"b","u2m_wonri_261225":"b","u2m_wonri_261214":"b","u2m_wonri_261215":"b","u2m_wonri_261216":"b","u2m_wonri_261217":"b","u2m_wonri_261218":"b","u2m_wonri_261207":"b","u2m_wonri_261208":"b","u2m_wonri_261209":"b","u2m_wonri_261210":"b","u2m_wonri_261211":"b","hwangso_u1_d1":"b","hwangso_u1_d2":"b","hwangso_u1_d3":"b","hwangso_u1_d4":"b","hwangso_u1_d5":"b","hwangso_u2_d1":"b","hwangso_u2_d2":"b","hwangso_u2_d3":"b","hwangso_u2_d4":"b","hwangso_u2_d5":"b","hwangso_u3_d1":"b","hwangso_u3_d2":"b","hwangso_u3_d3":"b","hwangso_u3_d4":"b","hwangso_u3_d5":"b","hwangso_u4_d1":"b","hwangso_u4_d2":"b","hwangso_u4_d3":"b","hwangso_u4_d4":"b","hwangso_u4_d5":"b","hwangso_u5_d1":"b","hwangso_u5_d2":"b","hwangso_u5_d3":"b","hwangso_u5_d4":"b","hwangso_u5_d5":"b","hwangso_u6_d1":"b","hwangso_u6_d2":"b","hwangso_u6_d3":"b","hwangso_u6_d4":"b","hwangso_u6_d5":"b","hwangso_rev_d1":"b","hwangso_rev_d2":"b","hwangso_rev_d3":"b","poly_scrap_count":"c","poly_quiz_261209_w1_en":"n","poly_quiz_261209_w1_ko":"n","poly_quiz_261209_w2_en":"n","poly_quiz_261209_w2_ko":"n","hwangso_u1_note":"n","hwangso_u2_note":"n","hwangso_u3_note":"n","hwangso_u4_note":"n","hwangso_u5_note":"n","hwangso_u6_note":"n","hwangso_rev_note":"n"}}</script>
+<script id="wj-sync-config" type="application/json">{"ntfy":"https://ntfy.sh","topic":"wjhw-44795624452f3e34fbd5fa1a","state":"./state.json","outbox":"https://jsonstorage.com/rPGdlAdP4-FMh0","outboxKey":"0yBUQl7XG7YLBZuDhXq_zDQ24nQ7vD8e","wl":{"poly_1228_hw_1":"b","poly_0104_hw_1":"b","poly_0104_hw_2":"b","poly_0104_hw_3":"b","poly_0104_hw_4":"b","poly_0104_hw_5":"b","poly_read_261228_1":"b","poly_read_261228_2":"b","poly_read_261228_3":"b","poly_read_261229_1":"b","poly_read_261229_2":"b","poly_read_261230_1":"b","poly_read_261230_2":"b","poly_read_261230_3":"b","poly_read_261231_1":"b","poly_read_261231_2":"b","poly_read_270101_1":"b","poly_read_270101_2":"b","poly_read_270102_1":"b","poly_read_270102_2":"b","poly_read_270102_3":"b","poly_1221_hw_1":"b","poly_1221_hw_2":"b","poly_1221_hw_3":"b","poly_1221_hw_4":"b","poly_mt_2612_1":"b","poly_mt_2612_2":"b","poly_mt_2612_3":"b","poly_mt_2612_4":"b","poly_1214_hw_1":"b","poly_1214_hw_2":"b","poly_1214_hw_3":"b","poly_1214_hw_4":"b","poly_1216_quiz_hw":"b","poly_1214_hw_5":"b","poly_read_261214_1":"b","poly_read_261214_2":"b","poly_read_261214_3":"b","poly_read_261215_1":"b","poly_read_261215_2":"b","poly_read_261216_1":"b","poly_read_261216_2":"b","poly_read_261216_3":"b","poly_read_261217_1":"b","poly_read_261217_2":"b","poly_read_261218_1":"b","poly_read_261218_2":"b","poly_read_261219_1":"b","poly_read_261219_2":"b","poly_read_261219_3":"b","poly_read_261207_1":"b","poly_read_261207_2":"b","poly_read_261207_3":"b","poly_read_261208_1":"b","poly_read_261208_2":"b","poly_read_261209_1":"b","poly_read_261209_2":"b","poly_read_261209_3":"b","poly_read_261210_1":"b","poly_read_261210_2":"b","poly_read_261211_1":"b","poly_read_261211_2":"b","poly_read_261212_1":"b","poly_read_261212_2":"b","poly_read_261212_3":"b","poly_1207_hw_1":"b","poly_1207_hw_2":"b","poly_1207_hw_3":"b","poly_1207_hw_4":"b","poly_1207_hw_5":"b","poly_1207_hw_6":"b","poly_br_1":"b","poly_br_2":"b","poly_br_3":"b","poly_ari_261226_1":"b","poly_ari_261226_2":"b","poly_ari_261226_3":"b","poly_ari_261226_4":"b","poly_ari_261219_1":"b","poly_ari_261219_2":"b","poly_ari_261219_3":"b","poly_ari_261219_4":"b","poly_ari_261212_1":"b","poly_ari_261212_2":"b","poly_ari_261212_3":"b","poly_ari_261212_4":"b","u2m_cube_261228":"b","u2m_cube_261230":"b","u2m_cube_270101":"b","u2m_cube_270102":"b","u2m_cube_270103":"b","u2m_261229_1":"b","u2m_261224_1":"b","u2m_261224_2":"b","u2m_261224_3":"b","u2m_261222_1":"b","u2m_261222_2":"b","u2m_261217_1":"b","u2m_261217_2":"b","u2m_261217_3":"b","u2m_261215_1":"b","u2m_261210_1":"b","u2m_261210_2":"b","u2m_261210_3":"b","u2m_wonri_261221":"b","u2m_wonri_261222":"b","u2m_wonri_261223":"b","u2m_wonri_261224":"b","u2m_wonri_261225":"b","u2m_wonri_261214":"b","u2m_wonri_261215":"b","u2m_wonri_261216":"b","u2m_wonri_261217":"b","u2m_wonri_261218":"b","u2m_wonri_261207":"b","u2m_wonri_261208":"b","u2m_wonri_261209":"b","u2m_wonri_261210":"b","u2m_wonri_261211":"b","hwangso_u1_d1":"b","hwangso_u1_d2":"b","hwangso_u1_d3":"b","hwangso_u1_d4":"b","hwangso_u1_d5":"b","hwangso_u2_d1":"b","hwangso_u2_d2":"b","hwangso_u2_d3":"b","hwangso_u2_d4":"b","hwangso_u2_d5":"b","hwangso_u3_d1":"b","hwangso_u3_d2":"b","hwangso_u3_d3":"b","hwangso_u3_d4":"b","hwangso_u3_d5":"b","hwangso_u4_d1":"b","hwangso_u4_d2":"b","hwangso_u4_d3":"b","hwangso_u4_d4":"b","hwangso_u4_d5":"b","hwangso_u5_d1":"b","hwangso_u5_d2":"b","hwangso_u5_d3":"b","hwangso_u5_d4":"b","hwangso_u5_d5":"b","hwangso_u6_d1":"b","hwangso_u6_d2":"b","hwangso_u6_d3":"b","hwangso_u6_d4":"b","hwangso_u6_d5":"b","hwangso_rev_d1":"b","hwangso_rev_d2":"b","hwangso_rev_d3":"b","poly_scrap_count":"c","poly_quiz_261209_w1_en":"n","poly_quiz_261209_w1_ko":"n","poly_quiz_261209_w2_en":"n","poly_quiz_261209_w2_ko":"n","hwangso_u1_note":"n","hwangso_u2_note":"n","hwangso_u3_note":"n","hwangso_u4_note":"n","hwangso_u5_note":"n","hwangso_u6_note":"n","hwangso_rev_note":"n"}}</script>
 <script>
 (function () {
   'use strict';
