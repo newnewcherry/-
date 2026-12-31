@@ -3524,7 +3524,7 @@
     const tabs = Array.from(document.querySelectorAll('.tab'));
     const subjects = Array.from(document.querySelectorAll('.subject'));
     const TAB_KEY = 'poly_view_tab';
-    const TAB_NAMES = { all: '전체', en: '영어', ko: '국어', math: '수학', history: '누적', hwangso: 'ACE 우진' };
+    const TAB_NAMES = { all: '전체', en: '영어', ko: '국어', math: '수학', history: '누적', hwangso: 'ACE 우진', report: '통지표' };
     const historySection = document.getElementById('historySection');
     const hwangsoSection = document.getElementById('hwangsoSection');
     const hsProgressBar = document.getElementById('hsProgressBar');
@@ -3690,21 +3690,32 @@
         t.classList.toggle('active', on);
         t.setAttribute('aria-selected', on ? 'true' : 'false');
       });
+      const reportSection = document.getElementById('reportSection');
+      const progressBox = document.querySelector('.progress-box');
       if (filter === 'history') {
         subjects.forEach(s => { s.hidden = true; });
         if (historySection) historySection.hidden = false;
         if (hwangsoSection) hwangsoSection.hidden = true;
+        if (reportSection) reportSection.hidden = true;
       } else if (filter === 'hwangso') {
         subjects.forEach(s => { s.hidden = true; });
         if (historySection) historySection.hidden = true;
         if (hwangsoSection) hwangsoSection.hidden = false;
+        if (reportSection) reportSection.hidden = true;
+      } else if (filter === 'report') {
+        subjects.forEach(s => { s.hidden = true; });
+        if (historySection) historySection.hidden = true;
+        if (hwangsoSection) hwangsoSection.hidden = true;
+        if (reportSection) reportSection.hidden = false;
       } else {
         if (historySection) historySection.hidden = true;
         if (hwangsoSection) hwangsoSection.hidden = true;
+        if (reportSection) reportSection.hidden = true;
         subjects.forEach(s => {
           s.hidden = !(filter === 'all' || s.dataset.subject === filter);
         });
       }
+      if (progressBox) progressBox.style.display = (filter === 'report') ? 'none' : '';
       sessionStorage.setItem(TAB_KEY, filter);
       updateCounts();
       if (scroll) {
@@ -3722,7 +3733,7 @@
     });
 
     const savedTab = sessionStorage.getItem(TAB_KEY);
-    applyFilter(['all', 'en', 'ko', 'math', 'history', 'hwangso'].includes(savedTab) ? savedTab : 'all', false);
+    applyFilter(['all', 'en', 'ko', 'math', 'history', 'hwangso', 'report'].includes(savedTab) ? savedTab : 'all', false);
 
     checkboxes.forEach(cb => {
       const saved = localStorage.getItem(cb.dataset.key);
