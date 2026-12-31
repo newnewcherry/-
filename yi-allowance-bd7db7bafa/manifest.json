@@ -1,0 +1,19 @@
+{
+  "name": "유이 용돈 기입장",
+  "short_name": "유이 용돈",
+  "description": "유이 용돈 기입장",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF6EE",
+  "theme_color": "#B8324C",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
