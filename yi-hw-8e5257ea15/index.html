@@ -2922,7 +2922,7 @@
 
     const WEEK_KEY = 'mi_active_week';
     const SUBJ_KEY = 'mi_view_subject';
-    const SUBJ_NAMES = { all: '전체', en: '영어', ko: '국어', math: '수학' };
+    const SUBJ_NAMES = { all: '전체', en: '영어', ko: '국어', math: '수학', report: '통지표' };
     const WEEKS = ['w18', 'w19', 'w20', 'w21', 'history'];
     const WEEK_TITLES = {
       w18: 'Week 18 · 12/9 · 12/11',
@@ -2931,7 +2931,7 @@
       w21: 'Week 21 · 1/6 · 1/8'
     };
     const WEEK_BADGES = { w18: '12/9 · 12/11', w19: '12/16 · 12/18', w20: '12/23 · 월말평가', w21: '1/6 · 1/8' };
-    const SUBJS = ['all', 'en', 'ko', 'math'];
+    const SUBJS = ['all', 'en', 'ko', 'math', 'report'];
 
     // 오늘이 속한 주차를 기본으로 연다 (12/11까지 w18 · 12/18까지 w19 · 12/23까지 w20 · 그 뒤 w21)
     function defaultWeekByDate() {
@@ -3039,6 +3039,10 @@
       subjects.forEach(sec => { sec.hidden = !(s === 'all' || sec.dataset.subject === s); });
       const miBookNotice = document.getElementById('miBookNotice');
       if (miBookNotice) miBookNotice.hidden = !(s === 'all' || s === 'en');
+      const reportSection = document.getElementById('reportSection');
+      if (reportSection) reportSection.hidden = (s !== 'report');
+      const progressBox = document.querySelector('.progress-box');
+      if (progressBox) progressBox.style.display = (s === 'report') ? 'none' : '';
       updateProgress();
       if (scroll) {
         const activeTab = subjTabs.find(t => t.classList.contains('active'));
@@ -3078,7 +3082,10 @@
     });
 
     weekBtns.forEach(btn => {
-      btn.addEventListener('click', () => setWeek(btn.dataset.week));
+      btn.addEventListener('click', () => {
+        if (currentSubject === 'report') setSubject('all', false);
+        setWeek(btn.dataset.week);
+      });
     });
 
     subjTabs.forEach(t => {
