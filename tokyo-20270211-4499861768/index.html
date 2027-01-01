@@ -2143,8 +2143,8 @@ body.noscroll{overflow:hidden}
   }
   function settleSentence(l) {
     var a = nick('A'), b = nick('B');
-    if (l.netA > 0) return [b + '가 ', a + '에게 ', el('b', null, won(l.netA)), ' 보내면 끝!'];
-    if (l.netA < 0) return [a + '가 ', b + '에게 ', el('b', null, won(-l.netA)), ' 보내면 끝!'];
+    if (l.netA > 0) return [b + '가 ', a + '에게 ', el('b', null, won(l.netA)), ' 보내면\u00a0끝!'];
+    if (l.netA < 0) return [a + '가 ', b + '에게 ', el('b', null, won(-l.netA)), ' 보내면\u00a0끝!'];
     return '정산 완료! 주고받을 금액 0원';
   }
   function settleCopyText() {
