@@ -924,7 +924,7 @@ body.noscroll{overflow:hidden}
     <div id="syncBadge" class="sync-badge" data-state="saved" role="status" aria-live="polite">● 실시간 저장됨</div>
     <div class="tb-right">
       <button type="button" id="refreshBtn" class="tb-btn" aria-label="원격 상태 새로고침">↻ 새로고침</button>
-      <button type="button" id="settingsBtn" class="tb-btn" aria-label="이름·내 정보 설정">👤 <span id="meLabel">예약자</span></button>
+      <button type="button" id="settingsBtn" class="tb-btn" aria-label="이름·내 정보 설정">👤 <span id="meLabel">강혜</span></button>
     </div>
   </div>
 
@@ -1334,8 +1334,8 @@ body.noscroll{overflow:hidden}
         <div class="settle-main" id="settleMain">계산 중…</div>
         <div class="settle-sum">
           <div class="ss"><span class="k">총 지출 (원화 환산)</span><span class="v" id="sumTotal">-</span></div>
-          <div class="ss"><span class="k" id="sumPaidALabel">예약자 결제</span><span class="v" id="sumPaidA">-</span></div>
-          <div class="ss"><span class="k" id="sumPaidBLabel">친구 결제</span><span class="v" id="sumPaidB">-</span></div>
+          <div class="ss"><span class="k" id="sumPaidALabel">강혜 결제</span><span class="v" id="sumPaidA">-</span></div>
+          <div class="ss"><span class="k" id="sumPaidBLabel">윤경 결제</span><span class="v" id="sumPaidB">-</span></div>
         </div>
         <div class="settle-toggles">
           <label class="switch-row"><span>✅ 정산 완료 표시</span>
@@ -1394,11 +1394,11 @@ body.noscroll{overflow:hidden}
     </div>
     <div class="fgroup">
       <label class="flabel" for="nickAInput">예약자 쪽 닉네임</label>
-      <input id="nickAInput" type="text" maxlength="10" autocomplete="off" placeholder="예약자">
+      <input id="nickAInput" type="text" maxlength="10" autocomplete="off" placeholder="강혜">
     </div>
     <div class="fgroup">
       <label class="flabel" for="nickBInput">친구 쪽 닉네임</label>
-      <input id="nickBInput" type="text" maxlength="10" autocomplete="off" placeholder="친구">
+      <input id="nickBInput" type="text" maxlength="10" autocomplete="off" placeholder="윤경">
     </div>
     <p class="form-err" id="settingsErr" hidden></p>
     <div class="sheet-actions">
@@ -1518,8 +1518,8 @@ body.noscroll{overflow:hidden}
         <div class="chips" id="expSplitChips" role="group" aria-label="분담 방식">
           <button type="button" class="chip" data-v="half">반반 (1/2)</button>
           <button type="button" class="chip" data-v="self">각자 (본인 부담)</button>
-          <button type="button" class="chip" data-v="A" data-split-a="true">예약자 전액</button>
-          <button type="button" class="chip" data-v="B" data-split-b="true">친구 전액</button>
+          <button type="button" class="chip" data-v="A" data-split-a="true">강혜 전액</button>
+          <button type="button" class="chip" data-v="B" data-split-b="true">윤경 전액</button>
         </div>
       </div>
       <div class="fgroup">
@@ -1695,8 +1695,8 @@ body.noscroll{overflow:hidden}
     expenses.flight_tasf_rs = ex('flight_tasf_rs', '발권수수료 (RS0259 · TASF)', '2027-01-01', 'flight', 10000, 'KRW', 'A', 'half', '', true);
     expenses.flight_tasf_ze = ex('flight_tasf_ze', '발권수수료 (ZE0610 · TASF)', '2027-01-01', 'flight', 10000, 'KRW', 'A', 'half', '', true);
     var meta = {
-      nickA: { id: 'nickA', ts: ts, value: '예약자' },
-      nickB: { id: 'nickB', ts: ts, value: '친구' },
+      nickA: { id: 'nickA', ts: ts, value: '강혜' },
+      nickB: { id: 'nickB', ts: ts, value: '윤경' },
       rate: { id: 'rate', ts: ts, value: 920 },
       tasf: { id: 'tasf', ts: ts, value: true },
       settled: { id: 'settled', ts: ts, value: false }
@@ -1906,7 +1906,16 @@ body.noscroll{overflow:hidden}
     var m = state.meta[id];
     return (m && m.value !== undefined) ? m.value : dflt;
   }
-  function nick(slot) { return slot === 'B' ? String(metaVal('nickB', '친구')) : String(metaVal('nickA', '예약자')); }
+  function nick(slot) { return slot === 'B' ? String(metaVal('nickB', '윤경')) : String(metaVal('nickA', '강혜')); }
+  // 한글 받침 유무로 조사 선택: 윤경 → 윤경이 / 강혜 → 강혜가
+  function hasBatchim(s) {
+    s = String(s || '').replace(/\s+$/, '');
+    if (!s) return false;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return ((c - 0xAC00) % 28) !== 0;
+  }
+  function josa(s, withB, withoutB) { return String(s) + (hasBatchim(s) ? withB : withoutB); }
   function setMeta(id, value) {
     state.meta[id] = { id: id, ts: nextTs(), value: value };
     afterLocalChange();
@@ -1945,7 +1954,7 @@ body.noscroll{overflow:hidden}
     });
   }
   function putRemote(doc) {
-    var out = { v: 1, app: 'tokyo2027', updatedAt: Date.now(), opinions: doc.opinions, wishlist: doc.wishlist, expenses: doc.expenses, meta: doc.meta };
+    var out = { v: 1, app: 'tokyo2027', updatedAt: Date.now(), names: { a: nick('A'), b: nick('B') }, opinions: doc.opinions, wishlist: doc.wishlist, expenses: doc.expenses, meta: doc.meta };
     return fetch(OUTBOX, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Bin-Key': OUTBOX_KEY },
@@ -2143,8 +2152,8 @@ body.noscroll{overflow:hidden}
   }
   function settleSentence(l) {
     var a = nick('A'), b = nick('B');
-    if (l.netA > 0) return [b + '가 ', a + '에게 ', el('b', null, won(l.netA)), ' 보내면\u00a0끝!'];
-    if (l.netA < 0) return [a + '가 ', b + '에게 ', el('b', null, won(-l.netA)), ' 보내면\u00a0끝!'];
+    if (l.netA > 0) return [josa(b, '이', '가'), ' ', a + '에게 ', el('b', null, won(l.netA)), ' 보내면\u00a0끝!'];
+    if (l.netA < 0) return [josa(a, '이', '가'), ' ', b + '에게 ', el('b', null, won(-l.netA)), ' 보내면\u00a0끝!'];
     return '정산 완료! 주고받을 금액 0원';
   }
   function settleCopyText() {
@@ -2154,8 +2163,8 @@ body.noscroll{overflow:hidden}
     lines.push('💰 도쿄 3박 4일 정산 내역 (2027.02.11 ~ 02.14)');
     lines.push('총 지출 ' + won(l.total) + ' · 1인 ' + won(Math.round(l.total / 2)));
     lines.push(a + ' 결제 ' + won(l.paidA) + ' / ' + b + ' 결제 ' + won(l.paidB));
-    if (l.netA > 0) lines.push('👉 ' + b + '가 ' + a + '에게 ' + won(l.netA) + ' 보내면 끝!');
-    else if (l.netA < 0) lines.push('👉 ' + a + '가 ' + b + '에게 ' + won(-l.netA) + ' 보내면 끝!');
+    if (l.netA > 0) lines.push('👉 ' + josa(b, '이', '가') + ' ' + a + '에게 ' + won(l.netA) + ' 보내면 끝!');
+    else if (l.netA < 0) lines.push('👉 ' + josa(a, '이', '가') + ' ' + b + '에게 ' + won(-l.netA) + ' 보내면 끝!');
     else lines.push('👉 정산 완료! 주고받을 금액 0원');
     lines.push('기준: TASF 발권수수료 ' + (l.tasfOn ? '포함' : '제외') + ' · 100엔 = ' + l.rate + '원');
     if (metaVal('settled', false) === true) lines.push('✅ 정산 완료 표시됨');
