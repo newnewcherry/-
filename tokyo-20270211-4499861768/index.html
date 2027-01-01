@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="googlebot" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#E7F3FC">
+<title>도쿄 3박 4일 · 2027.02.11 ~ 02.14</title>
+<style>
+:root{
+  --bg:#F3F8FD;
+  --card:#FFFFFF;
+  --ink:#2B2622;
+  --ink2:#5E544B;
+  --muted:#8B7F75;
+  --line:#E4EDF5;
+  --sky:#3E9BD9;
+  --sky-deep:#1F76B4;
+  --sky-soft:#E7F3FC;
+  --sky-line:#CDE5F7;
+  --brown:#7B5B43;
+  --brown-soft:#F6F0E9;
+  --brown-line:#E9DCCD;
+  --coral:#EE6653;
+  --coral-soft:#FDEDE9;
+  --coral-line:#F8D2C9;
+  --green:#2C976C;
+  --green-soft:#E6F6EF;
+  --amber:#A4681A;
+  --amber-soft:#FDF4E3;
+  --amber-line:#F1DFBC;
+  --radius:20px;
+  --shadow:0 6px 20px rgba(31, 100, 150, .07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  font-size:15px;line-height:1.5;color:var(--ink);
+  background:linear-gradient(180deg,#DFF0FD 0px,#F3F9FE 260px,#F3F8FD 100%) no-repeat,var(--bg);
+  background-attachment:scroll;
+  min-height:100vh;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+.wrap{max-width:600px;margin:0 auto;padding:18px 16px 40px}
+svg{display:block;flex:none}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#D9EEFD 0%,#F4FAFF 55%,#FFFFFF 100%);
+  border:1px solid var(--sky-line);
+  border-radius:26px;
+  padding:22px 20px 20px;
+  box-shadow:var(--shadow);
+}
+.hero::before{
+  content:"";position:absolute;right:-46px;top:-52px;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.85),rgba(126,196,238,.30) 62%,rgba(126,196,238,0) 72%);
+}
+.hero::after{
+  content:"";position:absolute;right:34px;bottom:60px;width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(242,109,91,.18) 70%,rgba(242,109,91,0) 76%);
+}
+.hero > *{position:relative;z-index:1}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--sky-deep);margin:0 0 6px}
+.hero h1{margin:0;font-size:27px;line-height:1.22;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.hero .dates{margin:6px 0 0;font-size:14.5px;font-weight:700;color:var(--ink2);letter-spacing:.01em}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;padding:5px 10px 5px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.badge.sky{background:var(--sky-soft);color:var(--sky-deep);border-color:var(--sky-line)}
+.badge.brown{background:var(--brown-soft);color:var(--brown);border-color:var(--brown-line)}
+.badge.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+.badge svg{width:13px;height:13px}
+.countdown{
+  margin-top:16px;padding-top:15px;border-top:1px dashed var(--sky-line);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.dday{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:98px;height:52px;padding:0 16px;border-radius:16px;
+  background:linear-gradient(145deg,#FF8870,#EE6653);
+  color:#fff;font-size:27px;font-weight:900;letter-spacing:.01em;
+  box-shadow:0 5px 14px rgba(238,102,83,.28);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.dday.trip{background:linear-gradient(145deg,#4FAEE6,#1F76B4);box-shadow:0 5px 14px rgba(31,118,180,.25);font-size:22px}
+.dday.done{background:linear-gradient(145deg,#9A8069,#7B5B43);box-shadow:none;font-size:22px}
+.cd-text{flex:1;min-width:150px}
+.cd-label{font-size:11.5px;font-weight:800;color:var(--sky-deep);letter-spacing:.04em;margin:0 0 2px}
+.cd-time{font-size:15.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.35}
+.cd-time b{color:var(--coral);font-weight:900}
+
+/* ---------- section ---------- */
+section{margin-top:24px}
+.sec-head{display:flex;align-items:center;gap:9px;margin:0 2px 10px}
+.sec-ico{
+  width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:var(--sky-soft);color:var(--sky-deep);flex:none;
+}
+.sec-ico.brown{background:var(--brown-soft);color:var(--brown)}
+.sec-ico.coral{background:var(--coral-soft);color:var(--coral)}
+.sec-ico.amber{background:var(--amber-soft);color:var(--amber)}
+.sec-ico.green{background:var(--green-soft);color:var(--green)}
+.sec-ico svg{width:16px;height:16px}
+.sec-title{font-size:16.5px;font-weight:800;margin:0;letter-spacing:-.01em}
+.sec-sub{font-size:12px;color:var(--muted);margin:0 0 0 auto;text-align:right;line-height:1.3}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);
+}
+
+/* ---------- flight cards ---------- */
+.flights{display:grid;grid-template-columns:1fr;gap:12px}
+.flight{position:relative;overflow:hidden}
+.flight.go{border-top:4px solid var(--sky)}
+.flight.back{border-top:4px solid var(--coral)}
+.fl-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dir{
+  font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;
+}
+.flight.go .dir{background:var(--sky-soft);color:var(--sky-deep)}
+.flight.back .dir{background:var(--coral-soft);color:var(--coral)}
+.meta-chip{font-size:11.5px;font-weight:700;color:var(--brown);background:var(--brown-soft);border:1px solid var(--brown-line);padding:3px 9px;border-radius:999px;margin-left:auto;white-space:nowrap}
+.airline{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+.airline .name{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.airline .flno{font-size:14px;font-weight:800;color:var(--sky-deep);letter-spacing:.02em}
+.flight.back .airline .flno{color:var(--coral)}
+.route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 8px}
+.port{display:flex;flex-direction:column;min-width:64px}
+.port.arr{text-align:right;align-items:flex-end}
+.port .t{font-size:27px;font-weight:900;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.port .code{font-size:13px;font-weight:800;color:var(--ink2);margin-top:2px;letter-spacing:.03em}
+.port .city{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.mid{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 2px;min-width:0}
+.mid .path{width:100%;display:flex;align-items:center;gap:0;color:var(--sky-line)}
+.flight.back .mid .path{color:var(--coral-line)}
+.mid .path .dash{flex:1;height:2px;background:linear-gradient(90deg,transparent,currentColor 18%,currentColor 82%,transparent);border-radius:2px}
+.mid .path svg{width:17px;height:17px;color:var(--sky)}
+.flight.back .mid .path svg{color:var(--coral)}
+.mid .dur{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+.idbox{margin-top:13px;border-top:1px dashed var(--line);padding-top:4px}
+.idrow{display:flex;align-items:center;gap:10px;padding:7px 0}
+.idrow + .idrow{border-top:1px solid var(--line)}
+.idtxt{flex:1;min-width:0}
+.idtxt .lab{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.idtxt .val{font-size:15.5px;font-weight:800;letter-spacing:.06em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.3}
+.copy{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:34px;padding:0 12px 0 9px;border-radius:11px;
+  border:1px solid var(--sky-line);background:var(--sky-soft);color:var(--sky-deep);
+  font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+  transition:transform .08s ease,background .15s ease;
+}
+.copy svg{width:14px;height:14px}
+.copy:active{transform:scale(.96)}
+.copy.done{background:var(--green-soft);border-color:transparent;color:var(--green)}
+.copy.fail{background:var(--coral-soft);border-color:var(--coral-line);color:var(--coral)}
+
+/* ---------- airport timeline ---------- */
+.airports{display:grid;grid-template-columns:1fr;gap:12px}
+.air-card{padding:15px 16px 14px}
+.air-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:13px}
+.air-top .d{font-size:14px;font-weight:800;color:var(--ink)}
+.air-top .s{font-size:12px;color:var(--muted);font-weight:600;margin-top:1px}
+.air-top .rec{
+  margin-left:auto;text-align:center;background:var(--amber-soft);border:1px solid var(--amber-line);
+  border-radius:12px;padding:5px 10px;white-space:nowrap;
+}
+.air-top .rec .k{display:block;font-size:10px;font-weight:800;color:var(--amber);letter-spacing:.03em}
+.air-top .rec .v{display:block;font-size:14.5px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tl{position:relative;display:flex;justify-content:space-between;padding-top:2px}
+.tl::before{content:"";position:absolute;left:28px;right:28px;top:9px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--sky) 0,var(--sky) 50%,var(--sky-line) 50%,var(--sky-line) 100%)}
+.tl .stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:56px;min-width:56px;z-index:1}
+.tl .dot{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--sky);margin-top:0}
+.tl .stop.win .dot{background:var(--sky)}
+.tl .stop.dep .dot{border-color:var(--coral);background:#fff}
+.tl .stop.hit .dot{border-color:var(--coral);background:var(--coral)}
+.tl .stop .tm{font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink);line-height:1.25}
+.tl .stop.dep .tm,.tl .stop.hit .tm{color:var(--coral)}
+.tl .stop .lb{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+/* ---------- cost table ---------- */
+.table-card{padding:6px 0 0;overflow:hidden}
+.cost-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cost-table th{
+  font-size:11px;font-weight:800;color:var(--muted);text-align:right;padding:10px 8px 8px;
+  border-bottom:1px solid var(--line);letter-spacing:.01em;
+}
+.cost-table th:first-child{text-align:left;padding-left:16px;width:47%}
+.cost-table th:last-child{padding-right:16px}
+.cost-table td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:right;font-variant-numeric:tabular-nums}
+.cost-table td:first-child{text-align:left;padding-left:16px}
+.cost-table td:last-child{padding-right:16px}
+.cost-table .item{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35;display:block}
+.cost-table .note{font-size:10.5px;font-weight:600;color:var(--muted);display:block;margin-top:2px;line-height:1.35}
+.cost-table .amt{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
+.cost-table .amt.per{color:var(--sky-deep)}
+.cost-table tr.total td{background:var(--sky-soft);border-bottom:none;padding-top:12px;padding-bottom:12px}
+.cost-table tr.total .item{color:var(--sky-deep);font-size:14px}
+.cost-table tr.total .amt{font-size:15px;font-weight:900}
+.cost-table tr.total .amt.per{color:var(--coral);font-weight:900}
+.pending{
+  margin:12px 14px 14px;background:var(--amber-soft);border:1px solid var(--amber-line);
+  border-radius:14px;padding:11px 12px;display:flex;gap:9px;align-items:flex-start;
+}
+.pending svg{width:17px;height:17px;color:var(--amber);margin-top:1px}
+.pending .pt{font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.pending .pt b{color:var(--ink);font-weight:800}
+
+/* ---------- notice list ---------- */
+.notes{display:flex;flex-direction:column;gap:10px}
+.note-item{display:flex;gap:9px;align-items:flex-start}
+.note-item .nd{width:6px;height:6px;border-radius:50%;background:var(--sky);margin-top:7px;flex:none}
+.note-item.warn .nd{background:var(--coral)}
+.note-item .tx{font-size:13px;line-height:1.58;color:var(--ink2)}
+.note-item .tx b{color:var(--ink);font-weight:800}
+
+/* ---------- checklist ---------- */
+.cl-progress{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--sky-soft);overflow:hidden}
+.bar > i{display:block;height:100%;width:0%;border-radius:8px;background:linear-gradient(90deg,#6DBDF0,#2C976C);transition:width .25s ease}
+.cl-count{font-size:12.5px;font-weight:800;color:var(--sky-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.checklist{display:flex;flex-direction:column}
+.check{
+  display:flex;align-items:center;gap:11px;padding:11px 2px;cursor:pointer;
+  border-top:1px solid var(--line);position:relative;
+}
+.check:first-of-type{border-top:none}
+.check input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.check .box{
+  width:23px;height:23px;border-radius:8px;border:2px solid var(--sky-line);background:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none;transition:background .15s,border-color .15s;
+}
+.check .box svg{width:13px;height:13px;color:#fff;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.check input:checked + .box{background:var(--sky);border-color:var(--sky)}
+.check input:checked + .box svg{opacity:1;transform:scale(1)}
+.check input:focus-visible + .box{outline:2px solid var(--sky-deep);outline-offset:2px}
+.check .t{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.4;flex:1;min-width:0}
+.check .t small{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.4;margin-top:1px}
+.check input:checked ~ .t{color:var(--muted)}
+.check input:checked ~ .t .main{text-decoration:line-through;text-decoration-color:var(--sky-line);text-decoration-thickness:1.5px}
+.cl-foot{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.cl-foot .hint{font-size:11px;color:var(--muted);line-height:1.45;flex:1}
+.reset{
+  border:1px solid var(--line);background:transparent;color:var(--ink2);font-family:inherit;
+  font-size:11.5px;font-weight:700;border-radius:10px;padding:6px 10px;cursor:pointer;white-space:nowrap;
+}
+.reset:active{transform:scale(.97)}
+
+/* ---------- schedule ---------- */
+.banner{
+  display:flex;gap:9px;align-items:flex-start;background:var(--brown-soft);border:1px solid var(--brown-line);
+  border-radius:14px;padding:11px 12px;margin-bottom:12px;
+}
+.banner svg{width:16px;height:16px;color:var(--brown);margin-top:1px}
+.banner .bt{font-size:12.5px;line-height:1.55;color:var(--brown);font-weight:700}
+.days{display:grid;grid-template-columns:1fr;gap:11px}
+.day{padding:14px 15px 13px}
+.day-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.day-num{
+  font-size:11.5px;font-weight:900;letter-spacing:.04em;padding:3px 9px;border-radius:8px;
+  background:var(--sky-soft);color:var(--sky-deep);white-space:nowrap;
+}
+.day.d1 .day-num,.day.d4 .day-num{background:var(--coral-soft);color:var(--coral)}
+.day-date{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.day-tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.ev{display:flex;gap:9px;align-items:flex-start;padding:5px 0;position:relative}
+.ev .dot{width:8px;height:8px;border-radius:50%;background:var(--sky);margin-top:6px;flex:none}
+.ev.hot .dot{background:var(--coral)}
+.ev .tm{font-size:12.5px;font-weight:900;color:var(--sky-deep);font-variant-numeric:tabular-nums;min-width:86px;flex:none;line-height:1.45}
+.ev.hot .tm{color:var(--coral)}
+.ev .tx{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45;min-width:0}
+.ev .tx small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.day-memo{
+  margin-top:8px;border:1.5px dashed var(--brown-line);border-radius:12px;background:var(--brown-soft);
+  padding:9px 11px;font-size:12px;font-weight:700;color:var(--brown);line-height:1.5;
+}
+
+/* ---------- footer ---------- */
+footer{margin-top:28px;text-align:center;padding:0 6px}
+footer .f1{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.6}
+footer .f2{font-size:10.5px;color:var(--muted);opacity:.85;margin-top:3px;line-height:1.6}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);
+  background:#2B2622;color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+  z-index:50;max-width:calc(100vw - 32px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:#B54434}
+
+/* ---------- wide ---------- */
+@media (min-width:560px){
+  .wrap{padding:26px 20px 48px}
+  .flights{grid-template-columns:1fr 1fr}
+  .days{grid-template-columns:1fr 1fr}
+  .day.d1,.day.d4{grid-column:span 1}
+  .hero{padding:26px 26px 22px}
+  .hero h1{font-size:30px}
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131A21;--card:#1B242D;--ink:#EDF2F7;--ink2:#C2CCD5;--muted:#8E9EAC;--line:#2A3641;
+    --sky:#5FB4EC;--sky-deep:#8CCBF2;--sky-soft:#1A3245;--sky-line:#2B4D68;
+    --brown:#D8B796;--brown-soft:#2A2520;--brown-line:#40352B;
+    --coral:#FF8B79;--coral-soft:#3A2520;--coral-line:#5A372E;
+    --green:#63C99E;--green-soft:#1D3A2E;
+    --amber:#E5B267;--amber-soft:#302819;--amber-line:#4A3D22;
+    --shadow:none;
+  }
+  body{background:#131A21}
+  .hero{background:linear-gradient(160deg,#223241 0%,#1B242D 60%)}
+  .hero::before{background:radial-gradient(circle at 35% 35%,rgba(140,203,242,.20),rgba(126,196,238,.10) 62%,rgba(126,196,238,0) 72%)}
+  .hero::after{background:radial-gradient(circle at 35% 30%,rgba(255,139,121,.22),rgba(242,109,91,.08) 70%,rgba(242,109,91,0) 76%)}
+  .check .box{background:#131A21}
+  #toast{background:#EDF2F7;color:#131A21}
+  #toast.bad{background:#C4574A;color:#fff}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <p class="eyebrow">TOKYO · 3 NIGHTS 4 DAYS</p>
+    <h1>도쿄 3박 4일</h1>
+    <p class="dates">2027.02.11(목) ~ 02.14(일)</p>
+    <div class="badges">
+      <span class="badge sky">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        성인 2명
+      </span>
+      <span class="badge green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        발권 완료
+      </span>
+      <span class="badge brown">인천 ICN ↔ 나리타 NRT</span>
+    </div>
+    <div class="countdown">
+      <div class="dday" id="dday" aria-live="off">D-41</div>
+      <div class="cd-text">
+        <p class="cd-label" id="cdLabel">출국까지</p>
+        <div class="cd-time" id="cdTime">40일 12시간 10분 00초</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ FLIGHTS ============ -->
+  <section id="tickets">
+    <div class="sec-head">
+      <span class="sec-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5V6.5a1.5 1.5 0 0 1 1.5-1.5h14a1.5 1.5 0 0 1 1.5 1.5v3a2.5 2.5 0 0 0 0 5v3a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-3a2.5 2.5 0 0 0 0-5z"/><path d="M14 7v2M14 11v2M14 15v2"/></svg>
+      </span>
+      <h2 class="sec-title">항공권 정보</h2>
+      <p class="sec-sub">편도+편도 결합 · 2개 예약</p>
+    </div>
+
+    <div class="flights">
+      <!-- GO -->
+      <article class="card flight go">
+        <div class="fl-top">
+          <span class="dir">가는 편 · 2/11 (목)</span>
+          <span class="meta-chip">직항 · 2시간 30분</span>
+        </div>
+        <p class="airline"><span class="name">에어서울</span><span class="flno">RS0259</span></p>
+        <div class="route">
+          <div class="port dep">
+            <span class="t">09:20</span>
+            <span class="code">ICN</span>
+            <span class="city">인천</span>
+          </div>
+          <div class="mid">
+            <div class="path" aria-hidden="true">
+              <span class="dash"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 11.1 13.5 9.4V4.2a1.5 1.5 0 0 0-3 0v5.2l-8.1 1.7a.6.6 0 0 0-.5.6v1.3c0 .4.4.7.8.6l7.8-1.5v4.4l-2.3 1.7a.6.6 0 0 0-.2.5v1c0 .4.4.7.8.6l3.5-.8 3.5.8c.4.1.8-.2.8-.6v-1a.6.6 0 0 0-.2-.5l-2.3-1.7v-4.4l7.8 1.5c.4.1.8-.2.8-.6v-1.3a.6.6 0 0 0-.5-.6z"/></svg>
+              <span class="dash"></span>
+            </div>
+            <span class="dur">2시간 30분</span>
+          </div>
+          <div class="port arr">
+            <span class="t">11:50</span>
+            <span class="code">NRT</span>
+            <span class="city">나리타</span>
+          </div>
+        </div>
+        <div class="idbox">
+          <div class="idrow">
+            <div class="idtxt">
+              <span class="lab">예약번호</span>
+              <div class="val" id="valResGo">AIR1460803</div>
+            </div>
+            <button class="copy" type="button" data-copy="AIR1460803" data-label="예약번호" aria-label="예약번호 AIR1460803 복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+              <span>복사</span>
+            </button>
+          </div>
+          <div class="idrow">
+            <div class="idtxt">
+              <span class="lab">항공사 예약코드 (PNR)</span>
+              <div class="val" id="valPnrGo">LQMYWQ</div>
+            </div>
+            <button class="copy" type="button" data-copy="LQMYWQ" data-label="항공사 예약코드" aria-label="항공사 예약코드 LQMYWQ 복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+              <span>복사</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- BACK -->
+      <article class="card flight back">
+        <div class="fl-top">
+          <span class="dir">오는 편 · 2/14 (일)</span>
+          <span class="meta-chip">직항 · 2시간 30분</span>
+        </div>
+        <p class="airline"><span class="name">이스타항공</span><span class="flno">ZE0610</span></p>
+        <div class="route">
+          <div class="port dep">
+            <span class="t">11:00</span>
+            <span class="code">NRT</span>
+            <span class="city">나리타</span>
+          </div>
+          <div class="mid">
+            <div class="path" aria-hidden="true">
+              <span class="dash"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 11.1 13.5 9.4V4.2a1.5 1.5 0 0 0-3 0v5.2l-8.1 1.7a.6.6 0 0 0-.5.6v1.3c0 .4.4.7.8.6l7.8-1.5v4.4l-2.3 1.7a.6.6 0 0 0-.2.5v1c0 .4.4.7.8.6l3.5-.8 3.5.8c.4.1.8-.2.8-.6v-1a.6.6 0 0 0-.2-.5l-2.3-1.7v-4.4l7.8 1.5c.4.1.8-.2.8-.6v-1.3a.6.6 0 0 0-.5-.6z"/></svg>
+              <span class="dash"></span>
+            </div>
+            <span class="dur">2시간 30분</span>
+          </div>
+          <div class="port arr">
+            <span class="t">13:30</span>
+            <span class="code">ICN</span>
+            <span class="city">인천</span>
+          </div>
+        </div>
+        <div class="idbox">
+          <div class="idrow">
+            <div class="idtxt">
+              <span class="lab">예약번호</span>
+              <div class="val" id="valResBack">AIR1460804</div>
+            </div>
+            <button class="copy" type="button" data-copy="AIR1460804" data-label="예약번호" aria-label="예약번호 AIR1460804 복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+              <span>복사</span>
+            </button>
+          </div>
+          <div class="idrow">
+            <div class="idtxt">
+              <span class="lab">항공사 예약코드 (PNR)</span>
+              <div class="val" id="valPnrBack">F3PI5Y</div>
+            </div>
+            <button class="copy" type="button" data-copy="F3PI5Y" data-label="항공사 예약코드" aria-label="항공사 예약코드 F3PI5Y 복사">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+              <span>복사</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ AIRPORT ARRIVAL TIMELINE ============ -->
+  <section id="airport">
+    <div class="sec-head">
+      <span class="sec-ico brown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      </span>
+      <h2 class="sec-title">공항 도착 타임라인</h2>
+      <p class="sec-sub">국제선은 2~3시간 전 도착 권장</p>
+    </div>
+    <div class="airports">
+      <article class="card air-card">
+        <div class="air-top">
+          <div>
+            <div class="d">2/11 (목) · 인천공항</div>
+            <div class="s">ICN · 에어서울 RS0259 · 09:20 출발</div>
+          </div>
+          <div class="rec">
+            <span class="k">도착 권장</span>
+            <span class="v">06:20 ~ 07:20</span>
+          </div>
+        </div>
+        <div class="tl" aria-hidden="true">
+          <div class="stop win"><span class="dot"></span><span class="tm">06:20</span><span class="lb">3시간 전</span></div>
+          <div class="stop win"><span class="dot"></span><span class="tm">07:20</span><span class="lb">2시간 전</span></div>
+          <div class="stop dep"><span class="dot"></span><span class="tm">09:20</span><span class="lb">출발</span></div>
+        </div>
+      </article>
+      <article class="card air-card">
+        <div class="air-top">
+          <div>
+            <div class="d">2/14 (일) · 나리타공항</div>
+            <div class="s">NRT · 이스타항공 ZE0610 · 11:00 출발</div>
+          </div>
+          <div class="rec">
+            <span class="k">도착 권장</span>
+            <span class="v">08:00 ~ 09:00</span>
+          </div>
+        </div>
+        <div class="tl" aria-hidden="true">
+          <div class="stop win"><span class="dot"></span><span class="tm">08:00</span><span class="lb">3시간 전</span></div>
+          <div class="stop win"><span class="dot"></span><span class="tm">09:00</span><span class="lb">2시간 전</span></div>
+          <div class="stop dep"><span class="dot"></span><span class="tm">11:00</span><span class="lb">출발</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ COST ============ -->
+  <section id="cost">
+    <div class="sec-head">
+      <span class="sec-ico green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12a1 1 0 0 1 1 1v18l-3-2-2 2-2-2-2 2-2-2-3 2V3a1 1 0 0 1 1-1z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>
+      </span>
+      <h2 class="sec-title">비용 정산</h2>
+      <p class="sec-sub">성인 2명 · 1인당 정산 금액</p>
+    </div>
+    <div class="card table-card">
+      <table class="cost-table">
+        <thead>
+          <tr><th scope="col">항목</th><th scope="col">2명 합계</th><th scope="col">1인 정산</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="item">항공권 본결제</span><span class="note">에어서울 276,600원 + 이스타항공 544,200원</span></td>
+            <td><span class="amt">820,800원</span></td>
+            <td><span class="amt per">410,400원</span></td>
+          </tr>
+          <tr>
+            <td><span class="item">발권수수료 (TASF)</span><span class="note">10,000원 × 2건 · 본결제와 별도 청구</span></td>
+            <td><span class="amt">20,000원</span></td>
+            <td><span class="amt per">10,000원</span></td>
+          </tr>
+          <tr class="total">
+            <td><span class="item">TASF 포함 총액</span><span class="note">본결제 + 발권수수료</span></td>
+            <td><span class="amt">840,800원</span></td>
+            <td><span class="amt per">420,400원</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pending">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+        <div class="pt"><b>정산 확인 중</b> — 발권수수료 20,000원이 카드 명세서에서 본결제와 별도로 청구되는지 확인한 뒤 최종 정산 금액을 확정할게요. 확인 전까지는 <b>1인 420,400원 (TASF 포함)</b> 기준으로 보고, 수수료가 따로 청구되지 않으면 <b>1인 410,400원</b>이 됩니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ NOTICES ============ -->
+  <section id="notice">
+    <div class="sec-head">
+      <span class="sec-ico coral">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5M12 17.2v.01"/></svg>
+      </span>
+      <h2 class="sec-title">편도+편도 결합 발권 유의사항</h2>
+    </div>
+    <div class="card">
+      <div class="notes">
+        <div class="note-item warn"><span class="nd"></span><span class="tx"><b>여정이 2개 예약으로 나뉘어 발권</b>됐어요. 가는 편(에어서울 RS0259 · 예약번호 AIR1460803)과 오는 편(이스타항공 ZE0610 · 예약번호 AIR1460804)은 서로 다른 예약이라, 한쪽만 취소·변경할 수 없고 각각 처리해야 합니다.</span></div>
+        <div class="note-item warn"><span class="nd"></span><span class="tx"><b>취소·변경 시 각 항공사의 정책이 별도로 적용</b>됩니다. 환불·변경 수수료와 규정은 에어서울과 이스타항공이 각각 다릅니다.</span></div>
+        <div class="note-item"><span class="nd"></span><span class="tx"><b>영문 성명</b>은 예약 시 입력한 값이 여권 영문 성명과 같아야 해요. 항공사 예약코드(PNR)로 조회했을 때 이름부터 확인해 주세요.</span></div>
+        <div class="note-item"><span class="nd"></span><span class="tx"><b>위탁 수하물 포함 여부</b>는 운임 종류에 따라 다르니 예약 내역에서 각 편의 수하물 규정을 꼭 확인해 주세요. 기내 반입 크기·무게도 항공사별로 달라요.</span></div>
+        <div class="note-item"><span class="nd"></span><span class="tx"><b>운항 일정·터미널은 변경될 수 있어요.</b> 출발 전 항공사 앱·예약 내역에서 출발 시각과 터미널을 다시 확인해 주세요.</span></div>
+        <div class="note-item"><span class="nd"></span><span class="tx"><b>여권 잔여 유효기간</b>은 일본 입국 기준 6개월 이상을 권장해요. 편도 항공권으로 입국할 때는 귀국 항공권 등 추가 서류를 요청받을 수 있습니다.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHECKLIST ============ -->
+  <section id="checklist">
+    <div class="sec-head">
+      <span class="sec-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><polyline points="8 12.2 11 15.2 16.2 9.4"/></svg>
+      </span>
+      <h2 class="sec-title">출발 전 체크리스트</h2>
+    </div>
+    <div class="card">
+      <div class="cl-progress">
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="clBar"><i id="clFill"></i></div>
+        <span class="cl-count" id="clCount">0 / 9</span>
+      </div>
+      <div class="checklist" id="checklistItems">
+        <label class="check"><input type="checkbox" data-k="passport"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">여권 유효기간 6개월 이상 확인</span><small>일본 입국 기준 · 출발일 2027.02.11부터 계산</small></span></label>
+        <label class="check"><input type="checkbox" data-k="name"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">여권 영문명 · 예약 영문명 일치 확인</span><small>PNR 조회 시 두 예약 모두 확인</small></span></label>
+        <label class="check"><input type="checkbox" data-k="baggage"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">위탁 수하물 포함 여부 확인</span><small>에어서울 · 이스타항공 각각 확인</small></span></label>
+        <label class="check"><input type="checkbox" data-k="vjw"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">Visit Japan Web 입국 사전등록</span><small>입국 심사·세관 QR 코드 미리 발급</small></span></label>
+        <label class="check"><input type="checkbox" data-k="insurance"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">여행자보험 가입</span><small>출발 전 가입 · 증권 캡처 저장</small></span></label>
+        <label class="check"><input type="checkbox" data-k="esim"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">eSIM · 로밍 준비</span><small>출국 전 설치·개통 테스트</small></span></label>
+        <label class="check"><input type="checkbox" data-k="money"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">트래블월렛 · 엔화 준비</span><small>충전·환전 · 현금 소액 준비</small></span></label>
+        <label class="check"><input type="checkbox" data-k="adapter"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">돼지코 어댑터 챙기기</span><small>일본은 100V · 2구 플러그</small></span></label>
+        <label class="check"><input type="checkbox" data-k="train"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="t"><span class="main">공항철도 · 스카이라이너 경로 확인</span><small>나리타 → 도심 이동편 미리 정하기</small></span></label>
+      </div>
+      <div class="cl-foot">
+        <span class="hint">체크는 이 브라우저에만 저장돼요. 친구분도 각자 체크할 수 있어요.</span>
+        <button class="reset" type="button" id="clReset">초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section id="schedule">
+    <div class="sec-head">
+      <span class="sec-ico brown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+      </span>
+      <h2 class="sec-title">일정 요약</h2>
+      <p class="sec-sub">Day 1 ~ Day 4</p>
+    </div>
+    <div class="banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 13a9.5 9.5 0 0 1 14 0"/><path d="M2 9.5a14 14 0 0 1 20 0"/></svg>
+      <span class="bt">숙소·맛집·세부 일정이 정해지는 대로 이 페이지에 추가 업데이트됩니다.</span>
+    </div>
+    <div class="days">
+      <article class="card day d1">
+        <div class="day-top"><span class="day-num">DAY 1</span><span class="day-date">2/11 (목)</span><span class="day-tag">출국</span></div>
+        <div class="ev"><span class="dot"></span><span class="tm">06:20~07:20</span><span class="tx">인천공항 도착 권장<small>ICN</small></span></div>
+        <div class="ev hot"><span class="dot"></span><span class="tm">09:20</span><span class="tx">에어서울 RS0259 출발<small>인천 → 나리타 · 2시간 30분</small></span></div>
+        <div class="ev hot"><span class="dot"></span><span class="tm">11:50</span><span class="tx">나리타공항 도착<small>NRT · 입국 수속 후 도심 이동</small></span></div>
+        <div class="day-memo">숙소 체크인 · 첫날 일정은 정해지면 여기에 추가됩니다.</div>
+      </article>
+      <article class="card day d2">
+        <div class="day-top"><span class="day-num">DAY 2</span><span class="day-date">2/12 (금)</span><span class="day-tag">자유 일정</span></div>
+        <div class="day-memo">일정 미정 — 정해지면 여기에 추가됩니다.</div>
+      </article>
+      <article class="card day d3">
+        <div class="day-top"><span class="day-num">DAY 3</span><span class="day-date">2/13 (토)</span><span class="day-tag">자유 일정</span></div>
+        <div class="day-memo">일정 미정 — 정해지면 여기에 추가됩니다.</div>
+      </article>
+      <article class="card day d4">
+        <div class="day-top"><span class="day-num">DAY 4</span><span class="day-date">2/14 (일)</span><span class="day-tag">귀국</span></div>
+        <div class="ev"><span class="dot"></span><span class="tm">08:00~09:00</span><span class="tx">나리타공항 도착 권장<small>NRT</small></span></div>
+        <div class="ev hot"><span class="dot"></span><span class="tm">11:00</span><span class="tx">이스타항공 ZE0610 출발<small>나리타 → 인천 · 2시간 30분</small></span></div>
+        <div class="ev hot"><span class="dot"></span><span class="tm">13:30</span><span class="tx">인천공항 도착<small>ICN</small></span></div>
+        <div class="day-memo">오전 일찍 출발 — 전날 밤 짐 정리 &amp; 체크아웃 시간 확인.</div>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <div class="f1">도쿄 3박 4일 · 2027.02.11(목) ~ 02.14(일) · 성인 2명</div>
+    <div class="f2">친구 공유용 페이지 · 검색에는 노출되지 않는 링크입니다.<br>최종 업데이트 2027.01.01</div>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- countdown ---------------- */
+  var DEP = new Date('2027-02-11T09:20:00+09:00').getTime();
+  var RET = new Date('2027-02-14T13:30:00+09:00').getTime();
+  var KST = 9 * 3600 * 1000;
+  var ddayEl = document.getElementById('dday');
+  var labelEl = document.getElementById('cdLabel');
+  var timeEl = document.getElementById('cdTime');
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function spanText(ms){
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    var out = '';
+    if (d > 0) out += d + '일 ';
+    if (d > 0 || h > 0) out += h + '시간 ';
+    out += pad(m) + '분 ' + pad(s) + '초';
+    return out;
+  }
+  function kstDayDiff(now){
+    var k = new Date(now + KST);
+    var today = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+    var target = Date.UTC(2027, 1, 11);
+    return Math.round((target - today) / 86400000);
+  }
+  function tick(){
+    var now = Date.now();
+    if (now < DEP) {
+      var diff = kstDayDiff(now);
+      ddayEl.className = 'dday';
+      ddayEl.textContent = diff <= 0 ? 'D-DAY' : 'D-' + diff;
+      labelEl.textContent = diff <= 0 ? '출국까지' : '출국까지';
+      timeEl.innerHTML = spanText(DEP - now);
+    } else if (now < RET) {
+      ddayEl.className = 'dday trip';
+      ddayEl.textContent = '여행 중';
+      labelEl.textContent = '귀국까지';
+      timeEl.innerHTML = spanText(RET - now);
+    } else {
+      ddayEl.className = 'dday done';
+      ddayEl.textContent = '여행 완료';
+      labelEl.textContent = '도쿄 3박 4일';
+      timeEl.textContent = '2027.02.11 ~ 02.14';
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------------- copy buttons ---------------- */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg, bad){
+    toastEl.textContent = msg;
+    toastEl.className = 'show' + (bad ? ' bad' : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.className = ''; }, 1900);
+  }
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text, cb){
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function(){ cb(true); }, function(){ cb(legacyCopy(text)); });
+    } else {
+      cb(legacyCopy(text));
+    }
+  }
+  var btns = document.querySelectorAll('.copy');
+  Array.prototype.forEach.call(btns, function(btn){
+    var span = btn.querySelector('span');
+    var orig = span ? span.textContent : '';
+    var timer = null;
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy');
+      var label = btn.getAttribute('data-label') || '값';
+      copyText(text, function(ok){
+        if (ok) {
+          btn.classList.remove('fail');
+          btn.classList.add('done');
+          if (span) span.textContent = '복사됨';
+          toast(label + ' ' + text + ' 복사됨', false);
+        } else {
+          btn.classList.add('fail');
+          if (span) span.textContent = '복사 실패';
+          toast('복사에 실패했어요. 길게 눌러 선택해 주세요.', true);
+        }
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function(){
+          btn.classList.remove('done', 'fail');
+          if (span) span.textContent = orig;
+        }, 1700);
+      });
+    });
+  });
+
+  /* ---------------- checklist ---------------- */
+  var KEY = 'tokyo2027-checklist-v1';
+  var inputs = document.querySelectorAll('#checklistItems input[type=checkbox]');
+  var fill = document.getElementById('clFill');
+  var count = document.getElementById('clCount');
+  var bar = document.getElementById('clBar');
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {};
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return {};
+      var o = {};
+      arr.forEach(function(k){ o[k] = true; });
+      return o;
+    } catch (e) { return {}; }
+  }
+  function saveState(){
+    var arr = [];
+    Array.prototype.forEach.call(inputs, function(i){ if (i.checked) arr.push(i.getAttribute('data-k')); });
+    try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function refresh(){
+    var n = 0;
+    Array.prototype.forEach.call(inputs, function(i){ if (i.checked) n++; });
+    var total = inputs.length;
+    fill.style.width = (total ? Math.round(n / total * 100) : 0) + '%';
+    count.textContent = n + ' / ' + total;
+    bar.setAttribute('aria-valuenow', String(n));
+    bar.setAttribute('aria-valuemax', String(total));
+  }
+  var st = loadState();
+  Array.prototype.forEach.call(inputs, function(i){
+    if (st[i.getAttribute('data-k')]) i.checked = true;
+    i.addEventListener('change', function(){ saveState(); refresh(); });
+  });
+  refresh();
+  document.getElementById('clReset').addEventListener('click', function(){
+    Array.prototype.forEach.call(inputs, function(i){ i.checked = false; });
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    refresh();
+    toast('체크리스트를 초기화했어요', false);
+  });
+})();
+</script>
+</body>
+</html>
